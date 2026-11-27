@@ -51,7 +51,7 @@ def test_recategorise_all_updates_transactions(tmp_db):
         "value_date": None, "reference": "", "balance": None, "notes": None,
     }])
     rules = [_rule(1, "amazon", "Shopping")]
-    count = recategorise_all(rules)
+    count = recategorise_all(_tx(), rules)
     assert count == 1
     df = db.get_transactions_df()
     assert df.iloc[0]["category"] == "Shopping"
@@ -71,7 +71,7 @@ def test_recategorise_all_preserves_unmatched_adapter_and_manual_categories(tmp_
         },
     ])
 
-    assert recategorise_all([_rule(1, "amazon", "Shopping")]) == 0
+    assert recategorise_all(_tx(), [_rule(1, "amazon", "Shopping")]) == 0
     assert set(db.get_transactions_df()["category"]) == {"Trade", "Food"}
 
 
@@ -89,4 +89,9 @@ def test_recategorise_all_counts_only_rows_that_change(tmp_db):
         },
     ])
 
-    assert recategorise_all([_rule(1, "amazon", "Shopping")]) == 1
+    assert recategorise_all(_tx(), [_rule(1, "amazon", "Shopping")]) == 1
+
+
+def _tx():
+    from backend import database as db
+    return db.container().transactions

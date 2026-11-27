@@ -38,7 +38,7 @@ def test_card_statement_breakdown_does_not_duplicate_bank_payment(client):
     add_tx(card, today, 20, 'Travel', description='Example booking refund')
     rules = [KeywordRule(keyword='synthetic card statement', category_name='Transfer',
                          match_field='description', priority=10)]
-    recategorise_all(rules)
+    recategorise_all(_tx(), rules)
 
     frame = spending_frame(db.get_transactions_df(), db.get_categories())
     assert frame['amount_base'].sum() == 120
@@ -186,7 +186,7 @@ def test_merchant_rules_cannot_reclassify_structural_trades(client, tmp_path):
     assert result[0].category == 'Trade'
     acc = db.add_account('Broker', 'EUR', 'stocks').id
     add_tx(acc, '2025-01-01', -100, 'Trade', description='BUY SHOP')
-    assert recategorise_all([KeywordRule('buy', 'Shopping')]) == 0
+    assert recategorise_all(_tx(), [KeywordRule('buy', 'Shopping')]) == 0
 
 
 def test_rollover_budget_risks_use_same_effective_budget_as_page(client):
@@ -206,3 +206,8 @@ def test_forecast_counts_calendar_gaps_as_months(client):
     result = client.get('/api/analytics/forecast').json()
     assert len(result['historical']) == 3
     assert result['monthly_growth'] == 100
+
+
+def _tx():
+    from backend import database as db
+    return db.container().transactions

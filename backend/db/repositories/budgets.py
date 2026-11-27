@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import sqlite3
+
 from backend.db.connection import Database
+from backend.errors import Conflict
 from backend.domain import Budget
 
 
@@ -16,7 +19,13 @@ class BudgetRepository:
 
     def upsert(self, b: Budget) -> Budget:
         """start_month is never updated — it anchors rollover accrual.
-        A duplicate category raises IntegrityError (the API maps it to 409)."""
+        A second budget for a category raises Conflict."""
+        try:
+            return self._upsert(b)
+        except sqlite3.IntegrityError as exc:
+            raise Conflict(f"A budget for '{b.category_name}' already exists") from exc
+
+    def _upsert(self, b: Budget) -> Budget:
         with self.db.connect() as conn:
             if b.id:
                 conn.execute("UPDATE budgets SET category_name=?, monthly_amount=?, rollover=?, active=? WHERE id=?",

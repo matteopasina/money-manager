@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import sqlite3
+
 from backend.db.connection import Database
+from backend.errors import Conflict
 from backend.domain import Account
 
 
@@ -25,9 +28,14 @@ class AccountRepository:
         return _account(row) if row else None
 
     def add(self, name: str, currency: str, account_type: str) -> Account:
-        with self.db.connect() as conn:
-            cur = conn.execute("INSERT INTO accounts (name, currency, account_type) VALUES (?, ?, ?)",
-                               (name, currency.upper(), account_type))
+        try:
+            with self.db.connect() as conn:
+                cur = conn.execute("INSERT INTO accounts (name, currency, account_type) VALUES (?, ?, ?)",
+                                   (name, currency.upper(), account_type))
+        except sqlite3.IntegrityError as exc:
+            if "accounts.name" in str(exc):
+                raise Conflict("Account name already exists") from exc
+            raise
         return Account(id=cur.lastrowid, name=name, currency=currency.upper(), account_type=account_type)
 
     def update(self, account_id: int, name: str, currency: str, account_type: str, active: bool) -> None:

@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import json
 import re
-import sqlite3
 from datetime import date
 from typing import Any
 
 from backend import database as db
 from backend.categoriser import matching_category, recategorise_all
 from backend.domain import Budget, Category, KeywordRule
+from backend.errors import Conflict
 
 TOTAL_BUDGET = "__total__"
 _HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -90,7 +90,7 @@ def create_category(inputs: dict[str, Any] | None = None) -> str:
             is_income=is_income,
             is_transfer=is_transfer,
         ))
-    except sqlite3.IntegrityError:
+    except Conflict:
         return _error(f"Category '{name}' already exists")
     return _ok({"created": True, "category": _category_payload(cat)})
 
@@ -127,7 +127,7 @@ def create_keyword_rule(inputs: dict[str, Any] | None = None) -> str:
             match_field=match_field,
             priority=priority,
         ))
-    except sqlite3.IntegrityError:
+    except Conflict:
         return _error("A conflicting keyword rule already exists")
     return _ok({"created": True, "rule": _rule_payload(rule)})
 
@@ -199,7 +199,7 @@ def create_budget(inputs: dict[str, Any] | None = None) -> str:
             start_month=_current_month(),
             active=active,
         ))
-    except sqlite3.IntegrityError:
+    except Conflict:
         return _error(f"A budget for '{category_for_budget}' already exists")
     return _ok({"created": True, "budget": _budget_payload(budget)})
 
@@ -237,7 +237,7 @@ def reapply_keyword_rules(inputs: dict[str, Any] | None = None) -> str:
     inputs = inputs or {}
     if inputs.get("confirm") is not True:
         return _error("Set confirm=true only after the user approves the preview")
-    count = recategorise_all(db.get_keyword_rules())
+    count = recategorise_all(db.container().transactions, db.get_keyword_rules())
     return _ok({"updated": count})
 
 

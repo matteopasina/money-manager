@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
-from backend import database as db
+
+from backend.routers.deps import Ctr
 
 router = APIRouter(prefix="/api/balances", tags=["balances"])
 
@@ -18,34 +19,27 @@ class BalanceUpdate(BaseModel):
 
 
 @router.get("")
-def list_balances():
-    df = db.get_balances_df()
-    if df.empty:
-        return []
-    df["date"] = df["date"].astype(str)
-    return df.to_dict(orient="records")
+def list_balances(c: Ctr):
+    return c.balances.rows()
 
 
 @router.post("", status_code=201)
-def create_balance(body: BalanceIn):
-    inserted = db.upsert_balances([(body.account_id, body.date, body.amount_native, body.amount_base)])
-    return {"inserted": inserted}
+def create_balance(body: BalanceIn, c: Ctr):
+    return {"inserted": c.balances.upsert([(body.account_id, body.date, body.amount_native, body.amount_base)])}
 
 
 @router.post("/batch", status_code=201)
-def create_balances_batch(rows: list[BalanceIn]):
-    tuples = [(r.account_id, r.date, r.amount_native, r.amount_base) for r in rows]
-    inserted = db.upsert_balances(tuples)
-    return {"inserted": inserted}
+def create_balances_batch(rows: list[BalanceIn], c: Ctr):
+    return {"inserted": c.balances.upsert([(r.account_id, r.date, r.amount_native, r.amount_base) for r in rows])}
 
 
 @router.put("/{balance_id}")
-def update_balance(balance_id: int, body: BalanceUpdate):
-    db.update_balance(balance_id, body.amount_native, body.amount_base)
+def update_balance(balance_id: int, body: BalanceUpdate, c: Ctr):
+    c.balances.update(balance_id, body.amount_native, body.amount_base)
     return {"ok": True}
 
 
 @router.delete("/{balance_id}")
-def delete_balance(balance_id: int):
-    db.delete_balance(balance_id)
+def delete_balance(balance_id: int, c: Ctr):
+    c.balances.delete(balance_id)
     return {"ok": True}

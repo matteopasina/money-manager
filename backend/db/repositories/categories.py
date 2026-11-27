@@ -1,7 +1,10 @@
 """Categories and the keyword rules that assign them."""
 from __future__ import annotations
 
+import sqlite3
+
 from backend.db.connection import Database
+from backend.errors import Conflict, NotFound
 from backend.db.seed import DEFAULT_CATEGORIES, DEFAULT_RULES
 from backend.domain import Category, KeywordRule
 
@@ -34,12 +37,18 @@ class CategoryRepository:
 
     def upsert(self, cat: Category) -> Category:
         """Insert, or update by id; a rename is carried to transactions, rules and
-        budgets. ValueError for an unknown id; IntegrityError for a duplicate name."""
+        budgets. NotFound for an unknown id, Conflict for a duplicate name."""
+        try:
+            return self._upsert(cat)
+        except sqlite3.IntegrityError as exc:
+            raise Conflict("A category with this name already exists") from exc
+
+    def _upsert(self, cat: Category) -> Category:
         with self.db.connect() as conn:
             if cat.id:
                 previous = conn.execute("SELECT name FROM categories WHERE id = ?", (cat.id,)).fetchone()
                 if previous is None:
-                    raise ValueError("Category not found")
+                    raise NotFound("Category not found")
                 conn.execute("UPDATE categories SET name=?, color=?, is_income=?, is_transfer=? WHERE id=?",
                              (cat.name, cat.color, int(cat.is_income), int(cat.is_transfer), cat.id))
                 if previous["name"] != cat.name:

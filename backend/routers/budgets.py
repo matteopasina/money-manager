@@ -9,7 +9,6 @@ SQL rather than pandas, but if the definition changes, change it in both places.
 Rollover carry is derived on read from start_month — nothing is stored, so
 editing the amount or the rollover flag recomputes history retroactively.
 """
-import sqlite3
 from datetime import date
 
 from fastapi import APIRouter, HTTPException, Query
@@ -17,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from backend import database as db
 from backend.domain import Budget
+from backend.errors import Conflict
 from backend.budget_math import shift_month as _shift_month, budget_status as _budget_status
 
 router = APIRouter(prefix="/api/budgets", tags=["budgets"])
@@ -116,7 +116,7 @@ def create_budget(body: BudgetIn):
             start_month=_current_month(),
             active=body.active,
         ))
-    except sqlite3.IntegrityError:
+    except Conflict:
         raise HTTPException(409, f"A budget for '{body.category_name}' already exists")
 
     month = _current_month()
@@ -145,7 +145,7 @@ def update_budget(budget_id: int, body: BudgetIn):
             start_month=existing.start_month,
             active=body.active,
         ))
-    except sqlite3.IntegrityError:
+    except Conflict:
         raise HTTPException(409, f"A budget for '{body.category_name}' already exists")
     return {"ok": True}
 
