@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 # Local evidence and credentials must never enter a commit, even with git add -f.
-if git diff --cached --name-only --diff-filter=ACMR | grep -Eiq '(^|/)(\.env([.]|$)|[^/]*[.](db|sqlite|sqlite3|key|pem|p12|pfx)([.-]|$))|^docs/(audits|verification)/'; then
+if git diff --cached --name-only --diff-filter=ACMR | grep -Eiq '(^|/)(\.env([.]|$)|[^/]*[.](db|sqlite|sqlite3|key|pem|p12|pfx)([.-]|$))|^docs/(audits|verification)/|(^|/)(spostamenti|timeline|location[-_ ]history|records)[^/]*[.]json$|semantic location history/'; then
   echo 'Commit blocked: staged credentials, databases or private review evidence.' >&2
   exit 1
 fi

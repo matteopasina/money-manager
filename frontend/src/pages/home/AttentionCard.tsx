@@ -1,19 +1,29 @@
-import { ArrowUpRight, Check, CircleAlert, Tags, Unplug } from 'lucide-react'
+import { ArrowUpRight, Check, CircleAlert, Clock, Tags, Unplug } from 'lucide-react'
+import { formatDateLabel } from '../../utils/date'
+import { STALE_BALANCE_DAYS, UPDATE_STALE_LINK, type StaleAccount } from '../../utils/staleBalances'
 import { transactionPeriodLink } from '../../navigation/links'
 import { Link } from 'react-router-dom'
 import type { BudgetsStatus, SyncStatus } from '../../api/client'
 import type { MonthSummary } from '../dashboard/data'
 import { fmt } from '../../utils/money'
 
-export default function AttentionCard({ summary, budgets, sync, budgetError, syncError, loading, current, uncategorizedCount, asOf }: {
+export default function AttentionCard({ summary, budgets, sync, budgetError, syncError, loading, current, uncategorizedCount, asOf, staleAccounts = [] }: {
   summary: MonthSummary; budgets: BudgetsStatus | null; sync: SyncStatus | null
   budgetError: string | null; syncError: string | null; loading: boolean; current: boolean; uncategorizedCount: number; asOf: string
+  staleAccounts?: StaleAccount[]
 }) {
   const items = []
   for (const connection of sync?.integrations ?? []) {
     if (connection.configured && connection.last_status === 'error') items.push({
       id: `sync-${connection.id}`, icon: Unplug, title: connection.name, body: 'La sincronizzazione richiede un controllo', to: '/settings/connections',
     })
+  }
+  if (staleAccounts.length === 1) {
+    const [a] = staleAccounts
+    items.push({ id: 'stale-balances', icon: Clock, title: `Saldo di ${a.name} da aggiornare`, body: `Fermo da ${a.days} giorni (ultimo: ${formatDateLabel(a.lastDate)})`, to: UPDATE_STALE_LINK })
+  } else if (staleAccounts.length > 1) {
+    const names = staleAccounts.slice(0, 3).map(a => a.name).join(', ') + (staleAccounts.length > 3 ? ` e altri ${staleAccounts.length - 3}` : '')
+    items.push({ id: 'stale-balances', icon: Clock, title: `${staleAccounts.length} saldi da aggiornare`, body: `${names}: fermi da più di ${STALE_BALANCE_DAYS} giorni. Aggiornali tutti insieme`, to: UPDATE_STALE_LINK })
   }
   if (current) {
     const over = [...(budgets?.budgets ?? []), ...(budgets?.total_budget ? [budgets.total_budget] : [])]

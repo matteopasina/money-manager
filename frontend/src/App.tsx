@@ -24,6 +24,7 @@ const WealthOverview = lazy(() => import('./pages/wealth/WealthOverview'))
 const WealthAccounts = lazy(() => import('./pages/wealth/WealthAccounts'))
 const Investments = lazy(() => import('./pages/wealth/Investments'))
 const Budgets = lazy(() => import('./pages/Budgets'))
+const Movements = lazy(() => import('./pages/movements/Movements'))
 const Accounts = lazy(() => import('./pages/Accounts'))
 const Categories = lazy(() => import('./pages/Categories'))
 const Connections = lazy(() => import('./pages/Connections'))
@@ -165,6 +166,7 @@ export function AppShell() {
           </Route>
           <Route path="/import" element={<Import />} />
           <Route path="/budgets" element={<Budgets />} />
+          <Route path="/movements" element={<Movements />} />
           {Object.entries(legacyDestinations).map(([from, to]) => <Route key={from} path={from} element={<LegacyRedirect to={to} />} />)}
           <Route path="*" element={<div className="card"><h1>Pagina non trovata</h1><NavLink to="/dashboard">Torna al tuo quadro →</NavLink></div>} />
         </Routes></Suspense>

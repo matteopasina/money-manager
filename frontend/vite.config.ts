@@ -12,7 +12,8 @@ export default defineConfig(({ command, mode }) => ({
   },
   server: {
     proxy: {
-      '/api': 'http://localhost:8000',
+      // API_PROXY_TARGET lets a second dev instance point at another backend (e.g. a demo DB).
+      '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:8000',
     },
   },
   build: {

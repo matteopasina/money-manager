@@ -10,7 +10,9 @@ from typing import Any
 import database as db
 import domain
 
-_SQL_BLOCKED_TABLES = {"app_settings"}
+# app_settings holds credentials; movement tables hold location history, which
+# must not reach the LLM provider raw (movement_tools exposes aggregates instead).
+_SQL_BLOCKED_TABLES = {"app_settings", "movement_segments", "movement_visits", "movement_days", "movement_places", "movement_homes"}
 _SQL_MAX_ROWS = 200
 
 
@@ -154,8 +156,9 @@ def get_schema(inputs: dict[str, Any] | None = None) -> str:
     with db.get_connection() as conn:
         rows = conn.execute(
             "SELECT name, sql FROM sqlite_master WHERE type='table' "
-            "AND name NOT IN ('app_settings', 'sqlite_sequence') ORDER BY name"
+            "AND name <> 'sqlite_sequence' ORDER BY name"
         ).fetchall()
+    rows = [r for r in rows if r["name"] not in _SQL_BLOCKED_TABLES]
     return json.dumps({"tables": [{"name": r["name"], "sql": r["sql"]} for r in rows]})
 
 

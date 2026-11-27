@@ -11,4 +11,4 @@ export const ACCOUNT_TYPE_BADGE: Record<string, { bg: string; color: string }> =
   other:         { bg: '#92887322', color: '#6B6253' },
 }
 
-export const ACCOUNT_TYPE_LABELS: Record<string, string> = { liquid: 'Liquidità', stocks: 'Titoli', crypto: 'Criptovalute', pension: 'Pensione', other: 'Altro' }
+export const ACCOUNT_TYPE_LABELS: Record<string, string> = { liquid: 'Liquidità', stocks: 'Titoli', crypto: 'Criptovalute', pension: 'Pensione', credit_card: 'Carta di credito', other: 'Altro' }

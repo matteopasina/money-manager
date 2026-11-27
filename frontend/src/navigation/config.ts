@@ -1,4 +1,4 @@
-import { LayoutDashboard, Receipt, Wallet, TrendingUp, PiggyBank, Sparkles, Settings } from 'lucide-react'
+import { LayoutDashboard, Receipt, Wallet, TrendingUp, PiggyBank, Sparkles, Settings, Globe2 } from 'lucide-react'
 
 // Change order and labels here; route ownership also drives mobile titles.
 export const primaryNavigation = [
@@ -7,6 +7,7 @@ export const primaryNavigation = [
   { to: '/wealth', icon: Wallet, label: 'Patrimonio' },
   { to: '/budgets', icon: PiggyBank, label: 'Budget' },
   { to: '/projections', icon: TrendingUp, label: 'Futuro' },
+  { to: '/movements', icon: Globe2, label: 'Spostamenti' },
   { to: '/financial-helper', icon: Sparkles, label: 'Assistente' },
 ]
 export const settingsNavigation = [{ to: '/settings', icon: Settings, label: 'Impostazioni' }]

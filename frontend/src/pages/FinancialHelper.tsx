@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Sparkles, Send, Trash2 } from 'lucide-react'
 import { api, type AssistantCleanup, type AssistantReview, type ChatMessage } from '../api/client'
 import { fmtAmount } from '../utils/money'
+import { renderMessageMarkdown } from '../utils/messageMarkdown'
 
 async function fetchPageContext(pathname: string): Promise<string> {
   const parts: string[] = [`Page: ${pathname}`]
@@ -58,111 +58,6 @@ function promptGroups() {
       ],
     },
   ]
-}
-
-function renderInlineMarkdown(text: string, keyPrefix = 'inline'): ReactNode[] {
-  const nodes: ReactNode[] = []
-  const pattern = /(\*\*.+?\*\*|`.+?`)/g
-  let lastIndex = 0
-  let match: RegExpExecArray | null
-
-  while ((match = pattern.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      nodes.push(text.slice(lastIndex, match.index))
-    }
-    const token = match[0]
-    if (token.startsWith('**')) {
-      nodes.push(<strong key={`${keyPrefix}-${match.index}`}>{token.slice(2, -2)}</strong>)
-    } else {
-      nodes.push(<code key={`${keyPrefix}-${match.index}`}>{token.slice(1, -1)}</code>)
-    }
-    lastIndex = match.index + match[0].length
-  }
-
-  if (lastIndex < text.length) {
-    nodes.push(text.slice(lastIndex))
-  }
-
-  return nodes
-}
-
-function renderMessageMarkdown(text: string): ReactNode[] {
-  const nodes: ReactNode[] = []
-  const lines = text.split('\n')
-  let paragraph: string[] = []
-  let listItems: string[] = []
-  let listType: 'ul' | 'ol' | null = null
-
-  function flushParagraph() {
-    if (!paragraph.length) return
-    const value = paragraph.join(' ').trim()
-    if (value) {
-      nodes.push(<p key={`p-${nodes.length}`}>{renderInlineMarkdown(value, `p-${nodes.length}`)}</p>)
-    }
-    paragraph = []
-  }
-
-  function flushList() {
-    if (!listType || !listItems.length) return
-    const Tag = listType
-    nodes.push(
-      <Tag key={`list-${nodes.length}`}>
-        {listItems.map((item, i) => (
-          <li key={i}>{renderInlineMarkdown(item, `li-${nodes.length}-${i}`)}</li>
-        ))}
-      </Tag>
-    )
-    listItems = []
-    listType = null
-  }
-
-  lines.forEach((rawLine, lineIndex) => {
-    const line = rawLine.trim()
-    if (!line) {
-      flushParagraph()
-      flushList()
-      return
-    }
-
-    const heading = line.match(/^(#{1,3})\s+(.+)$/)
-    if (heading) {
-      flushParagraph()
-      flushList()
-      const level = heading[1].length
-      nodes.push(
-        <div key={`h-${lineIndex}`} className={`helper-md-heading level-${level}`}>
-          {renderInlineMarkdown(heading[2], `h-${lineIndex}`)}
-        </div>
-      )
-      return
-    }
-
-    const bullet = line.match(/^[-*]\s+(.+)$/)
-    if (bullet) {
-      flushParagraph()
-      if (listType && listType !== 'ul') flushList()
-      listType = 'ul'
-      listItems.push(bullet[1])
-      return
-    }
-
-    const numbered = line.match(/^\d+\.\s+(.+)$/)
-    if (numbered) {
-      flushParagraph()
-      if (listType && listType !== 'ol') flushList()
-      listType = 'ol'
-      listItems.push(numbered[1])
-      return
-    }
-
-    flushList()
-    paragraph.push(line)
-  })
-
-  flushParagraph()
-  flushList()
-
-  return nodes.length ? nodes : [text]
 }
 
 export default function FinancialHelper() {

@@ -1,7 +1,7 @@
-import MoneyChart, { RANGE_XAXIS } from '../../components/MoneyChart'
+import TimeSeriesChart from '../../components/TimeSeriesChart'
 
 interface Props {
-  nwTrace: Plotly.Data
+  nwTrace: Omit<Partial<Plotly.PlotData>, 'x'> & { x: string[] }
   currency: string
   ytdPct: number | null
 }
@@ -18,10 +18,11 @@ export default function NetWorthChartCard({ nwTrace, ytdPct, currency }: Props) 
         )}
       </div>
       <p className="dashboard-chart-note">{currency} · Ultimi saldi noti nelle date registrate</p>
-      <MoneyChart
+      <TimeSeriesChart
         data={[nwTrace]}
-        layout={{ xaxis: RANGE_XAXIS, yaxis: { tickformat: ',.0f' } }}
-        style={{ height: 280 }}
+        dates={nwTrace.x}
+        anchor={nwTrace.x.at(-1) ?? ''}
+        height={280}
       />
     </div>
   )

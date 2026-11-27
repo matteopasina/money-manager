@@ -15,11 +15,11 @@ function History() { const l = useLocation(); const navigate = useNavigate(); re
 function mount(path: string) { render(<MemoryRouter initialEntries={[path]}><AppShell /><History /></MemoryRouter>) }
 beforeEach(() => { vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))) })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
-it('has six primary links plus settings, with an active owner for nested pages', async () => {
+it('has seven primary links plus settings, with an active owner for nested pages', async () => {
   mount('/transactions/categories')
   expect(await screen.findByText('Editor categorie')).toBeInTheDocument()
   const links = within(screen.getByRole('navigation', { name: 'Navigazione principale' })).getAllByRole('link')
-  expect(links.map(l => l.textContent)).toEqual(['Il tuo quadro', 'Movimenti', 'Patrimonio', 'Budget', 'Futuro', 'Assistente', 'Impostazioni'])
+  expect(links.map(l => l.textContent)).toEqual(['Il tuo quadro', 'Movimenti', 'Patrimonio', 'Budget', 'Futuro', 'Spostamenti', 'Assistente', 'Impostazioni'])
   expect(links[1]).toHaveAttribute('aria-current', 'page')
 })
 it.each([

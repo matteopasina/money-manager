@@ -17,6 +17,42 @@ def add_tx(account, day, amount, category=None, base=None, description='Example'
                              'category': category, 'description': description, 'reference': reference}])
 
 
+def test_card_statement_breakdown_does_not_duplicate_bank_payment(client):
+    from categoriser import recategorise_all
+    from domain import spending_frame
+
+    bank = db.add_account('Synthetic bank', 'EUR', 'liquid').id
+    card = db.add_account('Synthetic card', 'EUR', 'credit_card').id
+    today = date.today().isoformat()
+    add_tx(bank, today, -100, 'Bills', description='Synthetic card statement')
+    before = json.loads(finance_tools.get_monthly_cash_flow({'months': 1}))['months'][-1]
+    assert before['expenses'] - before['income'] == 100
+
+    # Replace the aggregated expense with its purchases and refund. Both sides
+    # of the actual settlement remain visible but are excluded from analytics.
+    bank_payment = db.get_transactions_df().iloc[0]['id']
+    db.update_transaction_category(int(bank_payment), 'Transfer')
+    add_tx(card, today, 100, 'Transfer', description='Card payment received')
+    add_tx(card, today, -60, 'Groceries', description='Example groceries')
+    add_tx(card, today, -60, 'Travel', description='Example booking')
+    add_tx(card, today, 20, 'Travel', description='Example booking refund')
+    rules = [KeywordRule(keyword='synthetic card statement', category_name='Transfer',
+                         match_field='description', priority=10)]
+    recategorise_all(rules)
+
+    frame = spending_frame(db.get_transactions_df(), db.get_categories())
+    assert frame['amount_base'].sum() == 120
+    assert db.get_monthly_total_spend()[today[:7]] == 120
+    assert sum(v.get(today[:7], 0) for v in db.get_monthly_spend_by_category().values()) == 120
+    assert json.loads(finance_tools.get_spending_by_category({'months': 1}))['total'] == 120
+    after = json.loads(finance_tools.get_monthly_cash_flow({'months': 1}))['months'][-1]
+    review = assistant_tools.monthly_review(today[:7])['summary']
+    assert after['expenses'] == review['spending'] == 120
+    assert after['income'] == review['income'] == 20
+    assert after['expenses'] - after['income'] == before['expenses'] - before['income']
+
+
+
 def test_all_spending_surfaces_agree_with_funding_trades_taxes_uncategorized_and_future(client):
     bank = db.add_account('Bank', 'EUR', 'liquid').id
     broker = db.add_account('Broker', 'EUR', 'stocks').id

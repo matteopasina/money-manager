@@ -71,3 +71,12 @@ htmlcov/
 *.ofx
 *.qfx
 *.qif
+
+# Location history (Google Timeline exports) — as private as bank data.
+Spostamenti*.json
+Timeline*.json
+timeline*.json
+location-history*.json
+Location History/
+Semantic Location History/
+Records.json

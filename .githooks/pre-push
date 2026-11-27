@@ -11,7 +11,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     0000000000000000000000000000000000000000) range="$local_sha" ;;
     *) range="$remote_sha..$local_sha" ;;
   esac
-  if git log --format= --name-only "$range" | grep -Eiq '(^|/)(\.env([.]|$)|[^/]*[.](db|sqlite|sqlite3|key|pem|p12|pfx)([.-]|$))|^docs/(audits|verification)/'; then
+  if git log --format= --name-only "$range" | grep -Eiq '(^|/)(\.env([.]|$)|[^/]*[.](db|sqlite|sqlite3|key|pem|p12|pfx)([.-]|$))|^docs/(audits|verification)/|(^|/)(spostamenti|timeline|location[-_ ]history|records)[^/]*[.]json$|semantic location history/'; then
     echo 'Push blocked: outgoing commits contain credentials, databases or private review evidence.' >&2
     exit 1
   fi

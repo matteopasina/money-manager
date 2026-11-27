@@ -5,5 +5,6 @@ import { useApi } from '../../hooks/useApi'
 export default function useHomeExtras() {
   const budgets = useApi(() => api.budgets.list(), [])
   const sync = useApi(() => api.sync.status(), [])
-  return { budgets, sync }
+  const accounts = useApi(() => api.accounts.list(true), [])
+  return { budgets, sync, accounts }
 }

@@ -12,6 +12,7 @@ import MonthCard from './home/MonthCard'
 import FlowCard from './home/FlowCard'
 import AttentionCard from './home/AttentionCard'
 import AskCard from './home/AskCard'
+import { findStaleAccounts } from '../utils/staleBalances'
 
 export default function Dashboard() {
   const navigate = useNavigate()
@@ -27,7 +28,7 @@ export default function Dashboard() {
     portfolio: <PortfolioCard metrics={model.metrics} series={model.series} currency={model.currency} />,
     month: <MonthCard asOf={model.today} summary={model.summary} forecast={model.forecast} months={model.months} current={current} currency={model.currency} budget={totalBudget} onMonthChange={setMonth} />,
     flow: <FlowCard asOf={model.today} summary={model.summary} currency={model.currency} />,
-    attention: <AttentionCard asOf={model.today} uncategorizedCount={model.uncategorizedCount} summary={model.summary} budgets={extras.budgets.data} sync={extras.sync.data} budgetError={extras.budgets.error} syncError={extras.sync.error} loading={extras.budgets.loading || extras.sync.loading} current={current && extras.budgets.data?.month === model.month} />,
+    attention: <AttentionCard asOf={model.today} uncategorizedCount={model.uncategorizedCount} summary={model.summary} budgets={extras.budgets.data} sync={extras.sync.data} budgetError={extras.budgets.error} syncError={extras.sync.error} loading={extras.budgets.loading || extras.sync.loading || extras.accounts.loading} current={current && extras.budgets.data?.month === model.month} staleAccounts={findStaleAccounts(model.balances, extras.accounts.data ?? [], model.today)} />,
     recent: <RecentTransactions transactions={model.recent} baseCurrency={model.currency} />,
     assistant: <AskCard period={model.month} onAsk={prompt => navigate('/financial-helper', { state: { prompt, sourcePath: `/dashboard?month=${model.month}` } })} />,
   }

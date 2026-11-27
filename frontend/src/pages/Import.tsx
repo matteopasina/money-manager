@@ -20,7 +20,7 @@ export default function Import() {
   const [adapters, setAdapters]   = useState<AdapterInfo[]>([])
   const [loading, setLoading]     = useState(true)
   const [accountId, setAccountId] = useState(searchParams.get('account_id') ?? '')
-  const [adapter, setAdapter]     = useState('')
+  const [adapter, setAdapter]     = useState(searchParams.get('format') ?? '')
   const [file, setFile]           = useState<File | null>(null)
   const [preview, setPreview]     = useState<PreviewData | null>(null)
   const [previewing, setPreviewing] = useState(false)
@@ -34,12 +34,16 @@ export default function Import() {
 
   useEffect(() => {
     Promise.all([api.accounts.list(true), api.import.adapters()])
-      .then(([a, ad]) => { setAccounts(a); setAdapters(ad); setAccountId(id => a.some(account => String(account.id) === id) ? id : '') })
+      .then(([a, ad]) => {
+        setAccounts(a); setAdapters(ad)
+        setAccountId(id => a.some(account => String(account.id) === id) ? id : '')
+        setAdapter(name => ad.some(format => format.name === name && format.imports === initialType) ? name : '')
+      })
       .catch((e: unknown) => {
         setMsg({ type: 'error', text: `Impossibile caricare conti e formati: ${e instanceof Error ? e.message : String(e)}` })
       })
       .finally(() => setLoading(false))
-  }, [])
+  }, [initialType])
 
   async function doPreview() {
     if (!file || !accountId || !adapter) return
@@ -86,10 +90,11 @@ export default function Import() {
   if (loading) return <LoadingSpinner />
 
   const selectedAdapter = adapters.find(a => a.name === adapter)
+  const backToAccounts = importType === 'balances' || searchParams.get('from') === 'accounts'
 
   return (
     <div>
-      <Link className="context-back" to={importType === 'balances' ? '/wealth/accounts' : '/transactions'}>← Torna a {importType === 'balances' ? 'conti e saldi' : 'movimenti'}</Link>
+      <Link className="context-back" to={backToAccounts ? '/wealth/accounts' : '/transactions'}>← Torna a {backToAccounts ? 'conti e saldi' : 'movimenti'}</Link>
       <div className="page-header">
         <h1>Importa i tuoi dati</h1>
         <p>Scegli un file, controlla l’anteprima e conferma l’importazione.</p>
@@ -124,6 +129,9 @@ export default function Import() {
           <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
             Contenuto: <strong>{selectedAdapter.imports}</strong> · Formati: {selectedAdapter.file_types.join(', ')}
           </p>
+        )}
+        {adapter === 'American Express (Italy)' && (
+          <p className="workspace-note">Carica il CSV dell’estratto conto Amex, anche con dettagli aggiuntivi. Importerai i singoli movimenti e potrai controllarli nell’anteprima prima di confermare.</p>
         )}
 
         <div className="form-group" style={{ margin: '1rem 0 0' }}>

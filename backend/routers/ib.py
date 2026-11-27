@@ -16,6 +16,23 @@ router = APIRouter(prefix="/api/ib", tags=["ib"])
 _SEND_URL = "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest"
 
 
+def _read_flex_response(url: str) -> str:
+    """Retry transient reads, keeping the same report reference when polling."""
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as response:
+                return response.read().decode()
+        except urllib.error.HTTPError as exc:
+            if exc.code not in {408, 429, 500, 502, 503, 504}:
+                raise HTTPException(502, f"IB API returned HTTP {exc.code}") from None
+        except (urllib.error.URLError, TimeoutError):
+            pass
+        if attempt < 2:
+            time.sleep(2 * (attempt + 1))
+    # Never include the request URL: it contains the Flex token.
+    raise HTTPException(502, "IB API is temporarily unreachable or timed out after 3 attempts. Please retry shortly.")
+
+
 def _fetch_flex_xml(token: str, query_id: str) -> str:
     # Report generation can fail transiently even with a valid token.
     for attempt in range(3):
@@ -42,11 +59,7 @@ def _fetch_flex_xml_once(token: str, query_id: str) -> str:
     Polls until the statement is ready (IB typically takes 1-5 seconds).
     """
     req_url = f"{_SEND_URL}?t={token}&q={query_id}&v=3"
-    try:
-        with urllib.request.urlopen(req_url, timeout=30) as r:
-            body = r.read().decode()
-    except urllib.error.URLError as e:
-        raise HTTPException(502, f"Could not reach IB API: {e}")
+    body = _read_flex_response(req_url)
 
     root = ET.fromstring(body)
     if root.findtext("Status") != "Success":
@@ -64,11 +77,7 @@ def _fetch_flex_xml_once(token: str, query_id: str) -> str:
     poll_url = f"{get_base}?q={ref_code}&t={token}&v=3"
     for attempt in range(12):
         time.sleep(1 if attempt == 0 else 2)
-        try:
-            with urllib.request.urlopen(poll_url, timeout=30) as r:
-                body = r.read().decode()
-        except urllib.error.URLError as e:
-            raise HTTPException(502, f"Could not fetch IB statement: {e}")
+        body = _read_flex_response(poll_url)
 
         root = ET.fromstring(body)
         if root.tag == "FlexQueryResponse":

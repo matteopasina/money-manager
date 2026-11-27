@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 import finance_tools
+import movement_tools
 import write_tools
 from mcp.server.fastmcp import FastMCP
 
@@ -131,6 +132,40 @@ def preview_reapply_keyword_rules(limit: int = 20) -> dict:
 def reapply_keyword_rules(confirm: bool = False) -> dict:
     """Apply matching rules after preview approval; preserve unmatched categories."""
     return _json_result(write_tools.reapply_keyword_rules({"confirm": confirm}))
+
+
+@mcp.tool()
+def get_movement_summary(level: str = "country", date_from: str = "", date_to: str = "",
+                         modes: list[str] | None = None, category: str = "", limit: int = 20) -> dict:
+    """Movements aggregated by country/region/city (visits, time, km per mode, spending by day). No coordinates."""
+    return _json_result(movement_tools.get_movement_summary({
+        "level": level, "date_from": date_from or None, "date_to": date_to or None,
+        "modes": modes or [], "category": category or None, "limit": limit,
+    }))
+
+
+@mcp.tool()
+def get_trips(date_from: str = "", date_to: str = "", limit: int = 20) -> dict:
+    """Trips away from home (home changes over time) with countries, km and total spending."""
+    return _json_result(movement_tools.get_trips({"date_from": date_from or None, "date_to": date_to or None, "limit": limit}))
+
+
+@mcp.tool()
+def get_movement_highlights(date_from: str = "", date_to: str = "") -> dict:
+    """Headline travel facts for a period (countries, km, longest trip, farthest place, spending abroad)."""
+    return _json_result(movement_tools.get_movement_highlights({"date_from": date_from or None, "date_to": date_to or None}))
+
+
+@mcp.tool()
+def get_fuel_report(year: int = 0, exclude_flags: bool = True) -> dict:
+    """Monthly car km vs fuel spending, estimated litres, l/100 km and months to check."""
+    return _json_result(movement_tools.get_fuel_report({"year": year or None, "exclude_flags": exclude_flags}))
+
+
+@mcp.tool()
+def get_trip_flag_suggestions() -> dict:
+    """Suggested not-my-car date ranges (abroad with car km) and existing trip flags."""
+    return _json_result(movement_tools.get_trip_flag_suggestions({}))
 
 
 if __name__ == "__main__":

@@ -23,6 +23,22 @@ export interface Metrics {
   comparisons: { label: string; date: string; delta: number | null; pct: number | null; accounts: number }[]
 }
 
+export function buildAccountAllocation(rows: BalanceRow[], asOf = todayLocal()) {
+  const latest = new Map<number, BalanceRow>()
+  for (const row of rows) {
+    if (row.date <= asOf && (!latest.has(row.account_id) || row.date > latest.get(row.account_id)!.date)) {
+      latest.set(row.account_id, row)
+    }
+  }
+  const accounts = [...latest.values()].sort((a, b) => b.amount_base - a.amount_base || a.account_id - b.account_id)
+  const positiveTotal = accounts.reduce((sum, row) => sum + Math.max(0, row.amount_base), 0)
+  return accounts.map((row, i) => ({
+    id: row.account_id, name: row.account, amount: row.amount_base, date: row.date,
+    percent: positiveTotal > 0 ? Math.max(0, row.amount_base) / positiveTotal * 100 : 0,
+    color: ACCOUNT_PALETTE[i % ACCOUNT_PALETTE.length],
+  }))
+}
+
 export function computeMetrics(rows: BalanceRow[], asOf = todayLocal()): Metrics {
   rows = rows.filter(row => row.date <= asOf)
   if (!rows.length) return { totalNow: 0, totalPrev: 0, liquid: 0, latestDate: '', oldestDate: '', comparedAccounts: 0, accountCount: 0, byType: [], comparisons: [] }

@@ -11,6 +11,8 @@ import { useApi } from '../hooks/useApi'
 const DEFAULT_PARAMS = {
   target_amount: 1000000,
   annual_return_pct: 7,
+  cash_return_pct: 2,
+  inflation_pct: 2,
   monthly_contribution: 0,
   withdrawal_rate_pct: 4,
   monthly_expenses: 0,
@@ -32,12 +34,15 @@ export default function GoalCalculator() {
     () => api.analytics.fire({
       target_amount: params.target_amount,
       annual_return_pct: params.annual_return_pct,
+      cash_return_pct: params.cash_return_pct,
+      inflation_pct: params.inflation_pct,
       monthly_contribution: touched.monthly_contribution ? params.monthly_contribution : undefined,
       withdrawal_rate_pct: params.withdrawal_rate_pct,
       monthly_expenses: touched.monthly_expenses ? params.monthly_expenses : undefined,
     }),
     [
       params.target_amount, params.annual_return_pct, params.withdrawal_rate_pct,
+      params.cash_return_pct, params.inflation_pct,
       touched.monthly_contribution, touched.monthly_expenses,
       touched.monthly_contribution ? params.monthly_contribution : null,
       touched.monthly_expenses ? params.monthly_expenses : null,
@@ -108,7 +113,7 @@ export default function GoalCalculator() {
     y: data.projection.map(p => p.amount),
     type: 'scatter' as const,
     mode: 'lines' as const,
-    name: 'Projected Net Worth',
+    name: 'Patrimonio previsto (euro di oggi)',
     line: { color: '#3d8ef8', width: 2 },
     fill: 'tozeroy' as const,
     fillcolor: 'rgba(61,142,248,0.07)',
@@ -117,7 +122,7 @@ export default function GoalCalculator() {
     y: Array(data.projection.length).fill(data.fire_number),
     type: 'scatter' as const,
     mode: 'lines' as const,
-    name: 'FIRE Target',
+    name: 'Capitale per indipendenza',
     line: { color: '#10d98e', width: 1.5, dash: 'dash' as const },
   }] : []
 
@@ -130,6 +135,9 @@ export default function GoalCalculator() {
     ? Math.max(0, Math.min(100, (data.current_nw / data.target_amount) * 100))
     : 0
   const targetGap = data ? Math.max(0, data.target_amount - data.current_nw) : 0
+  const savings = data?.detected_savings
+  const excludedFromReturn = data?.detected_return_excluded ?? []
+  const pct = (v: number | undefined) => v == null ? '–' : `${v >= 0 ? '' : '−'}${Math.abs(v).toFixed(1)}%`
 
   function askHelper(focus: string) {
     if (!data) return
@@ -142,7 +150,9 @@ export default function GoalCalculator() {
       `Target amount: ${fmt(data.target_amount, data.currency)}.`,
       `FIRE number: ${fmt(data.fire_number, data.currency)}.`,
       `Monthly contribution: ${fmt(data.monthly_contribution, data.currency)}.`,
-      `Annual return assumption: ${params.annual_return_pct}%.`,
+      `Nominal return on invested assets: ${params.annual_return_pct}% (real ${pct(data.real_return_pct)}).`,
+      `Nominal return on cash: ${params.cash_return_pct}%. Inflation: ${params.inflation_pct}%.`,
+      `All amounts are in today's money.`,
       `Safe withdrawal rate: ${params.withdrawal_rate_pct}%.`,
       `Spese mensili: ${fmt(params.monthly_expenses, data.currency)}.`,
       `Time to target: ${targetTiming}.`,
@@ -168,7 +178,7 @@ export default function GoalCalculator() {
                   : `${data.years_to_target.toFixed(1)} anni all’obiettivo`}
               </h2>
               <p>
-                {fmt(targetGap, data.currency)} per raggiungere {fmt(data.target_amount, data.currency)} con un rendimento annuale ipotizzato del {params.annual_return_pct}%.
+                {fmt(targetGap, data.currency)} per raggiungere {fmt(data.target_amount, data.currency)}, con un rendimento reale (al netto dell’inflazione) del {pct(data.real_return_pct)} sugli investimenti e {pct(data.real_cash_return_pct)} sulla liquidità. Tutti gli importi sono in euro di oggi.
               </p>
               <div className="goal-progress-track">
                 <div className="goal-progress-fill" style={{ width: `${targetProgress}%` }} />
@@ -198,8 +208,10 @@ export default function GoalCalculator() {
             <section className="card goal-planner-controls">
               <div className="section-title" style={{ marginBottom: '1rem' }}>Parametri</div>
               {field('Capitale obiettivo', 'target_amount', 0, 5000000, 10000, data.currency)}
-              {field('Rendimento annuale', 'annual_return_pct', 0, 20, 0.5, '%')}
-              {field('Versamento mensile', 'monthly_contribution', 0, 10000, 100, data.currency, 'monthly_contribution')}
+              {field('Rendimento investimenti (nominale)', 'annual_return_pct', 0, 20, 0.5, '%')}
+              {field('Rendimento liquidità (nominale)', 'cash_return_pct', 0, 10, 0.25, '%')}
+              {field('Inflazione', 'inflation_pct', 0, 10, 0.1, '%')}
+              {field('Versamento mensile (euro di oggi)', 'monthly_contribution', 0, 10000, 100, data.currency, 'monthly_contribution')}
               {field('Tasso di prelievo', 'withdrawal_rate_pct', 1, 10, 0.1, '%')}
               {field('Spese mensili', 'monthly_expenses', 0, 10000, 100, data.currency, 'monthly_expenses')}
             </section>
@@ -229,19 +241,44 @@ export default function GoalCalculator() {
                         </strong>
                       </div>
                     )}
-                    {data.detected_income != null && data.detected_expenses != null && (
-                      <div className="goal-detected-row emphasized">
-                        <span>Versamento rilevato</span>
-                        <strong>{fmt(Math.max(0, data.detected_income - data.detected_expenses), data.currency)}/mo</strong>
-                      </div>
+                    {savings && (
+                      <>
+                        <div className="goal-detected-row">
+                          <span>Risparmio dai movimenti</span>
+                          <strong>{fmt(savings.from_transactions, data.currency)}</strong>
+                        </div>
+                        {savings.to_untracked_accounts !== 0 && (
+                          <div className="goal-detected-row">
+                            <span>Già spostato su conti senza movimenti</span>
+                            <strong>{fmt(savings.to_untracked_accounts, data.currency)}</strong>
+                          </div>
+                        )}
+                        {savings.untracked_accounts.map(u => (
+                          <div className="goal-detected-row" key={u.account}>
+                            <span>{u.account} · stimato</span>
+                            <strong>{fmt(u.monthly, data.currency)}</strong>
+                          </div>
+                        ))}
+                        <div className="goal-detected-row emphasized">
+                          <span>Versamento rilevato</span>
+                          <strong>{fmt(savings.total, data.currency)}/mese</strong>
+                        </div>
+                      </>
                     )}
                   </div>
                 ) : (
                   <p className="goal-muted-copy">Aggiungi movimenti classificati e uno storico dei saldi per ricavare le ipotesi dai dati.</p>
                 )}
+                {savings && savings.untracked_accounts.length > 0 && (
+                  <p className="goal-muted-copy">
+                    Medie mensili sugli ultimi {savings.months} mesi. Per i conti senza movimenti il versamento è la variazione del saldo meno la crescita ipotizzata: le oscillazioni di mercato diverse dall’ipotesi finiscono qui.
+                  </p>
+                )}
                 {detectedReturn != null && (
                   <p className="goal-muted-copy">
-                    Rendimento annualizzato registrato: {detectedReturn.toFixed(1)}%. La proiezione usa il rendimento che scegli per lo scenario.
+                    Rendimento annualizzato registrato: {detectedReturn.toFixed(1)}% (nominale), solo sui conti con movimenti e almeno 12 mesi di storico.
+                    {excludedFromReturn.length > 0 && ` Esclusi: ${excludedFromReturn.map(e => e.account).join(', ').replace(/\.?$/, '.')}`}
+                    {' '}La proiezione usa il rendimento che scegli per lo scenario.
                   </p>
                 )}
               </div>
@@ -267,7 +304,7 @@ export default function GoalCalculator() {
           </div>
 
           <section>
-            <div className="section-title">Proiezione</div>
+            <div className="section-title">Proiezione in euro di oggi</div>
             <div className="card projection-chart-card">
               <MoneyChart
                 data={projectionTrace}

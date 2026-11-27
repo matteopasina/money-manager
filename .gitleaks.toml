@@ -1,0 +1,17 @@
+# Extends gitleaks' built-in secret rules with location-history detection:
+# Google Timeline exports are as private as bank statements and must never be
+# committed (see CLAUDE.md "Git hooks").
+[extend]
+useDefault = true
+
+[[rules]]
+id = "google-timeline-coordinates"
+description = "Google Timeline coordinate (\"45.4642°, 9.1900°\") — location history must not be committed"
+regex = '''-?\d{1,2}\.\d{2,}°,\s*-?\d{1,3}\.\d{2,}°'''
+keywords = ["°"]
+
+[[rules]]
+id = "google-timeline-export"
+description = "Google Timeline export structure — location history must not be committed"
+regex = '''"(rawSignals|timelinePath|semanticSegments)"\s*:\s*[\[{]'''
+keywords = ["rawsignals", "timelinepath", "semanticsegments"]

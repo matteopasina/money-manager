@@ -1,3 +1,4 @@
+import logging
 import sys
 from pathlib import Path
 
@@ -12,7 +13,21 @@ from fastapi.staticfiles import StaticFiles
 import database as db
 import scheduler
 from routers import accounts, balances, budgets, transactions, categories, import_, settings, analytics, chat, assistant, ib, binance, bbva, revolut, sync
-from routers import stock_positions
+from routers import stock_positions, movements
+
+
+class _RedactMovementQueries(logging.Filter):
+    """Strip query strings (bbox, place keys) from /api/movements access-log lines:
+    location data must not end up in logs."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if isinstance(args, tuple) and len(args) >= 3 and isinstance(args[2], str) and args[2].startswith("/api/movements"):
+            record.args = (*args[:2], args[2].split("?", 1)[0], *args[3:])
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(_RedactMovementQueries())
 
 app = FastAPI(title="Money Manager API")
 
@@ -42,6 +57,7 @@ app.include_router(revolut.router)
 app.include_router(sync.router)
 app.include_router(budgets.router)
 app.include_router(stock_positions.router)
+app.include_router(movements.router)
 
 # Initialise DB on startup
 @app.on_event("startup")

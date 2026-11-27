@@ -1,3 +1,4 @@
+import type { FeatureCollection } from 'geojson'
 const BASE = '/api'
 
 // Placeholder the backend returns for saved secrets (API keys, tokens, private
@@ -62,6 +63,8 @@ export const api = {
     list: () => request<BalanceRow[]>('/balances'),
     create: (body: BalanceIn) =>
       request<void>('/balances', { method: 'POST', body: JSON.stringify(body) }),
+    createBatch: (rows: BalanceIn[]) =>
+      request<{ inserted: number }>('/balances/batch', { method: 'POST', body: JSON.stringify(rows) }),
     update: (id: number, body: { amount_native: number; amount_base: number }) =>
       request<void>(`/balances/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
     delete: (id: number) =>
@@ -385,25 +388,54 @@ export interface ForecastResult {
 
 export interface FireParams {
   target_amount: number
+  /** Nominal, on invested (non-cash) accounts. */
   annual_return_pct?: number
+  /** Nominal, on cash-like accounts (liquid, credit cards). */
+  cash_return_pct?: number
+  inflation_pct?: number
   monthly_contribution?: number
   withdrawal_rate_pct?: number
   monthly_expenses?: number
 }
 
+export interface DetectedSavings {
+  total: number
+  /** Income − spending of accounts with transactions (dividends excluded). */
+  from_transactions: number
+  /** Net transfers into accounts without transactions (negative = money moved there). */
+  to_untracked_accounts: number
+  /** Balance change minus scenario growth, for accounts without transactions. */
+  untracked_accounts: { account: string; account_type: string; monthly: number; since: string }[]
+  months: number
+}
+
+export interface ReturnExclusion {
+  account: string
+  account_type: string
+  reason: 'no_transactions' | 'short_history'
+}
+
+/** All amounts are in today's money (inflation-adjusted). */
 export interface FireResult {
   current_nw: number
+  invested?: number
+  cash?: number
   monthly_contribution: number
   monthly_expenses: number
   fire_number: number
   target_amount: number
   months_to_target: number | null
   years_to_target: number | null
+  real_return_pct?: number
+  real_cash_return_pct?: number
+  blended_real_return_pct?: number
   projection: { date: string; amount: number }[]
   currency: string
   detected_income?: number
   detected_expenses?: number
+  detected_savings?: DetectedSavings
   detected_return_pct?: number | null
+  detected_return_excluded?: ReturnExclusion[]
 }
 
 export interface AccountReturnsResult {
@@ -423,6 +455,7 @@ export interface AccountReturnsResult {
     annual_return_pct: number
   }[]
   weighted_annual_return_pct: number
+  excluded?: ReturnExclusion[]
   currency: string
 }
 
@@ -591,4 +624,311 @@ export interface BankLinkStatus {
   message?: string
   account_uid?: string
   account_count?: number
+}
+
+// ── Spostamenti (movement history) ─────────────────────────────────────────────
+// Every endpoint returns aggregates; raw location points never reach the client
+// in bulk. Area selections are POSTed so drawn shapes stay out of URLs.
+
+export type MovementLevel = 'country' | 'region' | 'city' | 'place'
+
+export interface MovementFilters {
+  from?: string
+  to?: string
+  modes?: string[]
+  category?: string | null
+}
+
+export interface MovementBubble {
+  key: string
+  name: string
+  country: string
+  lat: number | null
+  lon: number | null
+  visits: number
+  seconds: number
+  km: number
+  km_by_mode: Record<string, number>
+  spend: number
+  spend_by_category: Record<string, number>
+  first: string | null
+  last: string | null
+}
+
+export interface MovementArc {
+  key: string
+  from_name: string
+  to_name: string
+  from: [number, number]
+  to: [number, number]
+  trips: number
+  km: number
+  modes: Record<string, number>
+  first: string
+  last: string
+}
+
+export interface MovementSpend {
+  key: string
+  name: string
+  lat: number | null
+  lon: number | null
+  amount: number
+  by_category: Record<string, number>
+  top_category: string
+  color: string
+  days: number
+}
+
+export interface MovementPlace {
+  key: string
+  lat: number
+  lon: number
+  visits: number
+  seconds: number
+  semantic_type: string
+  label: string | null
+  label_id: number | null
+  city: string
+  country: string
+  first: string
+  last: string
+}
+
+export interface MovementTotals {
+  visits: number
+  seconds: number
+  km: number
+  km_by_mode: Record<string, number>
+  spend: number
+  spend_by_category: Record<string, number>
+}
+
+export interface MovementMapView {
+  level: MovementLevel
+  geo_available: boolean
+  bubbles: MovementBubble[]
+  arcs: MovementArc[]
+  spending?: MovementSpend[]
+  places?: MovementPlace[]
+  heat?: { lat: number; lon: number; w: number }[]
+  totals: MovementTotals
+}
+
+export interface MovementTxDay {
+  date: string
+  total: number
+  place: string | null
+  lat: number | null
+  lon: number | null
+  transactions: { id: number; description: string; amount: number; category: string; account: string }[]
+}
+
+export interface MovementDetail extends MovementBubble {
+  found: boolean
+  level: MovementLevel
+  label: { id: number; label: string } | null
+  semantic_types: Record<string, number>
+  children: { name: string; visits: number; seconds: number }[]
+  transactions_by_day: MovementTxDay[]
+  days_with_spend: number
+}
+
+export interface MovementArcDetail {
+  key: string
+  count: number
+  km: number
+  modes: Record<string, number>
+  trips: { date: string; start_time: string; mode: string; km: number; duration_s: number; from: string | null; to: string | null }[]
+}
+
+export interface MovementSelection extends MovementTotals {
+  places: { key: string; name: string; seconds: number; visits: number }[]
+  transactions_by_day: MovementTxDay[]
+}
+
+export interface MovementRoutes {
+  limited: boolean
+  max_days: number
+  lines: { mode: string; date: string; km: number; coords: [number, number][] }[]
+}
+
+export interface MovementStatus {
+  segments: number
+  visits: number
+  first: string | null
+  last: string | null
+  modes: string[]
+  geo_available: boolean
+  transactions_first: string | null
+  transactions_last: string | null
+}
+
+export interface MovementHighlights {
+  home: { city: string | null; country: string | null }
+  countries: number
+  cities: number
+  km: number
+  earth_laps: number
+  days_away: number
+  days_abroad: number
+  modes: { mode: string; km: number; share: number }[]
+  top_countries: { country: string; code: string; days: number }[]
+  new_countries: { country: string; code: string; first: string }[]
+  favourite_city: { city: string; country: string; days: number } | null
+  longest_trip: { from: string | null; to: string | null; from_country: string | null; to_country: string | null; mode: string; km: number; date: string } | null
+  farthest: { city: string | null; country: string | null; km: number; date: string } | null
+  busiest_month: { month: string; km: number } | null
+  trips: number
+  spend_travel: number
+  spend_travel_top: { name: string; start_date: string; amount: number }[]
+}
+
+export interface MovementTrip {
+  id: string
+  start_date: string
+  end_date: string
+  days: number
+  name: string
+  abroad: boolean
+  countries: string[]
+  cities: string[]
+  km: number
+  km_by_mode: Record<string, number>
+  spend: number
+  spend_on_spot: number
+  spend_travel: number
+  spend_by_category: Record<string, number>
+  travel_costs: { date: string; description: string; amount: number; kind: string; reason: string }[]
+}
+
+export interface MovementTripDetail extends MovementTrip {
+  movements: { date: string; start_time: string; mode: string; km: number; duration_s: number; from: string | null; to: string | null; coords: [number, number][] }[]
+  places: { key: string; name: string; country: string; lat: number; lon: number; seconds: number; visits: number }[]
+  transactions_by_day: MovementTxDay[]
+  bbox?: [number, number, number, number]
+}
+
+export interface MovementHome {
+  id: number
+  label: string
+  lat: number
+  lon: number
+  radius_km: number
+  start_date: string | null
+  end_date: string | null
+}
+
+export interface CityHit { name: string; region: string; country: string; lat: number; lon: number }
+
+export interface MovementImportResult {
+  read: number
+  imported: number
+  imported_segments: number
+  imported_visits: number
+  duplicates: number
+  discarded: number
+  discarded_reasons: Record<string, number>
+}
+
+export interface TripFlag { id: number; start_date: string; end_date: string; note: string }
+export interface TripFlagSuggestion { start_date: string; end_date: string; country: string; country_name: string; km_car: number; note: string }
+export interface TripFlagPreview {
+  start_date: string
+  end_date: string
+  km_before: number
+  km_after: number
+  spend_before: number
+  spend_after: number
+  months: { month: string; km_before: number; km_after: number; spend_before: number; spend_after: number; l_per_100km_before: number | null; l_per_100km_after: number | null }[]
+}
+
+export interface FuelMonth {
+  month: string
+  km: number
+  km_excluded: number
+  km_abroad: number
+  spend: number
+  refunds: number
+  net_spend: number
+  spend_excluded: number
+  fills: number
+  eur_per_litre: number | null
+  litres: number | null
+  l_per_100km: number | null
+  eur_per_100km: number | null
+  checks: string[]
+  check: boolean
+  reliable: boolean
+}
+
+export interface FuelYear {
+  year: string
+  km: number
+  net_spend: number
+  litres: number
+  fills: number
+  months_to_check: number
+  l_per_100km: number | null
+  eur_per_100km: number | null
+}
+
+export interface FuelReport {
+  months: FuelMonth[]
+  years: FuelYear[]
+  exclude_flags: boolean
+  consumption_range: [number, number]
+}
+
+function movementQuery(f: MovementFilters, extra: Record<string, string | number | undefined> = {}) {
+  const q = new URLSearchParams()
+  if (f.from) q.set('from', f.from)
+  if (f.to) q.set('to', f.to)
+  if (f.modes?.length) q.set('modes', f.modes.join(','))
+  if (f.category) q.set('category', f.category)
+  for (const [k, v] of Object.entries(extra)) if (v !== undefined && v !== '') q.set(k, String(v))
+  return q.toString()
+}
+
+export const movementsApi = {
+  status: () => request<MovementStatus>('/movements/status'),
+  trips: (f: MovementFilters) => request<MovementTrip[]>(`/movements/trips?${movementQuery(f)}`),
+  trip: (start: string, end: string) => request<MovementTripDetail>(`/movements/trips/${start}/${end}`),
+  homes: () => request<MovementHome[]>('/movements/homes'),
+  createHome: (body: Omit<MovementHome, 'id'>) => request<MovementHome>('/movements/homes', { method: 'POST', body: JSON.stringify(body) }),
+  updateHome: (id: number, body: Omit<MovementHome, 'id'>) => request<MovementHome>(`/movements/homes/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteHome: (id: number) => request<{ ok: boolean }>(`/movements/homes/${id}`, { method: 'DELETE' }),
+  searchCities: (q: string) => request<CityHit[]>(`/movements/geo/cities?q=${encodeURIComponent(q)}`),
+  highlights: (f: MovementFilters) => request<MovementHighlights>(`/movements/highlights?${movementQuery(f)}`),
+  map: (f: MovementFilters, view: { zoom: number; bbox?: string; layers: string[] }) =>
+    request<MovementMapView>(`/movements/map?${movementQuery(f, { zoom: view.zoom.toFixed(2), bbox: view.bbox, layers: view.layers.join(',') })}`),
+  detail: (key: string, f: MovementFilters) => request<MovementDetail>(`/movements/detail?${movementQuery(f, { key })}`),
+  arc: (key: string, f: MovementFilters) => request<MovementArcDetail>(`/movements/arc?${movementQuery(f, { key })}`),
+  routes: (f: MovementFilters) => request<MovementRoutes>(`/movements/routes?${movementQuery(f)}`),
+  selection: (polygon: [number, number][], f: MovementFilters) =>
+    request<MovementSelection>('/movements/selection', {
+      method: 'POST',
+      body: JSON.stringify({ polygon, date_from: f.from || null, date_to: f.to || null, modes: f.modes ?? [], category: f.category || null }),
+    }),
+  countries: () => request<FeatureCollection>('/movements/geo/countries'),
+  importTimeline: (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return request<MovementImportResult>('/movements/import', { method: 'POST', body: form })
+  },
+  setPlaceLabel: (lat: number, lon: number, label: string) =>
+    request<{ id: number; label: string }>('/movements/places', { method: 'PUT', body: JSON.stringify({ lat, lon, label }) }),
+  deletePlaceLabel: (id: number) => request<{ ok: boolean }>(`/movements/places/${id}`, { method: 'DELETE' }),
+  tripFlags: () => request<TripFlag[]>('/movements/trip-flags'),
+  tripFlagSuggestions: () => request<TripFlagSuggestion[]>('/movements/trip-flags/suggestions'),
+  previewTripFlag: (body: Omit<TripFlag, 'id'>) =>
+    request<TripFlagPreview>('/movements/trip-flags/preview', { method: 'POST', body: JSON.stringify(body) }),
+  createTripFlag: (body: Omit<TripFlag, 'id'>) =>
+    request<TripFlag>('/movements/trip-flags', { method: 'POST', body: JSON.stringify(body) }),
+  updateTripFlag: (id: number, body: Omit<TripFlag, 'id'>) =>
+    request<TripFlag>(`/movements/trip-flags/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteTripFlag: (id: number) => request<{ ok: boolean }>(`/movements/trip-flags/${id}`, { method: 'DELETE' }),
+  fuel: (excludeFlags: boolean) => request<FuelReport>(`/movements/fuel?exclude_flags=${excludeFlags}`),
+  setFuelPrice: (month: string, eurPerLitre: number) =>
+    request<{ month: string; eur_per_litre: number }>(`/movements/fuel/prices/${month}`, { method: 'PUT', body: JSON.stringify({ eur_per_litre: eurPerLitre }) }),
 }

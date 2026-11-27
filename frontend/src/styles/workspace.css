@@ -37,6 +37,15 @@
 @media (max-width: 1100px) { .category-workspace { grid-template-columns: minmax(0, 1fr); } }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .transaction-history { margin-top: 24px; }
+.chart-periods { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.chart-periods button { min-height: 36px; }
+.chart-periods button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg-card); }
+.account-allocation-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 24px; align-items: center; }
+.account-allocation-grid > * { min-width: 0; }
+@media (max-width: 700px) {
+  .account-allocation-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .account-allocation-grid .allocation-amount { flex-shrink: 1; }
+}
 .transaction-history > summary { cursor: pointer; padding: 14px 0; color: var(--ink); }
 .budget-workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 18px; align-items: start; margin-bottom: 18px; }
 .budget-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-bottom: 18px; }
@@ -50,3 +59,41 @@
 .category-rule-toolbar > div { display: flex; flex-wrap: wrap; gap: 8px; }
 [data-theme="dark"] .nav-brand-wordmark,
 [data-theme="dark"] .mobile-brand-wordmark { filter: grayscale(1) invert(1); mix-blend-mode: screen; }
+
+/* "Saldi da aggiornare" checklist (StaleBalancesPanel) */
+.stale-panel { margin-bottom: 4px; border-left: 3px solid var(--accent-amber); scroll-margin-top: 24px; }
+.stale-panel-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; margin-bottom: 18px; }
+.stale-panel-head h2 { font-size: 1.05rem; margin: 2px 0 4px; }
+.stale-panel-head p { color: var(--ink-faint); font-size: 13.5px; line-height: 1.5; margin: 0; }
+.stale-panel .attention-icon { display: flex; padding: 9px; border-radius: 50%; background: var(--bg-chip); color: var(--accent-amber); }
+.stale-saved { display: inline-flex; align-items: center; gap: 6px; color: var(--gain); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.stale-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border-soft); }
+.stale-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(140px, 1fr) auto; gap: 6px 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-soft); }
+.stale-account { display: grid; gap: 2px; cursor: pointer; }
+.stale-account strong { font-size: 15px; font-weight: 600; color: var(--ink); }
+.stale-account small { color: var(--ink-faint); font-size: 12.5px; }
+.stale-input { position: relative; }
+.stale-input input { width: 100%; min-height: 44px; padding-right: 52px; font-variant-numeric: tabular-nums; }
+.stale-currency { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-faint); font-size: 12px; pointer-events: none; }
+.stale-row .btn-sm { min-height: 44px; }
+.stale-row-note { grid-column: 2 / -1; margin: 0; color: var(--ink-soft); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.stale-row-error { color: var(--loss); }
+.stale-input input[aria-invalid="true"] { border-color: var(--loss); }
+.stale-form-error { color: var(--loss); font-size: 13.5px; margin: 0 0 12px; }
+.stale-actions { display: flex; justify-content: flex-end; align-items: end; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+.stale-date { display: grid; gap: 6px; font-size: 13px; color: var(--ink-soft); }
+.stale-date input { min-height: 44px; }
+.stale-panel-done { display: flex; align-items: center; gap: 14px; border-left-color: var(--gain); }
+.stale-panel-done > svg { color: var(--gain); flex: none; }
+.stale-panel-done div { flex: 1; }
+.stale-panel-done p { margin: 2px 0 0; color: var(--ink-faint); font-size: 13.5px; }
+@media (max-width: 600px) {
+  .stale-panel-head { grid-template-columns: auto minmax(0, 1fr); }
+  .stale-saved { grid-column: 1 / -1; }
+  .stale-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .stale-account { grid-column: 1 / -1; }
+  .stale-row-note { grid-column: 1 / -1; }
+  .stale-actions { justify-content: stretch; }
+  .stale-actions > * { flex: 1; }
+  .stale-panel-done { flex-wrap: wrap; }
+}

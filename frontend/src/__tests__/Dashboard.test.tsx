@@ -3,10 +3,10 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import Dashboard from '../pages/Dashboard'
-import { api, type TransactionRow } from '../api/client'
+import { api, type BalanceRow, type TransactionRow } from '../api/client'
 vi.mock('../api/client', () => ({ api: {
   balances: { list: vi.fn() }, transactions: { list: vi.fn() }, categories: { list: vi.fn() },
-  settings: { all: vi.fn() }, budgets: { list: vi.fn() }, sync: { status: vi.fn() },
+  settings: { all: vi.fn() }, budgets: { list: vi.fn() }, sync: { status: vi.fn() }, accounts: { list: vi.fn() },
 } }))
 function Location() { const location = useLocation(); return <output data-testid="location">{location.pathname}{JSON.stringify(location.state)}</output> }
 const row = (id: number, date: string, amount: number, description = 'Market'): TransactionRow => ({ id, account_id: 1, account: 'Bank', date, description, amount, amount_base: amount, category: null, value_date: null, reference: null, balance: null, notes: null })
@@ -18,6 +18,7 @@ beforeEach(() => {
   vi.mocked(api.settings.all).mockResolvedValue({ base_currency: 'USD' })
   vi.mocked(api.budgets.list).mockRejectedValue(new Error('Unavailable'))
   vi.mocked(api.sync.status).mockRejectedValue(new Error('Unavailable'))
+  vi.mocked(api.accounts.list).mockResolvedValue([])
 })
 afterEach(() => { cleanup(); vi.resetAllMocks(); vi.useRealTimers() })
 describe('modular home', () => {
@@ -50,5 +51,17 @@ describe('modular home', () => {
     await userEvent.type(screen.getByRole('textbox', { name: 'Chiedi a Fuoco' }), 'Come sono cambiate le spese?')
     await userEvent.click(screen.getByRole('button', { name: 'Invia domanda all’assistente' }))
     expect(screen.getByTestId('location')).toHaveTextContent('/financial-helper{"prompt":"Come sono cambiate le spese?","sourcePath":"/dashboard?month=2026-08"}')
+  })
+  it('flags active accounts whose latest balance is older than two weeks', async () => {
+    const bal = (id: number, account_id: number, account: string, date: string): BalanceRow => ({ id, account_id, account, date, amount_native: 100, amount_base: 100, currency: 'USD', account_type: 'liquid' })
+    vi.mocked(api.balances.list).mockResolvedValue([bal(1, 1, 'Bank', '2026-09-05'), bal(2, 2, 'Crypto', '2026-08-20'), bal(3, 2, 'Crypto', '2026-08-10'), bal(4, 3, 'Old', '2025-01-01')])
+    vi.mocked(api.accounts.list).mockResolvedValue([
+      { id: 1, name: 'Bank', currency: 'USD', account_type: 'liquid', active: true },
+      { id: 2, name: 'Crypto', currency: 'USD', account_type: 'crypto', active: true },
+    ])
+    render(<MemoryRouter><Dashboard /></MemoryRouter>)
+    expect(await screen.findByRole('link', { name: /Saldo di Crypto da aggiornare.*Fermo da 18 giorni/ })).toHaveAttribute('href', '/wealth/accounts?action=update')
+    expect(screen.queryByText(/Saldo di Bank/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Old/)).not.toBeInTheDocument()
   })
 })

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { api, type ForecastResult, type AccountReturnsResult } from '../api/client'
-import MoneyChart, { RANGE_XAXIS } from '../components/MoneyChart'
+import TimeSeriesChart from '../components/TimeSeriesChart'
 import { fmt } from '../utils/money'
 import LoadingSpinner from '../components/LoadingSpinner'
 import Alert from '../components/Alert'
@@ -151,10 +151,12 @@ export default function Predictions() {
 
           <div className="card projection-chart-card" style={{ marginBottom: '18px' }}>
             <div className="section-title">Previsione del patrimonio</div>
-            <MoneyChart
+            <TimeSeriesChart
               data={traces}
-              layout={{ xaxis: RANGE_XAXIS, yaxis: { tickformat: ',.0f' } }}
-              style={{ height: 380 }}
+              dates={[...data.historical, ...data.forecast].map(p => p.date)}
+              anchor={data.historical.at(-1)?.date ?? ''}
+              forecast
+              height={380}
             />
           </div>
 

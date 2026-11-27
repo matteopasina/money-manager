@@ -5,6 +5,7 @@ import LoadingSpinner from '../components/LoadingSpinner'
 import Alert from '../components/Alert'
 import { CURRENCIES, ACCOUNT_TYPES, ACCOUNT_TYPE_LABELS } from '../constants'
 import { useApi } from '../hooks/useApi'
+import { addBalanceLink } from '../utils/staleBalances'
 
 export default function Accounts({ mode = 'accounts', embedded = false, onAccountsChange }: { mode?: 'accounts' | 'currencies'; embedded?: boolean; onAccountsChange?: () => void }) {
   const [showForm, setShowForm] = useState(false)
@@ -37,7 +38,7 @@ export default function Accounts({ mode = 'accounts', embedded = false, onAccoun
 
   return <section>
     <div className="page-header"><div><Heading>{mode === 'currencies' ? 'Valute e cambi' : 'I tuoi conti'}</Heading><p>{mode === 'currencies' ? `Valuta di riferimento: ${currency}. I cambi sono gestiti manualmente.` : 'Gestisci i conti e aggiorna i saldi qui sotto.'}</p></div>
-      {mode === 'accounts' && <button className="btn btn-secondary" onClick={() => setShowForm(v => !v)}>{showForm ? 'Annulla' : '+ Nuovo conto'}</button>}
+      {mode === 'accounts' && <div className="dashboard-actions"><button className="btn btn-secondary" onClick={() => setShowForm(v => !v)}>{showForm ? 'Annulla' : '+ Nuovo conto'}</button><Link className="btn btn-primary" to={addBalanceLink()}>+ Aggiungi saldo</Link></div>}
     </div>
     {msg && <Alert type={msg.type} onClose={() => setMsg(null)}>{msg.text}</Alert>}
     {mode === 'accounts' ? <>
@@ -48,7 +49,7 @@ export default function Accounts({ mode = 'accounts', embedded = false, onAccoun
         <button className="btn btn-primary" disabled={saving}>Crea conto</button>
       </form>}
       <div className="table-wrap"><table><thead><tr><th>Nome</th><th>Valuta</th><th>Tipo</th><th>Stato</th><th>Azioni</th></tr></thead><tbody>
-        {accounts.map(a => <tr key={a.id}><td>{a.name}</td><td>{a.currency}</td><td>{ACCOUNT_TYPE_LABELS[a.account_type] ?? a.account_type}</td><td>{a.active ? 'Attivo' : 'Inattivo'}</td><td><button className="btn btn-secondary btn-sm" disabled={saving} onClick={() => toggle(a)}>{a.active ? 'Disattiva' : 'Attiva'}</button> <Link className="btn-link" to={`/import?type=balances&account_id=${a.id}`}>Importa saldi</Link></td></tr>)}
+        {accounts.map(a => <tr key={a.id}><td>{a.name}</td><td>{a.currency}</td><td>{ACCOUNT_TYPE_LABELS[a.account_type] ?? a.account_type}</td><td>{a.active ? 'Attivo' : 'Inattivo'}</td><td><button className="btn btn-secondary btn-sm" disabled={saving} onClick={() => toggle(a)}>{a.active ? 'Disattiva' : 'Attiva'}</button> {a.active && <><Link className="btn btn-primary btn-sm" to={addBalanceLink(a.id)}>+ Saldo</Link> </>}<Link className="btn-link" to={`/import?type=balances&account_id=${a.id}`}>Importa da file</Link>{a.account_type === 'credit_card' && /amex|american express/i.test(a.name) && <> · <Link className="btn-link" to={`/import?type=transactions&account_id=${a.id}&format=${encodeURIComponent('American Express (Italy)')}&from=accounts`}>Importa CSV Amex</Link></>}</td></tr>)}
         {!accounts.length && <tr><td colSpan={5}>Nessun conto. Aggiungi il primo per iniziare.</td></tr>}
       </tbody></table></div>
       <p className="workspace-note">Per i conti in altre valute, <Link to="/settings/currencies">gestisci i tassi di cambio →</Link></p>

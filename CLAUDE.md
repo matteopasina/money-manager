@@ -54,7 +54,7 @@ cd frontend && npx tsc -b
 
 ## Architecture
 
-**Backend**: FastAPI app at `backend/main.py`. SQLite via `backend/database.py`. DB path defaults to `finances.db`, overridable via `DB_PATH` env var. Routers live in `backend/routers/` (one per resource: `accounts`, `balances`, `transactions`, `categories`, `budgets`, `import_`, `sync`, `bbva`, `binance`, `ib`, `revolut`, `settings`, `chat`, `assistant`, `analytics`).
+**Backend**: FastAPI app at `backend/main.py`. SQLite via `backend/database.py`. DB path defaults to `finances.db`, overridable via `DB_PATH` env var. Routers live in `backend/routers/` (one per resource: `accounts`, `balances`, `transactions`, `categories`, `budgets`, `import_`, `sync`, `bbva`, `binance`, `ib`, `revolut`, `settings`, `chat`, `assistant`, `analytics`, `movements`).
 
 **Frontend**: React 19 + TypeScript + Vite at `frontend/`. API client at `frontend/src/api/client.ts`. Pages in `frontend/src/pages/`. Shared UI components in `frontend/src/components/` (including `LoadingSpinner` and `Alert`). Theme (light/dark) is driven by `frontend/src/theme.ts` + `useTheme.ts`/`ThemeContext.tsx`, not raw CSS media queries.
 
@@ -72,11 +72,24 @@ cd frontend && npx tsc -b
 - `fx_rates` — currency → rate_to_base (how many base-currency units per 1 foreign unit)
 - `app_settings` — key/value store (base_currency defaults to EUR, llm_model, llm_api_key)
 - `sync_log` — auto-sync history + cache; the scheduler (`backend/scheduler.py`) syncs each configured integration on startup and every `auto_sync_interval_hours`, skipping any with a success newer than the interval
+- `movement_segments` / `movement_visits` — Google Timeline import (activities with type/distance/start-end coords; visits with semantic type), each tagged offline with country/region/city
+- `movement_days` — derived on import: the ~100 m place where most of each local day was spent; spending is linked to places through it (per day, not per shop)
+- `trip_flags` — date ranges whose car km aren't the user's own car (rental, taxi); `movement_places` — user labels (Casa, Ufficio…) on places rounded to 3 decimals; `fuel_prices` — monthly national €/l (seeded from `fuel_prices_seed.py`, user-editable)
 - `budgets` — per-category monthly spending caps (expense categories only, linked by name); optional rollover carry is derived on read from `start_month`, never stored
 
 ## Adapters
 
 Drop a `.py` file in `backend/adapters/` implementing `BaseAdapter` (see `backend/adapters/base.py`). It auto-discovers on startup and appears in the Import UI. Each adapter declares `NAME`, `FILE_TYPES`, and `IMPORTS` (typed as `Literal["transactions", "balances"]`). Built-in adapters: `bbva.py`, `binance.py`, `interactive_brokers.py`, `snapshot_csv.py`.
+
+## Spostamenti (movements)
+
+`/movements` is a MapLibre globe (`frontend/src/pages/movements/`). `backend/movement_import.py` streams the Timeline JSON (only `semanticSegments`; `timelinePath`/`rawSignals` are discarded), `backend/geo.py` reverse-geocodes offline from `backend/geodata/` (Natural Earth countries + GeoNames cities15000, falls back to a coordinate grid), and `backend/movement_tools.py` holds all aggregation, spending-by-day, fuel reconciliation and trip-flag logic for the API, chat and MCP.
+
+Location history is as private as the financial data:
+- every API response is aggregated; the chat/MCP tools strip coordinates, and `run_sql`/`get_schema` can't see the raw `movement_*` tables (their output goes to the LLM provider)
+- `/api/movements` query strings are redacted from the uvicorn access log; error messages never echo coordinates; area selections are POSTed
+- no external geocoding; the OSM raster background is optional ("Senza sfondo" uses local borders and makes no external requests)
+- Timeline exports are gitignored and blocked by the hooks and `.gitleaks.toml` rules — tests use invented coordinates only
 
 ## AI Chat
 

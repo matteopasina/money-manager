@@ -269,7 +269,7 @@ input[type="range"]::-moz-range-thumb {
 .goal-planner-hero .goal-planner-kicker {
   color: var(--on-ink-muted);
 }
-.goal-planner-hero h2 {
+.goal-planner-hero .goal-planner-hero-copy h2 { /* beats .workspace-content h2 */
   color: var(--on-ink);
   font-size: 34px;
   line-height: 1.04;
@@ -327,7 +327,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .goal-planner-workspace {
   display: grid;
-  grid-template-columns: minmax(460px, 1fr) minmax(340px, 420px);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
   gap: 18px;
   align-items: start;
 }
@@ -744,6 +744,34 @@ tbody tr:hover { background: var(--bg); }
 .helper-message li {
   margin: 4px 0;
 }
+.helper-md-table-wrap {
+  margin: 0 0 10px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.helper-md-table {
+  border-collapse: collapse;
+  font-size: 0.92em;
+  min-width: 50%;
+}
+.helper-md-table th,
+.helper-md-table td {
+  border-bottom: 1px solid var(--border-soft);
+  padding: 6px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+.helper-md-table th {
+  color: var(--ink);
+  font-weight: 700;
+}
+.helper-md-table td:not(:first-child),
+.helper-md-table th:not(:first-child) {
+  font-variant-numeric: tabular-nums;
+}
+.helper-md-table tbody tr:last-child td {
+  border-bottom: 0;
+}
 .helper-md-heading {
   color: var(--ink);
   font-weight: 700;
@@ -1023,7 +1051,7 @@ tbody tr:hover { background: var(--bg); }
   .goal-planner-hero {
     padding: 24px;
   }
-  .goal-planner-hero h2 {
+  .goal-planner-hero .goal-planner-hero-copy h2 {
     font-size: 28px;
   }
   .goal-planner-hero-stats {

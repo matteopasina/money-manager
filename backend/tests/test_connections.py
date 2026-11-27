@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import Mock
+import urllib.error
 
 import httpx
 import pytest
@@ -156,3 +157,61 @@ def test_ib_uses_documented_endpoints_and_accepts_lowercase_url(monkeypatch):
     assert ib._fetch_flex_xml_once('test-token', 'test-query') == '<FlexQueryResponse/>'
     assert '/AccountManagement/FlexWebService/SendRequest?' in open_url.call_args_list[0].args[0]
     assert '/AccountManagement/FlexWebService/GetStatement?' in open_url.call_args_list[1].args[0]
+
+
+def test_ib_read_timeout_retries_same_poll_reference(monkeypatch):
+    import io
+    from routers import ib
+    monkeypatch.setattr(ib.time, 'sleep', lambda _: None)
+    send = io.BytesIO(b'<Response><Status>Success</Status><ReferenceCode>ref</ReferenceCode>'
+                      b'<Url>https://example.test/GetStatement</Url></Response>')
+
+    class SlowRead(io.BytesIO):
+        def read(self):
+            raise TimeoutError('The read operation timed out')
+
+    open_url = Mock(side_effect=[send, SlowRead(), io.BytesIO(b'<FlexQueryResponse/>')])
+    monkeypatch.setattr(ib.urllib.request, 'urlopen', open_url)
+    assert ib._fetch_flex_xml('synthetic-token', 'query') == '<FlexQueryResponse/>'
+    assert open_url.call_count == 3
+    assert open_url.call_args_list[1] == open_url.call_args_list[2]
+
+
+@pytest.mark.parametrize('failure', [
+    TimeoutError('timeout'),
+    urllib.error.URLError('https://example.test/?t=synthetic-token'),
+    urllib.error.HTTPError('https://example.test', 503, 'Unavailable', {}, None),
+])
+def test_ib_transport_retries_are_bounded_and_redacted(monkeypatch, failure):
+    from routers import ib
+    monkeypatch.setattr(ib.time, 'sleep', lambda _: None)
+    open_url = Mock(side_effect=failure)
+    monkeypatch.setattr(ib.urllib.request, 'urlopen', open_url)
+    with pytest.raises(HTTPException) as error:
+        ib._fetch_flex_xml('synthetic-token', 'query')
+    assert open_url.call_count == 3
+    assert error.value.status_code == 502
+    assert 'synthetic-token' not in error.value.detail
+
+
+def test_ib_permanent_http_error_is_not_retried(monkeypatch):
+    import urllib.error
+    from routers import ib
+    open_url = Mock(side_effect=urllib.error.HTTPError('https://example.test', 403, 'Forbidden', {}, None))
+    monkeypatch.setattr(ib.urllib.request, 'urlopen', open_url)
+    with pytest.raises(HTTPException):
+        ib._fetch_flex_xml('synthetic-token', 'query')
+    open_url.assert_called_once()
+
+
+def test_ib_nav_still_updates_after_transactions_failure(monkeypatch):
+    from routers import ib
+    monkeypatch.setattr(scheduler, '_int_setting', lambda _: 1)
+    monkeypatch.setattr(ib, 'sync_transactions', Mock(side_effect=HTTPException(502, 'temporary timeout')))
+    nav = Mock(return_value={'inserted': 1})
+    monkeypatch.setattr(ib, 'sync_nav', nav)
+    with pytest.raises(HTTPException) as error:
+        scheduler._run_ib()
+    nav.assert_called_once_with(account_id=1)
+    assert 'NAV: 1 imported.' in error.value.detail
+    assert 'Transactions: temporary timeout' in error.value.detail

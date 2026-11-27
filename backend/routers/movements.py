@@ -1,0 +1,286 @@
+"""Spostamenti: movement history on a globe. Every GET returns aggregates.
+
+Privacy: coordinates are never logged (main.py redacts query strings of
+/api/movements in the access log) and never echoed in error messages.
+"""
+import io
+
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from pydantic import BaseModel, Field, field_validator
+
+import movement_import
+import movement_tools as mt
+
+router = APIRouter(prefix="/api/movements", tags=["movements"])
+
+
+def _filters(date_from, date_to, modes, category, bbox=None, polygon=None) -> mt.Filters:
+    try:
+        return mt.Filters(
+            date_from=date_from or None, date_to=date_to or None,
+            modes=[m.strip().upper() for m in (modes or "").split(",") if m.strip()],
+            category=category or None, bbox=mt.parse_bbox(bbox), polygon=polygon,
+        )
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.get("/status")
+def status():
+    return mt.status()
+
+
+@router.get("/highlights")
+def highlights(date_from: str | None = Query(None, alias="from"), date_to: str | None = Query(None, alias="to")):
+    return mt.highlights(_filters(date_from, date_to, None, None))
+
+
+@router.get("/trips")
+def trips(date_from: str | None = Query(None, alias="from"), date_to: str | None = Query(None, alias="to")):
+    return mt.trips(_filters(date_from, date_to, None, None))
+
+
+@router.get("/trips/{start}/{end}")
+def trip(start: str, end: str):
+    try:
+        return mt.trip_detail(start, end)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.get("/geo/cities")
+def search_cities(q: str = Query(..., min_length=2, max_length=60)):
+    """Public city list (GeoNames) to pick a home centre without external geocoding."""
+    import geo
+    return geo.search_cities(q)
+
+
+@router.get("/map")
+def map_view(
+    zoom: float = Query(1.5, ge=0, le=24),
+    level: str | None = None,
+    bbox: str | None = None,
+    date_from: str | None = Query(None, alias="from"),
+    date_to: str | None = Query(None, alias="to"),
+    modes: str | None = None,
+    category: str | None = None,
+    layers: str = "places,spending",
+):
+    lvl = level or mt.level_for_zoom(zoom)
+    if lvl not in mt.LEVELS:
+        raise HTTPException(400, "Livello non valido")
+    f = _filters(date_from, date_to, modes, category, bbox if lvl != "country" else None)
+    return mt.map_view(lvl, f, layers=[x for x in layers.split(",") if x])
+
+
+@router.get("/detail")
+def detail(key: str, date_from: str | None = Query(None, alias="from"), date_to: str | None = Query(None, alias="to"),
+           modes: str | None = None, category: str | None = None):
+    try:
+        return mt.group_detail(key, _filters(date_from, date_to, modes, category))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.get("/arc")
+def arc(key: str, date_from: str | None = Query(None, alias="from"), date_to: str | None = Query(None, alias="to"),
+        modes: str | None = None, category: str | None = None):
+    try:
+        return mt.arc_detail(key, _filters(date_from, date_to, modes, category))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.get("/routes")
+def routes(date_from: str = Query(..., alias="from"), date_to: str = Query(..., alias="to"),
+           modes: str | None = None, category: str | None = None):
+    return mt.routes(_filters(date_from, date_to, modes, category))
+
+
+class SelectionIn(BaseModel):
+    polygon: list[list[float]] = Field(min_length=4, max_length=2000)
+    date_from: str | None = None
+    date_to: str | None = None
+    modes: list[str] = []
+    category: str | None = None
+
+    @field_validator("polygon")
+    @classmethod
+    def _points(cls, v):
+        if any(len(p) != 2 for p in v):
+            raise ValueError("Ogni punto deve avere [lon, lat]")
+        return v
+
+
+@router.post("/selection")
+def selection(body: SelectionIn):
+    # POST so the drawn area stays out of URLs and access logs.
+    f = mt.Filters(date_from=body.date_from, date_to=body.date_to, modes=[m.upper() for m in body.modes],
+                   category=body.category, polygon=body.polygon)
+    return mt.selection(f)
+
+
+@router.get("/geo/countries")
+def countries():
+    """Local country borders for the 'no background' mode (no external requests)."""
+    import geo
+    return geo.countries_geojson()
+
+
+# ── Import ────────────────────────────────────────────────────────────────────
+
+@router.post("/import")
+def import_timeline(file: UploadFile = File(...)):
+    text = io.TextIOWrapper(file.file, encoding="utf-8", errors="replace")
+    try:
+        return movement_import.import_timeline(text)
+    except movement_import.TimelineFormatError as e:
+        raise HTTPException(400, str(e))
+    finally:
+        text.detach()
+
+
+# ── Place labels ──────────────────────────────────────────────────────────────
+
+class PlaceLabelIn(BaseModel):
+    lat: float
+    lon: float
+    label: str
+
+
+@router.get("/places")
+def list_places():
+    return mt.list_place_labels()
+
+
+@router.put("/places")
+def set_place(body: PlaceLabelIn):
+    try:
+        return mt.set_place_label(body.lat, body.lon, body.label)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.delete("/places/{place_id}")
+def delete_place(place_id: int):
+    if not mt.delete_place_label(place_id):
+        raise HTTPException(404, "Etichetta non trovata")
+    return {"ok": True}
+
+
+# ── Trip flags ────────────────────────────────────────────────────────────────
+
+class TripFlagIn(BaseModel):
+    start_date: str
+    end_date: str
+    note: str = ""
+
+
+@router.get("/trip-flags")
+def list_flags():
+    return mt.list_trip_flags()
+
+
+@router.get("/trip-flags/suggestions")
+def flag_suggestions():
+    return mt.suggest_trip_flags()
+
+
+@router.post("/trip-flags/preview")
+def preview_flag(body: TripFlagIn):
+    try:
+        return mt.preview_trip_flag(body.start_date, body.end_date)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.post("/trip-flags", status_code=201)
+def create_flag(body: TripFlagIn):
+    try:
+        return mt.create_trip_flag(body.start_date, body.end_date, body.note)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.put("/trip-flags/{flag_id}")
+def update_flag(flag_id: int, body: TripFlagIn):
+    try:
+        out = mt.update_trip_flag(flag_id, body.start_date, body.end_date, body.note)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if out is None:
+        raise HTTPException(404, "Intervallo non trovato")
+    return out
+
+
+@router.delete("/trip-flags/{flag_id}")
+def delete_flag(flag_id: int):
+    if not mt.delete_trip_flag(flag_id):
+        raise HTTPException(404, "Intervallo non trovato")
+    return {"ok": True}
+
+
+# ── Homes over time ───────────────────────────────────────────────────────────
+
+class HomeIn(BaseModel):
+    label: str
+    lat: float
+    lon: float
+    radius_km: float = Field(30, gt=0, le=300)
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+@router.get("/homes")
+def list_homes():
+    return mt.list_homes()
+
+
+@router.post("/homes", status_code=201)
+def create_home(body: HomeIn):
+    try:
+        return mt.create_home(body.label, body.lat, body.lon, body.radius_km, body.start_date, body.end_date)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.put("/homes/{home_id}")
+def update_home(home_id: int, body: HomeIn):
+    try:
+        out = mt.update_home(home_id, body.label, body.lat, body.lon, body.radius_km, body.start_date, body.end_date)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if out is None:
+        raise HTTPException(404, "Casa non trovata")
+    return out
+
+
+@router.delete("/homes/{home_id}")
+def delete_home(home_id: int):
+    if not mt.delete_home(home_id):
+        raise HTTPException(404, "Casa non trovata")
+    return {"ok": True}
+
+
+# ── Fuel ──────────────────────────────────────────────────────────────────────
+
+class FuelPriceIn(BaseModel):
+    eur_per_litre: float = Field(gt=0, le=10)
+
+
+@router.get("/fuel")
+def fuel(exclude_flags: bool = True, year: int | None = None):
+    return mt.fuel_report(exclude_flags=exclude_flags, year=year)
+
+
+@router.get("/fuel/prices")
+def fuel_prices():
+    return mt.list_fuel_prices()
+
+
+@router.put("/fuel/prices/{month}")
+def set_fuel_price(month: str, body: FuelPriceIn):
+    try:
+        return mt.set_fuel_price(month, body.eur_per_litre)
+    except ValueError as e:
+        raise HTTPException(400, str(e))

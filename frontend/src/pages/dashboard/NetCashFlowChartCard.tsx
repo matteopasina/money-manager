@@ -46,7 +46,8 @@ export default function NetCashFlowChartCard({ transactions, categories, currenc
     {forecast && <details><summary>How the month-end estimate is calculated</summary><p className="dashboard-chart-note">
       Recorded net cash flow {fmt(forecast.actual, currency)} + outstanding salary {fmt(forecast.expectedSalary, currency)} − remaining spending {fmt(forecast.remainingSpending, currency)}.
       {' '}{forecast.salaryReceived ? 'Salary already received; no second salary added.' : `Salary expected on the 27th; median of ${forecast.salarySamples} recent completed months.`}
-      {' '}Remaining spending uses the median spending after day {Number(asOf.slice(8, 10))} in {forecast.spendingSamples} recent completed months. Other future income is excluded. This is an estimate, not a recorded balance.
+      {' '}Remaining spending is recurring charges not yet paid this month ({fmt(forecast.recurringDue, currency)}) plus average daily non-recurring spending over {forecast.spendingSamples} recent months for the days left in the month.
+      {' '}Likely month-end range: {fmt(forecast.expectedLow, currency)} to {fmt(forecast.expectedHigh, currency)}. Other future income is excluded. This is an estimate, not a recorded balance.
     </p></details>}
     {month === asOf.slice(0, 7) && !forecast && <p className="dashboard-chart-note">Month-end estimate needs at least two recent months of recorded activity and identifiable salary payments.</p>}
     <p className="dashboard-chart-note">Green: surplus · Red: deficit. Transfers and investment trades excluded. Months without recorded activity show zero; the current month is incomplete.</p>

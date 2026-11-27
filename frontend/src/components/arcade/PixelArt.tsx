@@ -23,6 +23,7 @@ const icons: Record<string, string> = {
   '/wealth': 'M1 3h12v10H1zM3 1h8v2H3zM3 5v6h8V5zM8 7h3v2H8z',
   '/budgets': 'M4 2h6v1h2v2h2v4h-2v3h-2v-2H5v2H3V9H1V5h2V3h1zM5 4h5v1H5z',
   '/projections': 'M1 10h2V8h3V5h3V2h5v5h-2V5h-1v2H8v3H5v2H1z',
+  '/movements': 'M4 1h6v1h2v2h1v6h-1v2h-2v1H4v-1H2v-2H1V4h1V2h2zM4 3h2v3H3V4h1zM8 3h2v1h1v2H8zM3 8h3v3H4v-1H3zM8 8h3v2h-1v1H8z',
   '/financial-helper': 'M4 0h2v3h3v2H6v3H4V5H1V3h3zM10 7h2v2h2v2h-2v2h-2v-2H8V9h2z',
   '/settings': 'M5 0h4v2h3v3h2v4h-2v3H9v2H5v-2H2V9H0V5h2V2h3zM5 4v1H4v4h1v1h4V9h1V5H9V4z',
 }

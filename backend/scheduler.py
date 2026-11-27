@@ -51,9 +51,10 @@ def _ib_configured() -> bool:
 def _run_ib() -> str:
     from routers import ib
     acc = _int_setting("ib_account_id")
-    t = ib.sync_transactions(account_id=acc)
-    n = ib.sync_nav(account_id=acc)
-    return f"Transactions: {t['inserted']} new. NAV: {n['inserted']} new."
+    return _run_steps((
+        ("Transactions", lambda: ib.sync_transactions(account_id=acc)),
+        ("NAV", lambda: ib.sync_nav(account_id=acc)),
+    ))
 
 
 def _binance_configured() -> bool:
@@ -106,12 +107,16 @@ def _run_bbva() -> str:
 
 def _run_bank(bank, account_id: int) -> str:
     # A transactions failure must not prevent a fresh balance snapshot.
-    from fastapi import HTTPException
-    messages, failures = [], []
-    for label, run in (
+    return _run_steps((
         ("Transactions", lambda: bank.sync_transactions(account_id=account_id, days=90)),
         ("Balance", lambda: bank.sync_balances(account_id=account_id)),
-    ):
+    ))
+
+
+def _run_steps(steps) -> str:
+    from fastapi import HTTPException
+    messages, failures = [], []
+    for label, run in steps:
         try:
             result = run()
             messages.append(f"{label}: {result['inserted']} imported.")

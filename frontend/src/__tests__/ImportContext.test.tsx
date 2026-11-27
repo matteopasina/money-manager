@@ -21,3 +21,18 @@ it('prefills the contextual account and type, and allows switching between balan
   expect(screen.getByRole('combobox', { name: 'Conto' })).toHaveValue('2')
   expect(api.import.confirm).not.toHaveBeenCalled()
 })
+
+it('opens Amex CSV import from accounts with preview required before writing', async () => {
+  vi.mocked(api.accounts.list).mockResolvedValue([{ id: 7, name: 'American Express', currency: 'EUR', account_type: 'credit_card', active: true }])
+  vi.mocked(api.import.adapters).mockResolvedValue([{ name: 'American Express (Italy)', imports: 'transactions', file_types: ['csv'] }])
+  vi.mocked(api.import.preview).mockResolvedValue({ total: 1, imports: 'transactions', preview: [{ date: '2025-03-04', description: 'Example shop', amount: -25, category: 'Shopping', reference: 'SYNTHETIC-001' }] })
+  render(<MemoryRouter initialEntries={['/import?type=transactions&account_id=7&format=American%20Express%20(Italy)&from=accounts']}><Import /></MemoryRouter>)
+  expect(await screen.findByRole('combobox', { name: 'Conto' })).toHaveValue('7')
+  expect(screen.getByRole('combobox', { name: 'Formato del file' })).toHaveValue('American Express (Italy)')
+  expect(screen.getByRole('link', { name: '← Torna a conti e saldi' })).toHaveAttribute('href', '/wealth/accounts')
+  await userEvent.upload(screen.getByLabelText('File'), new File(['Data,Descrizione,Importo\n03/04/2025,Example shop,"25,00"'], 'synthetic.csv', { type: 'text/csv' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Mostra anteprima' }))
+  expect(await screen.findByText('Example shop')).toBeInTheDocument()
+  expect(api.import.confirm).not.toHaveBeenCalled()
+  expect(screen.getByRole('button', { name: 'Conferma importazione (1 righe)' })).toBeEnabled()
+})

@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from datetime import datetime
 import database as db
 import finance_tools
+import movement_tools
 import write_tools
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
@@ -140,10 +141,63 @@ TOOLS = [
             "confirm": {"type": "boolean", "description": "Must be true after explicit user approval"},
         }, "required": ["confirm"]},
     }},
+    {"type": "function", "function": {
+        "name": "get_movement_summary",
+        "description": (
+            "Where the user went (Google Timeline import), aggregated by country, region or city: visits, "
+            "time spent, km per transport mode, first/last date, spending linked to places by day, and long "
+            "trips between cities. No coordinates are returned."
+        ),
+        "parameters": {"type": "object", "properties": {
+            "level": {"type": "string", "enum": ["country", "region", "city"]},
+            "date_from": {"type": "string", "description": "YYYY-MM-DD"},
+            "date_to": {"type": "string", "description": "YYYY-MM-DD"},
+            "modes": {"type": "array", "items": {"type": "string"},
+                      "description": "Transport modes, e.g. IN_PASSENGER_VEHICLE, FLYING, IN_TRAIN"},
+            "category": {"type": "string", "description": "Only days with spending in this category"},
+            "limit": {"type": "integer", "description": "Max groups (default 20)"},
+        }, "required": []},
+    }},
+    {"type": "function", "function": {
+        "name": "get_trips",
+        "description": "Trips: runs of consecutive days spent away from the home active at the time, with countries, "
+                       "cities, km per mode and on-the-spot spending (food, groceries, transport, entertainment) during those days.",
+        "parameters": {"type": "object", "properties": {
+            "date_from": {"type": "string", "description": "YYYY-MM-DD"},
+            "date_to": {"type": "string", "description": "YYYY-MM-DD"},
+            "limit": {"type": "integer"},
+        }, "required": []},
+    }},
+    {"type": "function", "function": {
+        "name": "get_movement_highlights",
+        "description": "Headline travel facts for a period: countries/cities visited, km and Earth laps, days away and abroad, "
+                       "longest trip, farthest place, favourite city away from home, new countries, spending abroad.",
+        "parameters": {"type": "object", "properties": {
+            "date_from": {"type": "string", "description": "YYYY-MM-DD"},
+            "date_to": {"type": "string", "description": "YYYY-MM-DD"},
+        }, "required": []},
+    }},
+    {"type": "function", "function": {
+        "name": "get_fuel_report",
+        "description": (
+            "Monthly fuel reconciliation: car km from the Timeline vs fuel spending, estimated litres from the "
+            "national average price, l/100 km, € per 100 km and months flagged 'check'."
+        ),
+        "parameters": {"type": "object", "properties": {
+            "year": {"type": "integer"},
+            "exclude_flags": {"type": "boolean", "description": "Exclude trip flags (rental cars, taxis). Default true"},
+        }, "required": []},
+    }},
+    {"type": "function", "function": {
+        "name": "get_trip_flag_suggestions",
+        "description": "Suggested date ranges abroad whose car km are probably not the user's own car, plus existing flags.",
+        "parameters": {"type": "object", "properties": {}, "required": []},
+    }},
 ]
 
 
 _TOOL_HANDLERS: dict = {
+    **movement_tools.TOOL_HANDLERS,
     "get_net_worth_summary":    finance_tools.get_net_worth_summary,
     "get_account_balances":     finance_tools.get_account_balances,
     "get_spending_by_category": finance_tools.get_spending_by_category,

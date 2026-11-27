@@ -93,7 +93,9 @@ export default function MoneyChart({ data, layout = {}, style, config }: Props) 
     ...layout,
     width: layout.width ?? width,
     xaxis: { ...base.xaxis, ...(layout.xaxis as object || {}) },
-    yaxis: { ...base.yaxis, ...(layout.yaxis as object || {}) },
+    // automargin widens the left margin when tick labels (e.g. "1,500,000")
+    // don't fit the fixed 52px, instead of clipping them.
+    yaxis: { ...base.yaxis, automargin: true, ...(layout.yaxis as object || {}) },
     legend: { ...base.legend, ...(layout.legend as object || {}) },
   }
 
@@ -109,21 +111,3 @@ export default function MoneyChart({ data, layout = {}, style, config }: Props) 
     </div>
   )
 }
-
-// eslint-disable-next-line react-refresh/only-export-components
-export const RANGE_BUTTONS = [
-  { count: 3,  label: '3M',  step: 'month' as const, stepmode: 'backward' as const },
-  { count: 6,  label: '6M',  step: 'month' as const, stepmode: 'backward' as const },
-  { count: 1,  label: '1Y',  step: 'year'  as const, stepmode: 'backward' as const },
-  { count: 3,  label: '3Y',  step: 'year'  as const, stepmode: 'backward' as const },
-  { step: 'all' as const, label: 'All' },
-]
-
-// eslint-disable-next-line react-refresh/only-export-components
-export const RANGE_XAXIS: Partial<Plotly.Layout['xaxis']> = {
-  // Cast is required: plotly.js typedefs don't expose rangeselector/rangeslider
-  // on LayoutAxis in all versions — keep the cast here so callers don't need it.
-  rangeselector: { buttons: RANGE_BUTTONS },
-  rangeslider: { visible: false } as Plotly.Layout['xaxis']['rangeslider'],
-}
-

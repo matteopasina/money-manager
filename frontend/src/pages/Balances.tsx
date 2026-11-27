@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 import LoadingSpinner from '../components/LoadingSpinner'
@@ -9,7 +9,7 @@ import { useApi } from '../hooks/useApi'
 
 type SortKey = 'date' | 'account' | 'amount_native' | 'amount_base'
 
-export default function Balances({ embedded = false, accountsVersion = 0 }: { embedded?: boolean; accountsVersion?: number }) {
+export default function Balances({ embedded = false, accountsVersion = 0, onBalancesChange }: { embedded?: boolean; accountsVersion?: number; onBalancesChange?: () => void }) {
   const Heading = embedded ? 'h2' : 'h1'
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -21,7 +21,9 @@ export default function Balances({ embedded = false, accountsVersion = 0 }: { em
   const [sortKey, setSortKey]     = useState<SortKey>('date')
   const [sortDir, setSortDir]     = useState<'asc' | 'desc'>('desc')
 
-  const [showAddForm, setShowAddForm] = useState(searchParams.get('action') === 'add')
+  const openedFromLink = searchParams.get('action') === 'add'
+  const [showAddForm, setShowAddForm] = useState(openedFromLink)
+  const addFormRef = useRef<HTMLDivElement>(null)
   const [addForm, setAddForm] = useState({
     account_id: searchParams.get('account_id') ?? '',
     date: todayLocal(),
@@ -41,6 +43,14 @@ export default function Balances({ embedded = false, accountsVersion = 0 }: { em
   const baseCurrency = loaded ? (loaded[3].base_currency ?? 'EUR') : 'EUR'
 
   const selectedAddAccount = accounts.find(a => String(a.id) === addForm.account_id)
+
+  // Links like "+ Aggiungi saldo" land here: bring the form into view and focus the next field to fill.
+  useEffect(() => {
+    if (loading || !openedFromLink || !addFormRef.current) return
+    addFormRef.current.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+    addFormRef.current.querySelector<HTMLElement>(addForm.account_id ? '#balance-native' : '#balance-account')?.focus({ preventScroll: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only once, when the data has loaded
+  }, [loading])
 
   // null means "no FX rate on file" — callers must not silently treat that as 1:1.
   function getRate(currency: string): number | null {
@@ -85,9 +95,9 @@ export default function Balances({ embedded = false, accountsVersion = 0 }: { em
         amount_native: parseFloat(addForm.amount_native),
         amount_base: isAddNonBase ? parseFloat(addForm.amount_base) : parseFloat(addForm.amount_native),
       })
-      setMsg({ type: 'success', text: 'Balance recorded.' })
+      setMsg({ type: 'success', text: 'Saldo registrato.' })
       setAddForm(f => ({ ...f, amount_native: '', amount_base: '' }))
-      reload()
+      reload(); onBalancesChange?.()
     } catch (e: unknown) {
       setMsg({ type: 'error', text: e instanceof Error ? e.message : String(e) })
     } finally {
@@ -104,7 +114,7 @@ export default function Balances({ embedded = false, accountsVersion = 0 }: { em
       await api.balances.update(id, { amount_native: native, amount_base: base })
       setEditingId(null)
       setMsg({ type: 'success', text: 'Balance updated.' })
-      reload()
+      reload(); onBalancesChange?.()
     } catch (e: unknown) {
       setMsg({ type: 'error', text: e instanceof Error ? e.message : String(e) })
     } finally {
@@ -118,7 +128,7 @@ export default function Balances({ embedded = false, accountsVersion = 0 }: { em
     try {
       await api.balances.delete(id)
       setMsg({ type: 'success', text: 'Balance deleted.' })
-      reload()
+      reload(); onBalancesChange?.()
     } catch (e: unknown) {
       setMsg({ type: 'error', text: e instanceof Error ? e.message : String(e) })
     } finally {
@@ -175,7 +185,7 @@ export default function Balances({ embedded = false, accountsVersion = 0 }: { em
       {msg && <Alert type={msg.type} onClose={() => setMsg(null)}>{msg.text}</Alert>}
 
       {showAddForm && (
-        <div className="card" style={{ marginBottom: '1.25rem' }}>
+        <div className="card" ref={addFormRef} style={{ marginBottom: '1.25rem' }}>
           <div className="section-title" style={{ fontSize: '1rem', marginBottom: '1rem' }}>Registra un saldo</div>
           <form onSubmit={submitAdd}>
             <div className="balance-form-grid">
