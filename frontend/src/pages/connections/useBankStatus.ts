@@ -4,7 +4,7 @@ import { api, type BankLinkStatus } from '../../api/client'
 export function useBankStatus(provider: 'bbva' | 'revolut', connected: boolean) {
   const [status, setStatus] = useState<BankLinkStatus>({ status: 'checking' })
   const load = useCallback(() => api[provider].linkStatus().catch((error: unknown): BankLinkStatus => ({
-    status: 'unknown', message: error instanceof Error ? error.message : 'Could not verify the bank connection.',
+    status: 'unknown', message: error instanceof Error ? error.message : 'Impossibile verificare il collegamento con la banca.',
   })), [provider])
 
   useEffect(() => {
@@ -22,5 +22,5 @@ export function useBankStatus(provider: 'bbva' | 'revolut', connected: boolean) 
 }
 
 export function bankStatusLabel(status: BankLinkStatus['status']) {
-  return { active: 'Connected', checking: 'Checking…', expired: 'Reconnect required', unknown: 'Check unavailable', not_connected: 'Not connected' }[status]
+  return { active: 'Collegato', checking: 'Verifica…', expired: 'Da ricollegare', unknown: 'Verifica non disponibile', not_connected: 'Non collegato' }[status]
 }

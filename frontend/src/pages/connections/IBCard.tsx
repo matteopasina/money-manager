@@ -35,7 +35,7 @@ export default function IBCard({ accounts, initial, onMsg }: Props) {
       if (token.trim()) writes.push(api.settings.set('ib_token', token.trim()))
       await Promise.all(writes)
       if (token.trim()) { setTokenSaved(true); setToken('') }
-      onMsg({ type: 'success', text: 'IB settings saved.' })
+      onMsg({ type: 'success', text: 'Impostazioni IB salvate.' })
     } catch (e: unknown) {
       onMsg({ type: 'error', text: e instanceof Error ? e.message : String(e) })
     } finally {
@@ -44,7 +44,7 @@ export default function IBCard({ accounts, initial, onMsg }: Props) {
   }
 
   async function sync(type: 'transactions' | 'nav') {
-    if (!accountId) return onMsg({ type: 'error', text: 'Select an account first.' })
+    if (!accountId) return onMsg({ type: 'error', text: 'Scegli prima un conto.' })
     setSyncing(type)
     try {
       const res = type === 'transactions'
@@ -62,9 +62,9 @@ export default function IBCard({ accounts, initial, onMsg }: Props) {
     <ProviderCard
       logo={<IBLogo />}
       name="Interactive Brokers"
-      description="Import trades, cash transactions, dividends, and daily portfolio value via Flex Query."
+      description="Importa operazioni, movimenti di cassa, dividendi e valore giornaliero del portafoglio tramite Flex Query."
       connected={false}
-      statusLabel={configured ? 'Configured' : 'Not configured'}
+      statusLabel={configured ? 'Configurato' : 'Non configurato'}
       guideOpen={guideOpen}
       onToggleGuide={() => setGuideOpen(o => !o)}
       guideSteps={IB_GUIDE_STEPS}
@@ -74,32 +74,32 @@ export default function IBCard({ accounts, initial, onMsg }: Props) {
         value={token}
         onChange={setToken}
         saved={tokenSaved}
-        placeholder="Your IB Flex token"
+        placeholder="Il tuo token Flex IB"
         noun="token"
       />
       <div className="form-group">
-        <label>Transactions Query ID</label>
-        <input value={txnQid} onChange={e => setTxnQid(e.target.value)} placeholder="e.g. 123456" />
+        <label>Transactions Query ID
+        <input value={txnQid} onChange={e => setTxnQid(e.target.value)} placeholder="es. 123456" /></label>
       </div>
       <div className="form-group">
-        <label>NAV Query ID</label>
-        <input value={navQid} onChange={e => setNavQid(e.target.value)} placeholder="e.g. 789012" />
+        <label>NAV Query ID
+        <input value={navQid} onChange={e => setNavQid(e.target.value)} placeholder="es. 789012" /></label>
       </div>
       <div className="form-group">
-        <label>Import into account</label>
+        <label>Importa nel conto
         <select value={accountId} onChange={e => setAccountId(Number(e.target.value))}>
           {accounts.map(a => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}
-        </select>
+        </select></label>
       </div>
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <button className="btn btn-secondary" onClick={saveSettings} disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
+        <button className="btn btn-secondary" onClick={saveSettings} data-track="connections.save" disabled={saving}>
+          {saving ? 'Salvataggio…' : 'Salva'}
         </button>
         <button className="btn btn-primary" onClick={() => sync('transactions')} disabled={syncing !== null}>
-          {syncing === 'transactions' ? 'Syncing…' : 'Sync Transactions'}
+          {syncing === 'transactions' ? 'Sincronizzazione…' : 'Sincronizza movimenti'}
         </button>
         <button className="btn btn-primary" onClick={() => sync('nav')} disabled={syncing !== null}>
-          {syncing === 'nav' ? 'Syncing…' : 'Sync NAV'}
+          {syncing === 'nav' ? 'Sincronizzazione…' : 'Sync NAV'}
         </button>
       </div>
     </ProviderCard>

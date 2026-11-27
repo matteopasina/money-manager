@@ -55,7 +55,7 @@ export default function BbvaCard({
 
   async function persistSettings() {
     if (!accountId || !aspspName.trim() || !aspspCountry.trim()) {
-      onMsg({ type: 'error', text: 'Select an institution and an import account first.' })
+      onMsg({ type: 'error', text: 'Scegli prima la banca e il conto di destinazione.' })
       return false
     }
     if (!(await saveEbCredentials())) return false
@@ -71,7 +71,7 @@ export default function BbvaCard({
     setSaving(true)
     try {
       if (!(await persistSettings())) return
-      onMsg({ type: 'success', text: 'BBVA settings saved.' })
+      onMsg({ type: 'success', text: 'Impostazioni BBVA salvate.' })
     } catch (e: unknown) {
       onMsg({ type: 'error', text: e instanceof Error ? e.message : String(e) })
     } finally {
@@ -93,7 +93,7 @@ export default function BbvaCard({
   }
 
   async function sync(type: 'transactions' | 'balances') {
-    if (!accountId) return onMsg({ type: 'error', text: 'Select an account first.' })
+    if (!accountId) return onMsg({ type: 'error', text: 'Scegli prima un conto.' })
     setSyncing(type)
     try {
       const res = type === 'transactions'
@@ -111,7 +111,7 @@ export default function BbvaCard({
     <ProviderCard
       logo={<BBVALogo />}
       name="BBVA"
-      description="Import transactions and balance via the Enable Banking open-banking API."
+      description="Importa movimenti e saldo tramite l’API open banking di Enable Banking."
       connected={link.status === 'active'}
       statusLabel={bankStatusLabel(link.status)}
       guideOpen={guideOpen}
@@ -120,40 +120,41 @@ export default function BbvaCard({
     >
       <BankConsentStatus link={link} onRefresh={refresh} />
       <div className="form-group">
-        <label>Enable Banking Application ID</label>
-        <input value={ebAppId} onChange={e => setEbAppId(e.target.value)} placeholder="Your Enable Banking Application ID" />
+        <label>Enable Banking Application ID
+        <input value={ebAppId} onChange={e => setEbAppId(e.target.value)} placeholder="Your Enable Banking Application ID" /></label>
         <p style={{ fontSize: '0.75rem', color: 'var(--ink-faint)', marginTop: '0.25rem' }}>
           Shared with Revolut — one Enable Banking application connects to both banks.
         </p>
       </div>
       <div className="form-group">
-        <label>Enable Banking Private Key</label>
+        <label htmlFor="bbva-eb-key">Chiave privata Enable Banking</label>
         <textarea
+          id="bbva-eb-key"
           value={ebPrivateKey}
           onChange={e => setEbPrivateKey(e.target.value)}
           placeholder={ebKeySaved
-            ? '•••••••• saved (encrypted) — paste a new key to replace'
+            ? '•••••••• salvata (cifrata) — incolla una nuova chiave per sostituirla'
             : '-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----'}
           rows={ebKeySaved ? 2 : 4}
           style={{ fontFamily: 'monospace', fontSize: '11.5px' }}
           autoComplete="off"
         />
         <p style={{ fontSize: '0.75rem', color: 'var(--ink-faint)', marginTop: '0.25rem' }}>
-          Encrypted at rest, stored server-side only — never sent to the browser.
+          Cifrata e conservata solo sul server: non viene mai inviata al browser.
         </p>
       </div>
 
       <div className="form-group">
-        <label>Institution</label>
+        <label id="bbva-institution-label">Banca</label>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <input
             value={lookupCountry}
             onChange={e => setLookupCountry(e.target.value.toUpperCase())}
-            placeholder="Country code, e.g. IT"
+            placeholder="Codice paese, es. IT" aria-labelledby="bbva-institution-label"
             style={{ maxWidth: 160 }}
           />
           <button className="btn btn-secondary" onClick={lookup} disabled={lookingUp} style={{ whiteSpace: 'nowrap' }}>
-            {lookingUp ? 'Looking up…' : 'Look up BBVA'}
+            {lookingUp ? 'Ricerca…' : 'Cerca BBVA'}
           </button>
         </div>
         {aspspOptions.length > 0 && (
@@ -178,19 +179,19 @@ export default function BbvaCard({
       </div>
 
       <div className="form-group">
-        <label>Import into account</label>
+        <label>Importa nel conto
         <select value={accountId} onChange={e => setAccountId(Number(e.target.value))}>
           {accounts.map(a => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}
-        </select>
+        </select></label>
       </div>
 
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: connected ? '1rem' : 0 }}>
-        <button className="btn btn-secondary" onClick={saveSettings} disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
+        <button className="btn btn-secondary" onClick={saveSettings} data-track="connections.save" disabled={saving}>
+          {saving ? 'Salvataggio…' : 'Salva'}
         </button>
         {!connected && (
           <button className="btn btn-primary" onClick={connect} disabled={connecting}>
-            {connecting ? 'Connecting…' : 'Connect to BBVA'}
+            {connecting ? 'Connessione…' : 'Collega BBVA'}
           </button>
         )}
       </div>
@@ -204,13 +205,13 @@ export default function BbvaCard({
           )}
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
             <button className="btn btn-primary" onClick={() => sync('transactions')} disabled={syncing !== null || link.status === 'expired'}>
-              {syncing === 'transactions' ? 'Syncing…' : 'Sync Transactions'}
+              {syncing === 'transactions' ? 'Sincronizzazione…' : 'Sincronizza movimenti'}
             </button>
             <button className="btn btn-primary" onClick={() => sync('balances')} disabled={syncing !== null || link.status === 'expired'}>
-              {syncing === 'balances' ? 'Syncing…' : 'Sync Balance'}
+              {syncing === 'balances' ? 'Sincronizzazione…' : 'Sincronizza saldo'}
             </button>
             <button className="btn btn-secondary" onClick={connect} disabled={connecting}>
-              {connecting ? 'Connecting…' : 'Reconnect'}
+              {connecting ? 'Connessione…' : 'Ricollega'}
             </button>
           </div>
         </div>

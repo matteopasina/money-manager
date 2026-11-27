@@ -82,7 +82,7 @@ export const IB_GUIDE_STEPS: GuideStep[] = [
     body: (
       <p>
         Paste your <strong>Flex Web Service Token</strong>, the <strong>Transactions Query ID</strong> and{' '}
-        <strong>NAV Query ID</strong> into the fields below, select the IB account you created in step 1, and click <strong>Save</strong>.
+        <strong>NAV Query ID</strong> into the fields below, select the IB account you created in step 1, and click <strong>Salva</strong>.
       </p>
     ),
   },
@@ -144,7 +144,7 @@ export const BINANCE_GUIDE_STEPS: GuideStep[] = [
     body: (
       <p>
         Paste your <strong>API Key</strong> and <strong>API Secret</strong> into the fields below,
-        select the Binance account you created in step 1, and click <strong>Save</strong>.
+        select the Binance account you created in step 1, and click <strong>Salva</strong>.
       </p>
     ),
   },
@@ -204,7 +204,7 @@ export const REVOLUT_GUIDE_STEPS: GuideStep[] = [
           <strong>LT</strong> (Lithuania — Revolut's EU banking licence) first; if nothing shows up, try
           your own country code instead.
         </p>
-        <p style={{ marginTop: '0.5rem' }}>Click a result to select it, then click <strong>Save</strong> below.</p>
+        <p style={{ marginTop: '0.5rem' }}>Click a result to select it, then click <strong>Salva</strong> below.</p>
       </>
     ),
   },
@@ -272,7 +272,7 @@ export const BBVA_GUIDE_STEPS: GuideStep[] = [
           Country code <strong>IT</strong> is pre-filled for BBVA Italy. Click <strong>Look up BBVA</strong>,
           then click the result to select it.
         </p>
-        <p style={{ marginTop: '0.5rem' }}>Then click <strong>Save</strong> below.</p>
+        <p style={{ marginTop: '0.5rem' }}>Then click <strong>Salva</strong> below.</p>
       </>
     ),
   },

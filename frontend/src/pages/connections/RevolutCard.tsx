@@ -55,7 +55,7 @@ export default function RevolutCard({
 
   async function persistSettings() {
     if (!accountId || !aspspName.trim() || !aspspCountry.trim()) {
-      onMsg({ type: 'error', text: 'Select an institution and an import account first.' })
+      onMsg({ type: 'error', text: 'Scegli prima la banca e il conto di destinazione.' })
       return false
     }
     if (!(await saveEbCredentials())) return false
@@ -71,7 +71,7 @@ export default function RevolutCard({
     setSaving(true)
     try {
       if (!(await persistSettings())) return
-      onMsg({ type: 'success', text: 'Revolut settings saved.' })
+      onMsg({ type: 'success', text: 'Impostazioni Revolut salvate.' })
     } catch (e: unknown) {
       onMsg({ type: 'error', text: e instanceof Error ? e.message : String(e) })
     } finally {
@@ -93,7 +93,7 @@ export default function RevolutCard({
   }
 
   async function sync(type: 'transactions' | 'balances') {
-    if (!accountId) return onMsg({ type: 'error', text: 'Select an account first.' })
+    if (!accountId) return onMsg({ type: 'error', text: 'Scegli prima un conto.' })
     setSyncing(type)
     try {
       const res = type === 'transactions'
@@ -111,7 +111,7 @@ export default function RevolutCard({
     <ProviderCard
       logo={<RevolutLogo />}
       name="Revolut"
-      description="Import transactions and balance via the Enable Banking open-banking API."
+      description="Importa movimenti e saldo tramite l’API open banking di Enable Banking."
       connected={link.status === 'active'}
       statusLabel={bankStatusLabel(link.status)}
       guideOpen={guideOpen}
@@ -120,28 +120,29 @@ export default function RevolutCard({
     >
       <BankConsentStatus link={link} onRefresh={refresh} />
       <div className="form-group">
-        <label>Enable Banking Application ID</label>
-        <input value={ebAppId} onChange={e => setEbAppId(e.target.value)} placeholder="Your Enable Banking Application ID" />
+        <label>Enable Banking Application ID
+        <input value={ebAppId} onChange={e => setEbAppId(e.target.value)} placeholder="Your Enable Banking Application ID" /></label>
       </div>
       <div className="form-group">
-        <label>Enable Banking Private Key</label>
+        <label htmlFor="revolut-eb-key">Chiave privata Enable Banking</label>
         <textarea
+          id="revolut-eb-key"
           value={ebPrivateKey}
           onChange={e => setEbPrivateKey(e.target.value)}
           placeholder={ebKeySaved
-            ? '•••••••• saved (encrypted) — paste a new key to replace'
+            ? '•••••••• salvata (cifrata) — incolla una nuova chiave per sostituirla'
             : '-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----'}
           rows={ebKeySaved ? 2 : 4}
           style={{ fontFamily: 'monospace', fontSize: '11.5px' }}
           autoComplete="off"
         />
         <p style={{ fontSize: '0.75rem', color: 'var(--ink-faint)', marginTop: '0.25rem' }}>
-          Encrypted at rest, stored server-side only — never sent to the browser.
+          Cifrata e conservata solo sul server: non viene mai inviata al browser.
         </p>
       </div>
 
       <div className="form-group">
-        <label>Institution</label>
+        <label id="revolut-institution-label">Banca</label>
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <input
             value={lookupCountry}
@@ -150,7 +151,7 @@ export default function RevolutCard({
             style={{ maxWidth: 160 }}
           />
           <button className="btn btn-secondary" onClick={lookup} disabled={lookingUp} style={{ whiteSpace: 'nowrap' }}>
-            {lookingUp ? 'Looking up…' : 'Look up Revolut'}
+            {lookingUp ? 'Ricerca…' : 'Cerca Revolut'}
           </button>
         </div>
         {aspspOptions.length > 0 && (
@@ -175,19 +176,19 @@ export default function RevolutCard({
       </div>
 
       <div className="form-group">
-        <label>Import into account</label>
+        <label>Importa nel conto
         <select value={accountId} onChange={e => setAccountId(Number(e.target.value))}>
           {accounts.map(a => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}
-        </select>
+        </select></label>
       </div>
 
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: connected ? '1rem' : 0 }}>
-        <button className="btn btn-secondary" onClick={saveSettings} disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
+        <button className="btn btn-secondary" onClick={saveSettings} data-track="connections.save" disabled={saving}>
+          {saving ? 'Salvataggio…' : 'Salva'}
         </button>
         {!connected && (
           <button className="btn btn-primary" onClick={connect} disabled={connecting}>
-            {connecting ? 'Connecting…' : 'Connect to Revolut'}
+            {connecting ? 'Connessione…' : 'Collega Revolut'}
           </button>
         )}
       </div>
@@ -201,13 +202,13 @@ export default function RevolutCard({
           )}
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
             <button className="btn btn-primary" onClick={() => sync('transactions')} disabled={syncing !== null || link.status === 'expired'}>
-              {syncing === 'transactions' ? 'Syncing…' : 'Sync Transactions'}
+              {syncing === 'transactions' ? 'Sincronizzazione…' : 'Sincronizza movimenti'}
             </button>
             <button className="btn btn-primary" onClick={() => sync('balances')} disabled={syncing !== null || link.status === 'expired'}>
-              {syncing === 'balances' ? 'Syncing…' : 'Sync Balance'}
+              {syncing === 'balances' ? 'Sincronizzazione…' : 'Sincronizza saldo'}
             </button>
             <button className="btn btn-secondary" onClick={connect} disabled={connecting}>
-              {connecting ? 'Connecting…' : 'Reconnect'}
+              {connecting ? 'Connessione…' : 'Ricollega'}
             </button>
           </div>
         </div>

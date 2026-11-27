@@ -33,7 +33,7 @@ export default function BinanceCard({ accounts, initial, onMsg }: Props) {
       if (apiSecret.trim()) writes.push(api.settings.set('binance_api_secret', apiSecret.trim()))
       await Promise.all(writes)
       if (apiSecret.trim()) { setSecretSaved(true); setApiSecret('') }
-      onMsg({ type: 'success', text: 'Binance settings saved.' })
+      onMsg({ type: 'success', text: 'Impostazioni Binance salvate.' })
     } catch (e: unknown) {
       onMsg({ type: 'error', text: e instanceof Error ? e.message : String(e) })
     } finally {
@@ -42,7 +42,7 @@ export default function BinanceCard({ accounts, initial, onMsg }: Props) {
   }
 
   async function sync(type: 'transactions' | 'portfolio') {
-    if (!accountId) return onMsg({ type: 'error', text: 'Select an account first.' })
+    if (!accountId) return onMsg({ type: 'error', text: 'Scegli prima un conto.' })
     setSyncing(type)
     try {
       const res = type === 'transactions'
@@ -60,40 +60,40 @@ export default function BinanceCard({ accounts, initial, onMsg }: Props) {
     <ProviderCard
       logo={<BinanceLogo />}
       name="Binance"
-      description="Import deposits, withdrawals, converts, earn rewards, and daily portfolio value via the Binance API."
+      description="Importa depositi, prelievi, conversioni, rendimenti Earn e valore giornaliero del portafoglio tramite l’API Binance."
       connected={false}
-      statusLabel={configured ? 'Credentials saved' : 'Not configured'}
+      statusLabel={configured ? 'Credenziali salvate' : 'Non configurato'}
       guideOpen={guideOpen}
       onToggleGuide={() => setGuideOpen(o => !o)}
       guideSteps={BINANCE_GUIDE_STEPS}
     >
       <div className="form-group">
-        <label>API Key</label>
-        <input value={apiKey} onChange={e => setApiKey(e.target.value)} placeholder="Your Binance API key" />
+        <label>API Key
+        <input value={apiKey} onChange={e => setApiKey(e.target.value)} placeholder="La tua API key Binance" /></label>
       </div>
       <SecretField
         label="API Secret"
         value={apiSecret}
         onChange={setApiSecret}
         saved={secretSaved}
-        placeholder="Your Binance API secret"
+        placeholder="Il tuo API secret Binance"
         noun="secret"
       />
       <div className="form-group">
-        <label>Import into account</label>
+        <label>Importa nel conto
         <select value={accountId} onChange={e => setAccountId(Number(e.target.value))}>
           {accounts.map(a => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}
-        </select>
+        </select></label>
       </div>
       <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <button className="btn btn-secondary" onClick={saveSettings} disabled={saving}>
-          {saving ? 'Saving…' : 'Save'}
+        <button className="btn btn-secondary" onClick={saveSettings} data-track="connections.save" disabled={saving}>
+          {saving ? 'Salvataggio…' : 'Salva'}
         </button>
         <button className="btn btn-primary" onClick={() => sync('transactions')} disabled={syncing !== null}>
-          {syncing === 'transactions' ? 'Syncing…' : 'Sync Transactions'}
+          {syncing === 'transactions' ? 'Sincronizzazione…' : 'Sincronizza movimenti'}
         </button>
         <button className="btn btn-primary" onClick={() => sync('portfolio')} disabled={syncing !== null}>
-          {syncing === 'portfolio' ? 'Syncing…' : 'Sync Portfolio'}
+          {syncing === 'portfolio' ? 'Sincronizzazione…' : 'Sincronizza portafoglio'}
         </button>
       </div>
     </ProviderCard>

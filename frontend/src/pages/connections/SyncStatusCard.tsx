@@ -29,20 +29,21 @@ export default function SyncStatusCard({ syncStatus, syncingNow, onUpdateSetting
           </div>
         </div>
         <button className="btn btn-secondary" onClick={onRefresh} disabled={syncingNow}>Aggiorna stato</button>
-        <button className="btn btn-primary" onClick={onSyncNow} disabled={syncingNow || !syncStatus.integrations.some(i => i.configured)} style={{ flexShrink: 0 }}>
+        <button className="btn btn-primary" data-track="connections.sync-now" onClick={onSyncNow} disabled={syncingNow || !syncStatus.integrations.some(i => i.configured)} aria-describedby={syncStatus.integrations.some(i => i.configured) ? undefined : 'sync-disabled-reason'} style={{ flexShrink: 0 }}>
           {syncingNow ? 'Sincronizzazione…' : 'Sincronizza ora'}
         </button>
       </div>
+      {!syncStatus.integrations.some(i => i.configured) && <p id="sync-disabled-reason" className="disabled-reason">Configura almeno una connessione qui sotto per sincronizzare.</p>}
 
       <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', margin: '12px 0 14px', flexWrap: 'wrap' }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0, cursor: 'pointer', fontSize: '13px', color: 'var(--ink-soft)' }}>
+        <label className="check-row" style={{ margin: 0 }}>
           <input
             type="checkbox"
             checked={syncStatus.enabled}
             onChange={e => onUpdateSettings(e.target.checked, syncStatus.interval_hours)}
             style={{ width: 'auto' }}
           />
-          Attiva
+          Sincronizzazione automatica attiva
         </label>
         <select
           aria-label="Intervallo sincronizzazione automatica"

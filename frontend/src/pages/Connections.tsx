@@ -69,7 +69,7 @@ export default function Connections({ embedded = false }: { embedded?: boolean }
     if (exchangedCode.current) return
     if (params.has('error') && (state === 'revolut' || state === 'bbva')) {
       exchangedCode.current = true
-      setMsg({ type: 'error', text: `Bank authorisation failed: ${params.get('error_description') || params.get('error')}` })
+      setMsg({ type: 'error', text: `Autorizzazione della banca non riuscita: ${params.get('error_description') || params.get('error')}` })
       window.history.replaceState(null, '', window.location.pathname)
       return
     }
@@ -82,7 +82,7 @@ export default function Connections({ embedded = false }: { embedded?: boolean }
     exchange.then(res => {
       if (state === 'revolut') { setRevolutConnected(true); setRevolutEbAccounts(res.accounts) }
       else { setBbvaConnected(true); setBbvaEbAccounts(res.accounts) }
-      setMsg({ type: 'success', text: `${label} connected successfully!` })
+      setMsg({ type: 'success', text: `${label} collegato.` })
     }).catch((e: unknown) => {
       setMsg({ type: 'error', text: e instanceof Error ? e.message : String(e) })
     }).finally(() => {
@@ -134,7 +134,7 @@ export default function Connections({ embedded = false }: { embedded?: boolean }
    * available at all. */
   async function saveEbCredentials(): Promise<boolean> {
     if (!ebAppId.trim() || (!ebPrivateKey.trim() && !ebKeySaved)) {
-      setMsg({ type: 'error', text: 'Enter your Application ID and Private Key first.' })
+      setMsg({ type: 'error', text: 'Inserisci prima Application ID e chiave privata.' })
       return false
     }
     const writes = [api.settings.set('enablebanking_application_id', ebAppId.trim())]
@@ -150,7 +150,7 @@ export default function Connections({ embedded = false }: { embedded?: boolean }
     <div>
       <div className="page-header">
         <div>
-          <Heading>Connessioni</Heading>
+          {!embedded && <Heading>Connessioni</Heading>}
           <p>Collega i conti per importare i dati e gestisci la sincronizzazione automatica.</p>
         </div>
       </div>
@@ -235,9 +235,9 @@ export default function Connections({ embedded = false }: { embedded?: boolean }
           <div style={{ width: 34, height: 34, borderRadius: 8, background: 'var(--border)', flexShrink: 0 }} />
           <div>
             <div style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--ink)' }}>Crypto.com</div>
-            <div style={{ fontSize: '11.5px', color: 'var(--ink-faint)' }}>Import transactions from the Crypto.com app.</div>
+            <div style={{ fontSize: '11.5px', color: 'var(--ink-faint)' }}>Importa i movimenti dall’app Crypto.com.</div>
           </div>
-          <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'var(--ink-faint)' }}>Coming soon</span>
+          <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'var(--ink-faint)' }}>In arrivo</span>
         </div>
       </div>
     </div>

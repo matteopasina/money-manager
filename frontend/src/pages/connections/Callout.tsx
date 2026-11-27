@@ -1,11 +1,10 @@
 export default function Callout({ children, type = 'warn' }: { children: React.ReactNode; type?: 'warn' | 'info' }) {
-  const bg     = type === 'warn' ? '#fef9c3' : '#eff6ff'
-  const border = type === 'warn' ? '#fbbf24' : '#93c5fd'
   return (
-    <div style={{
-      background: bg, border: `1px solid ${border}`,
-      borderRadius: 6, padding: '0.6rem 0.8rem',
-      fontSize: '0.82rem', marginTop: '0.75rem', lineHeight: 1.5, color: '#1f2937',
+    <div role="note" style={{
+      background: type === 'warn' ? 'var(--tint-accent)' : 'var(--bg-inset)',
+      border: `1px solid ${type === 'warn' ? 'var(--accent)' : 'var(--border)'}`,
+      borderRadius: 'var(--radius-input)', padding: '0.6rem 0.8rem',
+      fontSize: '13px', marginTop: '0.75rem', lineHeight: 1.5, color: 'var(--ink-soft)',
     }}>
       {children}
     </div>

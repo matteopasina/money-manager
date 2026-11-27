@@ -3,6 +3,7 @@ import { api, type Account, type AdapterInfo, type ImportPreviewTransactionRow, 
 import { Link, useSearchParams } from 'react-router-dom'
 import LoadingSpinner from '../components/LoadingSpinner'
 import Alert from '../components/Alert'
+import CategoryChip from '../components/CategoryChip'
 import { fmtAmount } from '../utils/money'
 
 type PreviewData = {
@@ -94,7 +95,7 @@ export default function Import() {
 
   return (
     <div>
-      <Link className="context-back" to={backToAccounts ? '/wealth/accounts' : '/transactions'}>← Torna a {backToAccounts ? 'conti e saldi' : 'movimenti'}</Link>
+      <Link className="context-back link-action" to={backToAccounts ? '/wealth/accounts' : '/transactions'}>← Torna a {backToAccounts ? 'conti e saldi' : 'movimenti'}</Link>
       <div className="page-header">
         <h1>Importa i tuoi dati</h1>
         <p>Scegli un file, controlla l’anteprima e conferma l’importazione.</p>
@@ -152,9 +153,14 @@ export default function Import() {
             className="btn btn-secondary"
             onClick={doPreview}
             disabled={!file || !accountId || !adapter || previewing}
+            data-track="import.preview"
+            aria-describedby={!file || !accountId || !adapter ? 'import-missing' : undefined}
           >
             {previewing ? <><span className="spinner" style={{ width: 14, height: 14 }} /> Preparazione anteprima…</> : 'Mostra anteprima'}
           </button>
+          {(!file || !accountId || !adapter) && <p id="import-missing" className="disabled-reason">
+            Per l’anteprima manca: {[!accountId && 'il conto', !adapter && 'il formato', !file && 'il file'].filter(Boolean).join(', ')}.
+          </p>}
         </div>
       </div>
 
@@ -164,7 +170,7 @@ export default function Import() {
             <div className="section-title" style={{ margin: 0 }}>
               Anteprima — {preview.count} righe ({preview.imports})
             </div>
-            <button
+            <button data-track="import.confirm"
               className="btn btn-primary"
               onClick={doConfirm}
               disabled={confirming}
@@ -194,7 +200,7 @@ export default function Import() {
                       <td style={{ textAlign: 'right', color: r.amount < 0 ? 'var(--danger)' : 'var(--accent-green)', fontVariantNumeric: 'tabular-nums' }}>
                         {fmtAmount(r.amount)}
                       </td>
-                      <td>{r.category && <span className="badge" style={{ background: 'rgba(107,114,128,0.2)', color: '#9ca3af' }}>{r.category}</span>}</td>
+                      <td>{r.category && <CategoryChip name={r.category} />}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -222,11 +228,11 @@ export default function Import() {
           </div>
           {preview.count > PAGE_SIZE && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.75rem', fontSize: '0.85rem' }}>
-              <button className="btn btn-secondary" onClick={() => setPage(p => p - 1)} disabled={page === 0} style={{ padding: '0.25rem 0.6rem' }}>←</button>
+              <button className="btn btn-secondary" onClick={() => setPage(p => p - 1)} disabled={page === 0} aria-label="Pagina precedente">←</button>
               <span style={{ color: 'var(--text-muted)' }}>
                 Pagina {page + 1} di {Math.ceil(preview.count / PAGE_SIZE)}
               </span>
-              <button className="btn btn-secondary" onClick={() => setPage(p => p + 1)} disabled={(page + 1) * PAGE_SIZE >= preview.count} style={{ padding: '0.25rem 0.6rem' }}>→</button>
+              <button className="btn btn-secondary" onClick={() => setPage(p => p + 1)} disabled={(page + 1) * PAGE_SIZE >= preview.count} aria-label="Pagina successiva">→</button>
             </div>
           )}
         </div>
