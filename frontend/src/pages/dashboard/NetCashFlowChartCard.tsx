@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useChartTokens } from '../../themes/chartTokens'
 import MoneyChart from '../../components/MoneyChart'
 import { monthlyNetCashFlow, expectedMonthCashFlow } from '../../utils/cashFlow'
 import { fmt } from '../../utils/money'
@@ -14,27 +15,28 @@ interface Props {
 }
 
 export default function NetCashFlowChartCard({ transactions, categories, currency, month, asOf }: Props) {
+  const chartTokens = useChartTokens()
   const points = useMemo(() => monthlyNetCashFlow(transactions, categories, asOf, month), [transactions, categories, asOf, month])
   const forecast = useMemo(() => month === asOf.slice(0, 7) ? expectedMonthCashFlow(transactions, categories, asOf) : null, [transactions, categories, asOf, month])
   return <section className="card" aria-labelledby="net-cash-flow-heading">
     <div className="dashboard-section-header">
       <div>
-        <h2 id="net-cash-flow-heading">Net cash flow</h2>
-        <p>Monthly income minus spending · {currency} · Up to 12 months ending {formatMonthLabel(month, { withYear: true })}</p>
+        <h2 id="net-cash-flow-heading">Saldo mensile dei movimenti</h2>
+        <p>Entrate meno spese · {currency} · fino a 12 mesi, fino a {formatMonthLabel(month, { withYear: true })}</p>
       </div>
     </div>
-    {forecast && <p>Current: <strong>{fmt(forecast.actual, currency)}</strong> · Expected month-end: <strong>{fmt(forecast.expected, currency)}</strong></p>}
+    {forecast && <p>Finora: <strong>{fmt(forecast.actual, currency)}</strong> · Previsto a fine mese: <strong>{fmt(forecast.expected, currency)}</strong></p>}
     {points.length ? <MoneyChart data={[{
-      type: 'bar', name: 'Recorded',
+      type: 'bar', name: 'Registrato',
       x: points.map(p => `${p.month}-01`), y: points.map(p => p.net),
-      marker: { color: points.map(p => p.net >= 0 ? '#3F7A55' : '#B65A42') },
+      marker: { color: points.map(p => p.net >= 0 ? chartTokens.gain : chartTokens.loss) },
       customdata: points.map(p => [p.income, p.spending]),
-      hovertemplate: `%{x|%b %Y}<br>Net: %{y:,.2f} ${currency}<br>Income: %{customdata[0]:,.2f} ${currency}<br>Spending: %{customdata[1]:,.2f} ${currency}<extra></extra>`,
+      hovertemplate: `%{x|%b %Y}<br>Saldo: %{y:,.2f} ${currency}<br>Entrate: %{customdata[0]:,.2f} ${currency}<br>Spese: %{customdata[1]:,.2f} ${currency}<extra></extra>`,
     }, ...(forecast ? [{
-      type: 'bar' as const, name: 'Expected month-end',
+      type: 'bar' as const, name: 'Previsto a fine mese',
       x: [`${month}-01`], y: [forecast.expected],
-      marker: { color: '#B8842B', pattern: { shape: '/' as const } },
-      hovertemplate: `%{x|%b %Y}<br>Expected: %{y:,.2f} ${currency}<extra>Estimate</extra>`,
+      marker: { color: chartTokens.amber, pattern: { shape: '/' as const } },
+      hovertemplate: `%{x|%b %Y}<br>Previsto: %{y:,.2f} ${currency}<extra>Stima</extra>`,
     }] : [])]} layout={{
       margin: { t: 12, b: forecast ? 80 : 42, l: 65, r: 12 },
       xaxis: { type: 'date', tickformat: '%b\n%Y', dtick: 'M1' },

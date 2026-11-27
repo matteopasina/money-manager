@@ -11,7 +11,7 @@ import { VISUAL_STYLES } from '../theme'
 
 // Read from disk: vitest stubs CSS imports, and the test must see the shipped files.
 const css = ['tokens.css', 'arcade.css', 'themes.css']
-  .map(f => readFileSync(resolve(process.cwd(), 'src/styles', f), 'utf8')).join('\n')
+  .map(f => readFileSync(resolve(__dirname, '../styles', f), 'utf8')).join('\n')
 
 type Tokens = Record<string, string>
 

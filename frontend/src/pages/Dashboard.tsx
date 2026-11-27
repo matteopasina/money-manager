@@ -33,7 +33,7 @@ export default function Dashboard() {
     assistant: <AskCard period={model.month} onAsk={prompt => navigate('/financial-helper', { state: { prompt, sourcePath: `/dashboard?month=${model.month}` } })} />,
   }
   return <div className="dashboard home-page">
-    <header className="home-header"><div><p className="home-date">{parseLocalDate(model.today).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><h1>I tuoi soldi, il tuo spazio.</h1></div><Link className="btn btn-secondary" to="/projections/goals">Esplora il tuo futuro ↗</Link></header>
+    <header className="home-header"><div><p className="home-date">{parseLocalDate(model.today).toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><h1>I tuoi soldi, il tuo spazio.</h1></div><Link className="btn btn-secondary" data-track="dashboard.explore-future" to="/projections/goals">Esplora il tuo futuro ↗</Link></header>
     <div className="home-grid">{homeSections.map(section => <div key={section.id} className={`home-slot home-slot-${section.width}`} data-section={section.id} style={{ '--mobile-order': section.mobileOrder } as CSSProperties}>{cards[section.id]}</div>)}</div>
     <p className="home-data-note">{model.summary.latestTransaction ? `Ultimo movimento registrato: ${formatDateLabel(model.summary.latestTransaction, { withYear: true })}.` : 'Nessun movimento importato.'} I dati riflettono i movimenti importati; i mesi potrebbero essere incompleti. <Link to="/settings/connections">Gestisci connessioni →</Link></p>
   </div>
