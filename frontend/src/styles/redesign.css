@@ -212,3 +212,16 @@ button.category-chip:hover { border-color: var(--ink-faint); }
 
 /* Unstyled links follow the theme (were browser blue/purple). :where() keeps specificity at 0. */
 :where(a), :where(a:visited) { color: var(--link); }
+
+/* Landscape phones: a slimmer tab bar leaves room for content. */
+@media (max-width: 920px) and (max-height: 500px) {
+  .bottom-tab { flex-direction: row; min-height: 44px; gap: 6px; }
+  .main-content { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
+
+/* Skip link (keyboard users jump past the navigation) and no double-tap delay on touch. */
+.skip-link { position: fixed; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: var(--radius-input);
+  background: var(--button-primary-bg); color: var(--button-primary-text); font-weight: 700; text-decoration: none; }
+.skip-link:focus { top: 12px; }
+.main-content:focus { outline: none; }
+button, a, input, select, textarea, label { touch-action: manipulation; }

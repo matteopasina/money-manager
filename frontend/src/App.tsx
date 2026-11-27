@@ -110,6 +110,7 @@ export function AppShell() {
 
   return (
     <div className="layout">
+      <a className="skip-link" href="#main-content">Salta al contenuto</a>
       <header className="mobile-topbar" inert={mobileNavOpen}>
         <div className="mobile-brand">
           <img className="mobile-brand-mark" src={fuocoLogo} alt="" />
@@ -149,7 +150,7 @@ export function AppShell() {
         </button>
       </nav>
 
-      <main ref={main} className="main-content" inert={mobileNavOpen}>
+      <main ref={main} id="main-content" tabIndex={-1} className="main-content" inert={mobileNavOpen}>
         <Suspense fallback={<LoadingSpinner />}><Routes>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/design-system" element={<DesignSystem />} />
