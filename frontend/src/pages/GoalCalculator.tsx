@@ -6,6 +6,7 @@ import MoneyChart from '../components/MoneyChart'
 import { fmt } from '../utils/money'
 import LoadingSpinner from '../components/LoadingSpinner'
 import Alert from '../components/Alert'
+import { useChartTokens } from '../themes/chartTokens'
 import { useApi } from '../hooks/useApi'
 
 const DEFAULT_PARAMS = {
@@ -24,6 +25,7 @@ const DEFAULT_PARAMS = {
 type AutoKey = 'monthly_contribution' | 'monthly_expenses'
 
 export default function GoalCalculator() {
+  const chartTokens = useChartTokens()
   const navigate = useNavigate()
   const [params, setParams] = useState(DEFAULT_PARAMS)
   const [touched, setTouched] = useState<Record<AutoKey, boolean>>({ monthly_contribution: false, monthly_expenses: false })
@@ -75,13 +77,13 @@ export default function GoalCalculator() {
       if (autoKey) setTouched(t => ({ ...t, [autoKey]: true }))
     }
     return (
-      <div className="form-group">
-        <label>
+      <div className="form-group" role="group" aria-labelledby={`goal-${key}-label`}>
+        <label id={`goal-${key}-label`} htmlFor={`goal-${key}`}>
           {label}
-          {isAuto && <span style={{ color: 'var(--ink-faint)', fontWeight: 400 }}> · auto-detected</span>}
+          {isAuto && <span style={{ color: 'var(--ink-faint)', fontWeight: 400 }}> · dai tuoi dati</span>}
           {autoKey && touched[autoKey] && (
             <button
-              type="button" className="btn-link"
+              type="button" className="btn-link" data-track="goals.reset"
               style={{ fontSize: '0.75rem', marginLeft: 8 }}
               onClick={() => setTouched(t => ({ ...t, [autoKey]: false }))}
             >
@@ -91,13 +93,13 @@ export default function GoalCalculator() {
         </label>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <input
-            type="range" min={min} max={max} step={step}
+            type="range" min={min} max={max} step={step} aria-labelledby={`goal-${key}-label`}
             value={params[key]}
             onChange={e => onChange(e.target.value)}
             style={{ flex: 1 }}
           />
           <input
-            type="number" min={min} max={max} step={step}
+            id={`goal-${key}`} type="number" min={min} max={max} step={step} inputMode="decimal"
             value={params[key]}
             onChange={e => onChange(e.target.value)}
             style={{ width: 100, textAlign: 'right' }}
@@ -114,16 +116,16 @@ export default function GoalCalculator() {
     type: 'scatter' as const,
     mode: 'lines' as const,
     name: 'Patrimonio previsto (euro di oggi)',
-    line: { color: '#3d8ef8', width: 2 },
+    line: { color: chartTokens.series[1], width: 2 },
     fill: 'tozeroy' as const,
-    fillcolor: 'rgba(61,142,248,0.07)',
+    fillcolor: 'rgba(0,0,0,0)',
   }, {
     x: data.projection.map(p => p.date),
     y: Array(data.projection.length).fill(data.fire_number),
     type: 'scatter' as const,
     mode: 'lines' as const,
     name: 'Capitale per indipendenza',
-    line: { color: '#10d98e', width: 1.5, dash: 'dash' as const },
+    line: { color: chartTokens.accent, width: 1.5, dash: 'dash' as const },
   }] : []
 
   const hasDetected = Boolean(data && (
@@ -237,7 +239,7 @@ export default function GoalCalculator() {
                       <div className="goal-detected-row">
                         <span>Rendimento del portafoglio</span>
                         <strong className={data.detected_return_pct >= 5 ? 'positive' : data.detected_return_pct >= 1 ? 'watch' : ''}>
-                          {data.detected_return_pct >= 0 ? '+' : ''}{data.detected_return_pct.toFixed(1)}%/yr
+                          {data.detected_return_pct >= 0 ? '+' : ''}{data.detected_return_pct.toFixed(1)}%/anno
                         </strong>
                       </div>
                     )}

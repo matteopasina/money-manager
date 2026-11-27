@@ -6,17 +6,20 @@ import TimeSeriesChart from '../components/TimeSeriesChart'
 import { fmt } from '../utils/money'
 import LoadingSpinner from '../components/LoadingSpinner'
 import Alert from '../components/Alert'
-import { ACCOUNT_TYPE_BADGE } from '../constants'
+import { ACCOUNT_TYPE_LABELS } from '../constants'
+import { useChartTokens } from '../themes/chartTokens'
+import { trackAction } from '../usage/tracker'
 import { useApi } from '../hooks/useApi'
 
+// The sign carries the meaning; colour only reinforces it (amber text failed AA).
 function returnColor(pct: number): string {
-  if (pct >= 5) return 'var(--accent-green)'
-  if (pct >= 1) return 'var(--accent-amber)'
-  if (pct >= 0) return 'var(--text-muted)'
-  return 'var(--danger)'
+  if (pct >= 1) return 'var(--gain)'
+  if (pct >= 0) return 'var(--ink-soft)'
+  return 'var(--loss)'
 }
 
 export default function Predictions() {
+  const chartTokens = useChartTokens()
   const navigate = useNavigate()
   const [monthsAhead, setMonthsAhead] = useState(12)
 
@@ -47,8 +50,8 @@ export default function Predictions() {
       type: 'scatter' as const,
       mode: 'lines+markers' as const,
       name: 'Storico',
-      line: { color: '#B8842B', width: 2.5 },
-      marker: { color: '#F6F1E7', size: 6, line: { color: '#B8842B', width: 1.8 } },
+      line: { color: chartTokens.series[0], width: 2.5 },
+      marker: { color: chartTokens.card, size: 6, line: { color: chartTokens.series[0], width: 1.8 } },
     },
     {
       x: data.forecast.map(p => p.date),
@@ -56,7 +59,7 @@ export default function Predictions() {
       type: 'scatter' as const,
       mode: 'lines' as const,
       name: 'Previsione',
-      line: { color: '#3F7A55', width: 2.5, dash: 'dash' as const },
+      line: { color: chartTokens.series[1], width: 2.5, dash: 'dash' as const },
     },
   ] : []
 
@@ -81,14 +84,15 @@ export default function Predictions() {
   return (
     <div>
       <div className="card projection-control-card">
-        <span style={{ fontSize: 13, color: 'var(--ink-muted)', fontWeight: 500, whiteSpace: 'nowrap' }}>Orizzonte in mesi</span>
+        <label htmlFor="forecast-horizon" style={{ fontSize: 14, color: 'var(--ink-muted)', fontWeight: 500, whiteSpace: 'nowrap', margin: 0 }}>Orizzonte</label>
         <input
-          type="range" min={3} max={60} step={3}
-          value={monthsAhead}
+          id="forecast-horizon" type="range" min={3} max={60} step={3}
+          value={monthsAhead} aria-valuetext={`${monthsAhead} mesi`}
           onChange={e => setMonthsAhead(Number(e.target.value))}
+          onPointerUp={() => trackAction('projections.horizon')} onKeyUp={() => trackAction('projections.horizon')}
           style={{ flex: 1, maxWidth: 360 }}
         />
-        <span style={{ fontWeight: 700, fontSize: 22, color: 'var(--ink)', minWidth: 54, fontVariantNumeric: 'tabular-nums' }}>{monthsAhead}M</span>
+        <output htmlFor="forecast-horizon" style={{ fontWeight: 700, fontSize: 20, color: 'var(--ink)', minWidth: 72, fontVariantNumeric: 'tabular-nums' }}>{monthsAhead} mesi</output>
       </div>
 
       {error && <Alert type={error.startsWith('422') ? 'info' : 'error'}>{error}</Alert>}
@@ -137,7 +141,7 @@ export default function Predictions() {
               <p>Porta questi dati all’assistente per approfondire ipotesi e risultati.</p>
             </div>
             <div className="projection-ai-actions">
-              <button className="btn btn-secondary btn-sm" onClick={() => askHelper('whether this forecast is realistic')}>
+              <button className="btn btn-secondary btn-sm" data-track="projections.ask" onClick={() => askHelper('whether this forecast is realistic')}>
                 Verifica le ipotesi <ArrowRight size={13} />
               </button>
               <button className="btn btn-secondary btn-sm" onClick={() => askHelper('what would improve the forecast fastest')}>
@@ -167,11 +171,11 @@ export default function Predictions() {
                 <p style={{ fontSize: '0.82rem', color: 'var(--ink-faint)', marginBottom: '1rem' }}>
                   Rendimento per tipo di conto corretto per i flussi esterni (Modified Dietz), pesati secondo la data. Compravendite e dividendi restano nel rendimento dei conti di investimento. Le stime dipendono dalla completezza dei saldi e dei versamenti.
                   {returns.by_type.some(t => t.annual_return_pct !== 0 && returns.accounts.find(a => a.account_type === t.account_type && a.data_points < 3)) && (
-                    <> Some estimates are based on limited snapshots — add more balance records for accuracy.</>
+                    <> Alcune stime si basano su pochi saldi: aggiungine altri per renderle più affidabili.</>
                   )}
                 </p>
 
-                <table>
+                <div className="table-wrap scroll-x"><table>
                   <thead>
                     <tr>
                       <th>Tipo di conto</th>
@@ -183,15 +187,12 @@ export default function Predictions() {
                   </thead>
                   <tbody>
                     {returns.by_type.map(t => {
-                      const badge = ACCOUNT_TYPE_BADGE[t.account_type] ?? ACCOUNT_TYPE_BADGE.other
                       const accsOfType = returns.accounts.filter(a => a.account_type === t.account_type)
                       const monthlyPct = ((1 + t.annual_return_pct / 100) ** (1 / 12) - 1) * 100
                       return (
                         <tr key={t.account_type}>
                           <td>
-                            <span style={{ background: badge.bg, color: badge.color, padding: '2px 8px', borderRadius: 99, fontSize: '0.72rem', fontWeight: 600 }}>
-                              {t.account_type}
-                            </span>
+                            <span className="category-chip">{ACCOUNT_TYPE_LABELS[t.account_type] ?? t.account_type}</span>
                           </td>
                           <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>
                             {fmt(t.total_balance, returns.currency)}
@@ -209,11 +210,11 @@ export default function Predictions() {
                       )
                     })}
                   </tbody>
-                </table>
+                </table></div>
 
                 <div style={{ margin: '14px 0 4px', padding: '13px 16px', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 12, fontSize: 13, color: 'var(--ink-soft)', lineHeight: 1.5 }}>
-                  Recorded annualized return: <strong style={{ color: returnColor(returns.weighted_annual_return_pct) }}>{returns.weighted_annual_return_pct >= 0 ? '+' : ''}{returns.weighted_annual_return_pct.toFixed(1)}%/yr</strong> (weighted by current balance, using each account’s recorded period).
-                  {' '}The Goal Planner uses a separate scenario rate; past returns are not a forecast.
+                  Rendimento annuo registrato: <strong style={{ color: returnColor(returns.weighted_annual_return_pct) }}>{returns.weighted_annual_return_pct >= 0 ? '+' : ''}{returns.weighted_annual_return_pct.toFixed(1)}%/anno</strong> (pesato sul saldo attuale, sul periodo registrato di ciascun conto).
+                  {' '}Obiettivi usa un tasso di scenario separato: i rendimenti passati non sono una previsione.
                 </div>
               </div>
             </>
