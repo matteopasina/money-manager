@@ -185,3 +185,76 @@ plus the monthly demo snapshots), 20,185 movement segments, 1,975 visits.
 load whole tables into pandas or Python (`/api/assistant/review` 671 ms,
 `cleanup` 533 ms, movement highlights/trips/detail 317–373 ms,
 `/api/transactions` 209 ms).
+
+## After Phase 1 (characterisation tests)
+
+Production code unchanged. Added golden tests (`backend/tests/test_golden_*.py`,
+`test_zz_route_coverage.py`, 1,477 lines) and **125 snapshot files** under
+`backend/tests/snapshots/` (1.4 MB of JSON, synthetic data only):
+
+| Suite | What it pins |
+|---|---|
+| `api_read` | 89 GET variants on the frozen demo DB, the empty DB, analytics with an invented investment history (CAGR, forecast, 8 FIRE cases) |
+| `api_write` | every POST/PUT/PATCH/DELETE flow with its follow-up GETs, app startup/shutdown |
+| `integrations` | Enable Banking (BBVA, Revolut), Binance, IB Flex: HTTP replies, outbound calls, rows written |
+| `scheduler` | run-now with per-integration failures, due/interval/disabled logic, thread lifecycle |
+| `importers` | all 7 file adapters: preview, confirm, idempotent re-import, `detect()` matrix, errors |
+| `tools` | 67 chat tool calls (exact strings the LLM sees) and MCP returning the same data, both tool listings, chat edge cases, AI insights |
+| `privacy` | no coordinates in chat/MCP output, secrets masked and encrypted at rest, access-log redaction |
+
+`test_zz_route_coverage.py` fails if any `/api` route has no golden test: **all
+99 method/route pairs are covered**. Time is frozen at 2026-11-15 12:00 UTC with
+freezegun; the network is replaced by `FakeWeb` (httpx, urllib), a fake Binance
+client and a fake LLM. One existing nondeterminism was found and tolerated:
+`monthly_review` orders `category_changes` ties from a `set` (hash-seed order),
+so that list is compared sorted.
+
+- `pytest backend/tests/`: **328 tests, 8.6 s** (most of the added time is
+  per-file import and RSA key generation for the Enable Banking JWT).
+- **Line coverage: 97%** overall (4,500 statements, 135 missed), up from 78%.
+
+| Module | Statements | Cover |
+|---|---|---|
+| `adapters/__init__.py` | 23 | 87% |
+| `write_tools.py` | 137 | 91% |
+| `adapters/snapshot_csv.py` | 77 | 91% |
+| `main.py` | 55 | 91% |
+| `geo.py` | 131 | 93% |
+| `adapters/interactive_brokers.py` | 106 | 93% |
+| `finance_tools.py` | 144 | 94% |
+| `movement_import.py` | 198 | 94% |
+| `adapters/binance.py` | 119 | 94% |
+| `assistant_tools.py` | 145 | 94% |
+| `routers/binance.py` | 83 | 95% |
+| `database.py` | 325 | 95% |
+| `routers/assistant.py` | 106 | 96% |
+| `routers/chat.py` | 56 | 96% |
+| `stock_positions.py` | 66 | 97% |
+| `adapters/american_express.py` | 67 | 97% |
+| `enablebanking.py` | 78 | 97% |
+| `adapters/bbva.py` | 84 | 98% |
+| `routers/analytics.py` | 213 | 98% |
+| `routers/accounts.py` | 56 | 98% |
+| `usage_tools.py` | 185 | 98% |
+| `mcp_server.py` | 76 | 99% |
+| `movement_tools.py` | 860 | 99% |
+| `routers/revolut.py` | 96 | 99% |
+| `routers/ib.py` | 106 | 99% |
+| `adapters/base.py` | 8 | 100% |
+| `budget_math.py` | 23 | 100% |
+| `categoriser.py` | 31 | 100% |
+| `domain.py` | 64 | 100% |
+| `fuel_prices_seed.py` | 1 | 100% |
+| `routers/__init__.py` | 0 | 100% |
+| `routers/balances.py` | 30 | 100% |
+| `routers/bbva.py` | 99 | 100% |
+| `routers/budgets.py` | 112 | 100% |
+| `routers/categories.py` | 74 | 100% |
+| `routers/import_.py` | 56 | 100% |
+| `routers/movements.py` | 170 | 100% |
+| `routers/settings.py` | 16 | 100% |
+| `routers/stock_positions.py` | 29 | 100% |
+| `routers/sync.py` | 33 | 100% |
+| `routers/transactions.py` | 28 | 100% |
+| `routers/usage.py` | 20 | 100% |
+| `scheduler.py` | 114 | 100% |
