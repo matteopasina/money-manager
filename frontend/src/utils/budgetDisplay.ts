@@ -7,6 +7,13 @@ export function budgetBarColor(pct: number | null): string {
   return 'var(--gain)'
 }
 
+/** Text that carries the same meaning as the bar colour (colour is never the only cue). */
+export function budgetStatusLabel(pct: number | null): string {
+  if (pct === null || pct > 100) return 'Sforato'
+  if (pct >= 75) return `${pct.toFixed(0)}% · quasi al limite`
+  return `${pct.toFixed(0)}%`
+}
+
 export function budgetBarWidth(pct: number | null): string {
   return `${Math.min(pct ?? 100, 100)}%`
 }

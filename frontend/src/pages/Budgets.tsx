@@ -5,13 +5,15 @@ import MoneyChart from '../components/MoneyChart'
 import { fmt } from '../utils/money'
 import LoadingSpinner from '../components/LoadingSpinner'
 import Alert from '../components/Alert'
-import { budgetBarColor, budgetBarWidth, budgetLabel } from '../utils/budgetDisplay'
+import { budgetBarColor, budgetBarWidth, budgetLabel, budgetStatusLabel } from '../utils/budgetDisplay'
+import { useChartTokens } from '../themes/chartTokens'
 import { formatMonthLabel } from '../utils/date'
 import { useApi } from '../hooks/useApi'
 
 const EMPTY_FORM = { category_name: '', monthly_amount: '', rollover: false }
 
 export default function Budgets() {
+  const chartTokens = useChartTokens()
   const [histMonths, setHistMonths] = useState(6)
   const [histBudget, setHistBudget] = useState<number | 'all'>('all')
   const [editing, setEditing]       = useState<BudgetRow | null>(null)
@@ -114,14 +116,18 @@ export default function Budgets() {
     return [
       {
         x: history.months, y: effective, type: 'bar' as const, name: 'Budget',
-        marker: { color: 'rgba(184,132,43,0.35)' },
+        marker: { color: chartTokens.borderSoft, line: { color: chartTokens.inkFaint, width: 1 } },
       },
       {
-        x: history.months, y: spent, type: 'bar' as const, name: 'Spent',
-        marker: { color: history.months.map((_, i) => ((spent[i] ?? 0) > (effective[i] ?? Infinity) ? '#BE4A33' : '#3F7A55')) },
+        x: history.months, y: spent, type: 'bar' as const, name: 'Speso',
+        // Over-budget months also get a hatch pattern, so the difference isn't colour-only.
+        marker: {
+          color: history.months.map((_, i) => ((spent[i] ?? 0) > (effective[i] ?? Infinity) ? chartTokens.loss : chartTokens.gain)),
+          pattern: { shape: history.months.map((_, i) => ((spent[i] ?? 0) > (effective[i] ?? Infinity) ? '/' : '')) as Plotly.PatternShape[] },
+        },
       },
     ]
-  }, [history, histBudget])
+  }, [history, histBudget, chartTokens])
 
   if (loading) return <LoadingSpinner />
 
@@ -143,7 +149,7 @@ export default function Budgets() {
   const summary = active.length === 0 && totalRow
     ? { budgeted: totalRow.monthly_amount, effective: totalRow.effective, spent: totalRow.spent, remaining: totalRow.remaining }
     : status.totals
-  const summaryLabel = active.length === 0 && totalRow ? 'All spending' : active.length > 0 && totalRow ? 'Category budgets' : 'Budgeted'
+  const summaryLabel = active.length === 0 && totalRow ? 'Tutte le spese' : active.length > 0 && totalRow ? 'Budget per categoria' : 'Budget'
 
   return (
     <div>
@@ -156,28 +162,25 @@ export default function Budgets() {
 
       {msg && <Alert type={msg.type} onClose={() => setMsg(null)}>{msg.text}</Alert>}
 
-      {/* Summary cards */}
-      <div className="budget-summary">
-        <div className="card">
+      {/* Summary: one card, three figures (was three stacked cards on phones) */}
+      <section className="card budget-summary" aria-label={`Riepilogo ${monthLabel}`}>
+        <div>
           <div className="metric-label">{summaryLabel} · {monthLabel}</div>
-          <div className="metric-value" style={{ marginTop: 8 }}>{fmt(summary.effective, status.currency)}</div>
+          <strong className="money">{fmt(summary.effective, status.currency)}</strong>
           {Math.abs(summary.effective - summary.budgeted) >= 0.5 && (
-            <div style={{ fontSize: '11.5px', color: 'var(--ink-faint)', marginTop: 3 }}>
-              {fmt(summary.budgeted, status.currency)} base {summary.effective > summary.budgeted ? '+' : '−'} {fmt(Math.abs(summary.effective - summary.budgeted), status.currency)} riportato
-            </div>
+            <small>{fmt(summary.budgeted, status.currency)} base {summary.effective > summary.budgeted ? '+' : '−'} {fmt(Math.abs(summary.effective - summary.budgeted), status.currency)} riportato</small>
           )}
         </div>
-        <div className="card">
+        <div>
           <div className="metric-label">Speso</div>
-          <div className="metric-value" style={{ marginTop: 8 }}>{fmt(summary.spent, status.currency)}</div>
+          <strong className="money">{fmt(summary.spent, status.currency)}</strong>
         </div>
-        <div className="card">
+        <div>
           <div className="metric-label">Residuo</div>
-          <div className="metric-value" style={{ marginTop: 8, color: summary.remaining >= 0 ? 'var(--gain)' : 'var(--loss)' }}>
-            {fmt(summary.remaining, status.currency)}
-          </div>
+          <strong className="money" style={{ color: summary.remaining >= 0 ? 'var(--gain)' : 'var(--loss)' }}>{fmt(summary.remaining, status.currency)}</strong>
+          {summary.remaining < 0 && <small className="status-label" style={{ color: 'var(--loss)' }}>Oltre il limite</small>}
         </div>
-      </div>
+      </section>
 
       <div className="budget-workspace">
         {/* Budget rows */}
@@ -216,10 +219,11 @@ export default function Budgets() {
           <div className="section-title" style={{ fontSize: 16, marginBottom: '1rem' }}>
             {editing ? `Modifica budget ${budgetLabel(editing.category_name)}` : 'Nuovo budget'}
           </div>
-          <form onSubmit={save}>
+          <form onSubmit={save} data-track-form="budget">
             <div className="form-group">
-              <label>Categoria</label>
+              <label htmlFor="budget-category">Categoria</label>
               <select
+                id="budget-category"
                 value={form.category_name}
                 onChange={e => setForm(f => ({ ...f, category_name: e.target.value }))}
                 disabled={!!editing}
@@ -233,9 +237,10 @@ export default function Budgets() {
               </select>
             </div>
             <div className="form-group">
-              <label>Importo mensile ({status.currency})</label>
+              <label htmlFor="budget-amount">Importo mensile ({status.currency})</label>
               <input
-                type="number" step="1" min="1" placeholder="Es. 300"
+                id="budget-amount" inputMode="numeric"
+                type="number" step="1" min="1" placeholder="es. 300"
                 value={form.monthly_amount}
                 onChange={e => setForm(f => ({ ...f, monthly_amount: e.target.value }))}
                 required
@@ -251,21 +256,21 @@ export default function Budgets() {
               )}
             </div>
             <div className="form-group">
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+              <label className="check-row">
                 <input
                   type="checkbox"
                   checked={form.rollover}
                   onChange={e => setForm(f => ({ ...f, rollover: e.target.checked }))}
-                  style={{ width: 'auto' }}
+                  aria-describedby="budget-rollover-hint"
                 />
                 Riporta il residuo
               </label>
-              <p style={{ fontSize: '0.75rem', color: 'var(--ink-faint)', marginTop: 4 }}>
+              <p id="budget-rollover-hint" className="field-hint">
                 Il residuo positivo o negativo viene riportato al mese successivo{editing ? `, accumulato da ${editing.start_month}` : ', a partire da questo mese'}.
               </p>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn btn-primary" type="submit" disabled={saving}>
+              <button className="btn btn-primary" type="submit" disabled={saving} data-track="budgets.create">
                 {saving ? 'Salvataggio…' : editing ? 'Aggiorna' : 'Crea budget'}
               </button>
               {editing && <button type="button" className="btn btn-secondary" onClick={cancelEdit}>Annulla</button>}
@@ -280,14 +285,14 @@ export default function Budgets() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, flexWrap: 'wrap', gap: 10 }}>
             <div className="section-title" style={{ marginBottom: 0 }}>Budget e spese</div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <select value={histBudget} onChange={e => setHistBudget(e.target.value === 'all' ? 'all' : Number(e.target.value))} style={{ width: 'auto' }}>
+              <select aria-label="Budget da mostrare" value={histBudget} onChange={e => setHistBudget(e.target.value === 'all' ? 'all' : Number(e.target.value))} style={{ width: 'auto' }}>
                 <option value="all">Tutti i budget</option>
                 {history.series.map(s => <option key={s.id} value={s.id}>{budgetLabel(s.category_name)}</option>)}
               </select>
-              <select value={histMonths} onChange={e => setHistMonths(Number(e.target.value))} style={{ width: 'auto' }}>
-                <option value={6}>6 months</option>
-                <option value={12}>12 months</option>
-                <option value={24}>24 months</option>
+              <select aria-label="Periodo" value={histMonths} onChange={e => setHistMonths(Number(e.target.value))} style={{ width: 'auto' }}>
+                <option value={6}>6 mesi</option>
+                <option value={12}>12 mesi</option>
+                <option value={24}>24 mesi</option>
               </select>
             </div>
           </div>
@@ -313,40 +318,37 @@ function BudgetCard({ b, currency, onEdit, onDelete, onReactivate, onDeactivate,
 }) {
   const isTotal = b.category_name === TOTAL_BUDGET
   return (
-    <div className="card" style={{ padding: '16px 18px', ...(pinned ? { borderColor: 'var(--accent)' } : {}) }}>
+    <article className="card" aria-label={budgetLabel(b.category_name)} style={{ padding: '16px 18px', ...(pinned ? { borderColor: 'var(--accent)' } : {}) }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
         {!isTotal && <span style={{ width: 10, height: 10, borderRadius: 3, background: b.category_color ?? 'var(--ink-ghost)', flexShrink: 0 }} />}
         <span style={{ fontWeight: 600, color: 'var(--ink)' }}>{budgetLabel(b.category_name)}</span>
         {b.rollover && (
-          <span className="badge" style={{ background: 'var(--bg-chip)', color: 'var(--ink-muted)' }}>↻ Riporto</span>
+          <span className="category-chip">Riporto</span>
         )}
         {Math.abs(b.carry) >= 0.5 && (
-          <span className="badge" style={{
-            background: b.carry >= 0 ? 'rgba(63,122,85,0.14)' : 'rgba(190,74,51,0.12)',
-            color: b.carry >= 0 ? 'var(--gain)' : 'var(--loss)',
-          }}>
+          <span className="category-chip" style={{ background: b.carry >= 0 ? 'var(--tint-gain)' : 'var(--tint-loss)' }}>
             {b.carry >= 0 ? '+' : '−'}{fmt(Math.abs(b.carry), currency)} riportato
           </span>
         )}
         {b.orphaned && (
-          <span className="badge" style={{ background: 'rgba(190,74,51,0.12)', color: 'var(--loss)' }}>Categoria mancante</span>
+          <span className="category-chip" style={{ background: 'var(--tint-loss)' }}>Categoria mancante</span>
         )}
         <span style={{ marginLeft: 'auto', fontSize: '13px', color: 'var(--ink-soft)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
           {fmt(b.spent, currency)} / {fmt(b.effective, currency)}
-          <span style={{ marginLeft: 8, fontWeight: 700, color: budgetBarColor(b.pct) }}>
-            {b.pct === null || b.pct > 100 ? 'Over' : `${b.pct.toFixed(0)}%`}
+          <span className="status-label" style={{ marginLeft: 8, color: b.pct === null || b.pct > 100 ? 'var(--loss)' : 'var(--ink)' }}>
+            {budgetStatusLabel(b.pct)}
           </span>
         </span>
       </div>
-      <div className="progress-track">
+      <div className="progress-track" role="progressbar" aria-label={`Speso su ${budgetLabel(b.category_name)}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(Math.round(b.pct ?? 100), 100)} aria-valuetext={budgetStatusLabel(b.pct)}>
         <div className="progress-fill" style={{ width: budgetBarWidth(b.pct), background: budgetBarColor(b.pct) }} />
       </div>
-      <div style={{ display: 'flex', gap: 4, marginTop: 10, justifyContent: 'flex-end' }}>
-        {onReactivate && <button className="btn btn-secondary btn-sm" onClick={onReactivate}>Riattiva</button>}
-        {onDeactivate && <button className="btn btn-secondary btn-sm" onClick={onDeactivate}>Disattiva</button>}
-        <button className="btn btn-secondary btn-sm" onClick={onEdit}>Modifica</button>
-        <button className="btn btn-danger btn-sm" onClick={onDelete}>Elimina</button>
+      <div className="budget-row-actions" style={{ marginTop: 10 }}>
+        {onReactivate && <button className="btn btn-quiet btn-sm" data-track="budgets.toggle" onClick={onReactivate}>Riattiva</button>}
+        {onDeactivate && <button className="btn btn-quiet btn-sm" data-track="budgets.toggle" onClick={onDeactivate}>Disattiva</button>}
+        <button className="btn btn-secondary btn-sm" data-track="budgets.edit" onClick={onEdit} aria-label={`Modifica ${budgetLabel(b.category_name)}`}>Modifica</button>
+        <button className="btn btn-quiet-danger btn-sm" data-track="budgets.delete" onClick={onDelete} aria-label={`Elimina ${budgetLabel(b.category_name)}`}>Elimina</button>
       </div>
-    </div>
+    </article>
   )
 }
