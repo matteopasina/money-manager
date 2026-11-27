@@ -84,6 +84,24 @@ class ThreadSyncScheduler:
                 return
 
 
+class LiteLlmClient:
+    """Any provider through LiteLLM (looked up at call time, so tests can patch it)."""
+
+    def ensure_available(self) -> None:
+        import litellm
+        litellm.suppress_debug_info = True
+
+    def complete(self, **kwargs):
+        import litellm
+        litellm.suppress_debug_info = True
+        return litellm.completion(**kwargs)
+
+
+def python_binance_client(key: str, secret: str):
+    from binance.client import Client
+    return Client(key, secret)
+
+
 class FileResourceLoader:
     def __init__(self, base_dir):
         self.base_dir = base_dir

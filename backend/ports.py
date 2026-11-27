@@ -2,8 +2,9 @@
 (backend/infra.py today) instead of touching domain code."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date, datetime
-from typing import Protocol
+from typing import Any, Protocol
 
 
 class Clock(Protocol):
@@ -61,6 +62,34 @@ class SyncScheduler(Protocol):
     def start(self) -> None: ...
 
     def stop(self) -> None: ...
+
+
+class LlmClient(Protocol):
+    """OpenAI-style chat completions: LiteLLM locally, plain HTTP on Workers."""
+
+    def ensure_available(self) -> None:
+        """Raise ImportError when no LLM backend can be used."""
+        ...
+
+    def complete(self, **kwargs: Any) -> Any:
+        """litellm.completion(**kwargs)-shaped call; returns an object with
+        .choices[0].message.content / .tool_calls and .finish_reason."""
+        ...
+
+
+class BinanceClient(Protocol):
+    """The python-binance Client methods the Binance integration calls."""
+
+    def get_deposit_history(self, **params: Any) -> Any: ...
+    def get_withdraw_history(self, **params: Any) -> Any: ...
+    def get_convert_trade_history(self, **params: Any) -> Any: ...
+    def get_simple_earn_flexible_rewards_history(self, **params: Any) -> Any: ...
+    def get_user_asset(self, **params: Any) -> Any: ...
+    def get_account(self, **params: Any) -> Any: ...
+    def get_all_tickers(self, **params: Any) -> Any: ...
+
+
+BinanceClientFactory = Callable[[str, str], BinanceClient]
 
 
 class ResourceLoader(Protocol):

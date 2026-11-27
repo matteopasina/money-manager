@@ -403,8 +403,7 @@ def ai_insights(c: Container, fallback: list[Insight]) -> list[Insight] | None:
         return None
 
     try:
-        import litellm
-        litellm.suppress_debug_info = True
+        c.llm.ensure_available()
         context = {
             "net_worth": finance.get_net_worth_summary(c, {}),
             "balances": finance.get_account_balances(c, {}),
@@ -426,7 +425,7 @@ def ai_insights(c: Container, fallback: list[Insight]) -> list[Insight] | None:
         kwargs: dict = {"model": model, "messages": messages, "response_format": {"type": "json_object"}}
         if api_key:
             kwargs["api_key"] = api_key
-        response = litellm.completion(**kwargs)
+        response = c.llm.complete(**kwargs)
         content = response.choices[0].message.content or "{}"
         data = json.loads(content)
         return [Insight(**item) for item in data.get("insights", [])][:5]

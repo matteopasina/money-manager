@@ -1,7 +1,7 @@
 """
 AI Chat endpoint — stateless.
 The client sends the full message history; the server runs the LiteLLM
-tool-calling loop and returns the assistant reply + updated history.
+tool-calling loop (through c.llm: LiteLLM locally) and returns the assistant reply + updated history.
 """
 import json
 
@@ -27,8 +27,7 @@ class ChatRequest(BaseModel):
 @router.post("")
 def chat(body: ChatRequest, c: Ctr):
     try:
-        import litellm
-        litellm.suppress_debug_info = True
+        c.llm.ensure_available()
     except ImportError:
         raise HTTPException(500, "litellm not installed. Run: pip install litellm") from None
 
@@ -64,7 +63,7 @@ def chat(body: ChatRequest, c: Ctr):
             kwargs["api_key"] = api_key
 
         try:
-            response = litellm.completion(**kwargs)
+            response = c.llm.complete(**kwargs)
         except Exception as e:
             raise HTTPException(status_code=502, detail=str(e)) from e
         choice = response.choices[0]
