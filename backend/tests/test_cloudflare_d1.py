@@ -108,5 +108,10 @@ def test_bulk_inserts_are_packed_into_multi_row_statements(tmp_path):
         upsert = "INSERT INTO p (k, a, b, c, d) VALUES (?, ?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET a = excluded.a"
         conn.executemany(upsert, [("k1", -1, 0, 0, 0), ("k1", -2, 0, 0, 0)])
         assert conn.execute("SELECT a FROM p WHERE k = 'k1'").fetchone()[0] == -2   # last row wins, as row by row
+        named = [{"k": f"n{i}", "a": i, "b": 0, "c": 0, "d": 0} for i in range(40)]
+        before = d1.statements
+        conn.executemany("INSERT OR IGNORE INTO p (k, a, b, c, d) VALUES (:k, :a, :b, :c, :d)", named)
+        assert d1.statements - before == 2
+        assert conn.execute("SELECT a FROM p WHERE k = 'n39'").fetchone()[0] == 39
     assert multi_row("UPDATE p SET a = ? WHERE k = ?", [(1, "x")]) is None
     assert multi_row("INSERT INTO p (k) SELECT ?", [("x",)]) is None

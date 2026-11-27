@@ -111,6 +111,18 @@ def multi_row(sql: str, rows: list[tuple]) -> list[tuple[str, tuple]] | None:
     return out
 
 
+def _as_qmark(sql: str, rows: list) -> tuple[str, list[tuple]]:
+    """Rows as tuples for `?` placeholders; dict rows have their :names
+    replaced in order (each name used once, as in the repositories' INSERTs)."""
+    if not rows or not isinstance(rows[0], dict):
+        return sql, [tuple(r) for r in rows]
+    names = [m.group(1) for m in _NAMED.finditer(sql) if m.group(1)]
+    if len(set(names)) != len(names):
+        return "", []
+    qmark = _NAMED.sub(lambda m: "?" if m.group(1) else m.group(0), sql)
+    return qmark, [tuple(r[name] for name in names) for r in rows]
+
+
 def _is_read(sql: str) -> bool:
     return bool(_READS.match(sql))
 
@@ -195,7 +207,7 @@ class D1Connection:
     def executemany(self, sql: str, rows: Iterable[Sequence[Any] | dict]) -> Cursor:
         self._check_readonly(sql)
         rows = list(rows)
-        packed = None if any(isinstance(r, dict) for r in rows) else multi_row(sql, [tuple(r) for r in rows])  # type: ignore[arg-type]
+        packed = multi_row(*_as_qmark(sql, rows))
         statements = ([self._prepare(q, p) for q, p in packed] if packed is not None
                       else [self._prepare(*positional(sql, r)) for r in rows])
         changes = self.run_batch(statements)
