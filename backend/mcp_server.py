@@ -11,7 +11,6 @@ from __future__ import annotations
 
 from mcp.server.fastmcp import FastMCP
 
-from backend import database as db
 from backend.config import Settings
 from backend.container import Container
 from backend.tools.catalog import TOOLS
@@ -25,7 +24,6 @@ def container() -> Container:
     global _container
     if _container is None:
         _container = Container(Settings.from_env())
-        db.configure(_container)
     return _container
 
 

@@ -55,7 +55,7 @@ from datetime import date as _date
 
 from dateutil.relativedelta import relativedelta
 
-from backend import database as db
+import dbhelpers as db
 
 
 def _tx(account, day, amount, category=None):

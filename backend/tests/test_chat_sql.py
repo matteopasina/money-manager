@@ -9,7 +9,7 @@ def _run(query: str) -> dict:
 
 def _seed(client):
     """A couple of accounts + transactions so SELECTs return rows."""
-    from backend import database as db
+    import dbhelpers as db
     acc = db.add_account("Checking", "EUR", "liquid").id
     db.insert_transactions([
         {"account_id": acc, "date": "2026-06-01", "description": "Rent", "amount": -800, "amount_base": -800, "category": "Housing"},
@@ -62,7 +62,7 @@ def test_pragma_and_attach_rejected(client):
 
 
 def test_row_cap(client):
-    from backend import database as db
+    import dbhelpers as db
     acc = db.add_account("Bulk", "EUR", "liquid").id
     db.insert_transactions([
         {"account_id": acc, "date": "2026-06-01", "description": f"tx{i}", "amount": -float(i + 1), "amount_base": -float(i + 1), "category": "Food"}
@@ -82,5 +82,5 @@ def test_get_schema_excludes_secrets(client):
 
 
 def _c():
-    from backend import database as db
+    import dbhelpers as db
     return db.container()

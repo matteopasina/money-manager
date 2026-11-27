@@ -18,7 +18,7 @@ def ev(**kw):
 
 
 def rows(tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     with db.get_connection() as conn:
         return [dict(r) for r in conn.execute("SELECT * FROM ui_events ORDER BY id")]
 
@@ -74,7 +74,7 @@ def test_errors_keep_only_kind_source_and_status(tmp_db):
 
 
 def test_retention_deletes_events_older_than_180_days(tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     with db.get_connection() as conn:
         conn.execute("INSERT INTO ui_events (ts, kind, page) VALUES ('2000-01-01T00:00:00+00:00', 'page_view', '/budgets')")
     usage_tools.record_events(_c(), [ev()])
@@ -153,5 +153,5 @@ def test_frontend_track_ids_are_in_the_catalog():
 
 
 def _c():
-    from backend import database as db
+    import dbhelpers as db
     return db.container()

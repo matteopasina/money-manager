@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 from dateutil.relativedelta import relativedelta
 
-from backend import database as db
+import dbhelpers as db
 from backend.services import assistant as assistant_tools
 from backend.tools import finance as finance_tools
 from backend.domain import KeywordRule
@@ -206,10 +206,10 @@ def test_forecast_counts_calendar_gaps_as_months(client):
 
 
 def _tx():
-    from backend import database as db
+    import dbhelpers as db
     return db.container().transactions
 
 
 def _c():
-    from backend import database as db
+    import dbhelpers as db
     return db.container()

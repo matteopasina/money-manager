@@ -304,7 +304,7 @@ def test_startup_initialises_db_purges_usage_and_starts_scheduler(tmp_db, frozen
     import sqlite3
     from fastapi.testclient import TestClient
     from backend import main
-    from backend import database as db
+    import dbhelpers as db
     calls = []
     scheduler = db.container().sync_scheduler
     monkeypatch.setattr(scheduler, "start", lambda: calls.append("init"))

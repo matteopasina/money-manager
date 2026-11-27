@@ -10,7 +10,7 @@ os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(prefix="fuoco-tests-"), "u
 
 def use_database(monkeypatch, path: str):
     """Point the app (and the module-level DB helpers) at `path` for one test."""
-    from backend import database as db
+    import dbhelpers as db
     from backend.config import Settings
     from backend.container import Container
     from backend.main import app
@@ -26,7 +26,7 @@ def use_database(monkeypatch, path: str):
 def tmp_db(monkeypatch, tmp_path):
     """Provide a fresh, initialised temporary SQLite database for each test."""
     db_file = str(tmp_path / "test.db")
-    from backend import database as db
+    import dbhelpers as db
     use_database(monkeypatch, db_file)
     db.init_db()
     return db_file
@@ -75,15 +75,11 @@ def demo_template(tmp_path_factory):
     import contextlib
     import io as _io
     from freezegun import freeze_time
-    from backend import database as db
+    import dbhelpers as db
     _preload()
     path = str(tmp_path_factory.mktemp("demo") / "demo.db")
-    previous = db._container
-    try:
-        with freeze_time(FROZEN_NOW), contextlib.redirect_stdout(_io.StringIO()):
-            _load_seeder().build(path)
-    finally:
-        db._container = previous
+    with freeze_time(FROZEN_NOW), contextlib.redirect_stdout(_io.StringIO()):
+        _load_seeder().build(path)
     return path
 
 
@@ -105,7 +101,7 @@ def frozen():
 
 @pytest.fixture
 def demo_db(demo_template, tmp_path, monkeypatch):
-    from backend import database as db
+    import dbhelpers as db
     path = str(tmp_path / "demo.db")
     shutil.copy(demo_template, path)
     use_database(monkeypatch, path)

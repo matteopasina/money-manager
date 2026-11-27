@@ -64,7 +64,7 @@ def test_run_now_isolates_failures_and_logs_each_integration(api, demo_db, fake_
 
 
 def test_due_logic_interval_and_disabled(api, demo_db, fake_web, fake_binance, test_private_key, frozen, snapshot):
-    from backend import database as db
+    import dbhelpers as db
     sync = db.container().sync
     configure_everything(api, test_private_key)
     steps = {}

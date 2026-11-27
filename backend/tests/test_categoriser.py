@@ -43,7 +43,7 @@ def test_categorise_priority_wins():
 
 
 def test_recategorise_all_updates_transactions(tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     acc = db.add_account("Test", "EUR", "liquid")
     db.insert_transactions([{
         "account_id": acc.id, "date": "2024-01-01", "description": "amazon purchase",
@@ -57,7 +57,7 @@ def test_recategorise_all_updates_transactions(tmp_db):
 
 
 def test_recategorise_all_preserves_unmatched_adapter_and_manual_categories(tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     acc = db.add_account("Test", "EUR", "liquid")
     db.insert_transactions([
         {
@@ -75,7 +75,7 @@ def test_recategorise_all_preserves_unmatched_adapter_and_manual_categories(tmp_
 
 
 def test_recategorise_all_counts_only_rows_that_change(tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     acc = db.add_account("Test", "EUR", "liquid")
     db.insert_transactions([
         {
@@ -92,5 +92,5 @@ def test_recategorise_all_counts_only_rows_that_change(tmp_db):
 
 
 def _tx():
-    from backend import database as db
+    import dbhelpers as db
     return db.container().transactions

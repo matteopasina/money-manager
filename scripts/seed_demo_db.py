@@ -27,7 +27,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from backend import database as db  # noqa: E402
 from backend.config import Settings  # noqa: E402
 from backend.container import Container  # noqa: E402
 
@@ -118,7 +117,7 @@ def _ll(p):
     return f"{p[0]}°, {p[1]}°"
 
 
-def seed_movements() -> dict:
+def seed_movements(c: Container) -> dict:
     from backend.services.movements import importer
     segs = []
     home = CITIES["Milano"]
@@ -147,7 +146,7 @@ def seed_movements() -> dict:
                          "activity": {"start": {"latLng": _ll(home)}, "end": {"latLng": _ll((45.48, 9.21))},
                                       "distanceMeters": 3200, "topCandidate": {"type": "IN_BUS", "probability": 0.9}}})
     payload = {"semanticSegments": segs}
-    return importer.import_timeline(db.container(), io.StringIO(json.dumps(payload)))
+    return importer.import_timeline(c, io.StringIO(json.dumps(payload)))
 
 
 LARGE_MERCHANTS = [(cat, desc, lo, hi) for cat, ms in MERCHANTS.items() for desc, lo, hi in ms if cat != "Housing"]
@@ -184,7 +183,7 @@ def seed_large_finance(conn, n_transactions: int = 50_000, years: int = 5) -> No
                      "VALUES (?,?,?,?,?,?)", tx_rows)
 
 
-def seed_large_movements(n_segments: int = 20_000, years: int = 5) -> dict:
+def seed_large_movements(c: Container, n_segments: int = 20_000, years: int = 5) -> dict:
     from backend.services.movements import importer
     big = random.Random(11)
     names = list(CITIES)
@@ -206,21 +205,21 @@ def seed_large_movements(n_segments: int = 20_000, years: int = 5) -> dict:
                          "activity": {"start": {"latLng": _ll(a)}, "end": {"latLng": _ll(b)},
                                       "distanceMeters": big.randint(300, 9000),
                                       "topCandidate": {"type": mode, "probability": 0.9}}})
-    return importer.import_timeline(db.container(), io.StringIO(json.dumps({"semanticSegments": segs})))
+    return importer.import_timeline(c, io.StringIO(json.dumps({"semanticSegments": segs})))
 
 
 def build(path: str, size: str = "small") -> None:
     """Create and fill a demo database at `path` (must not exist yet)."""
-    db.configure(Container(Settings(db_path=path)))
-    db.init_db()
-    with db.get_connection() as conn:
+    c = Container(Settings(db_path=path))
+    c.init_db()
+    with c.database.connect() as conn:
         conn.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('auto_sync_enabled', 'false')")
         seed_finance(conn)
         if size == "large":
             seed_large_finance(conn)
-    print("movements:", seed_movements())
+    print("movements:", seed_movements(c))
     if size == "large":
-        print("large movements:", seed_large_movements())
+        print("large movements:", seed_large_movements(c))
 
 
 def main() -> None:

@@ -1,15 +1,11 @@
-"""Transitional facade over the Container's repositories (backend/db/).
-
-Callers are moving to the repositories handed to them by the Container; until
-they all have, these module-level helpers delegate to the container set at
-startup by configure()."""
+"""Shorthands for tests: module-level helpers over the Container that
+conftest.use_database() points at the test's database."""
 from __future__ import annotations
 
 import sqlite3
 from typing import TYPE_CHECKING, Optional
 
 from backend.domain import Account, Budget, Category, KeywordRule
-from backend.security.secrets import SECRET_MASK, SECRET_SETTINGS  # noqa: F401  (re-exported)
 
 if TYPE_CHECKING:
     from backend.container import Container
@@ -18,15 +14,9 @@ if TYPE_CHECKING:
 _container: Container | None = None
 
 
-def configure(container: Container) -> None:
-    """Point the module-level helpers at the app's Container (set at startup)."""
-    global _container
-    _container = container
-
-
 def container() -> Container:
     if _container is None:
-        raise RuntimeError("database not configured")
+        raise RuntimeError("no test database: use the tmp_db/demo_db fixtures")
     return _container
 
 

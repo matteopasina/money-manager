@@ -44,7 +44,7 @@ def test_rejects_invalid_rows_without_partial_import_or_private_errors(tmp_path,
 
 
 def test_api_import_roundtrip_is_idempotent(client, tmp_path):
-    from backend import database as db
+    import dbhelpers as db
     account = db.add_account("Synthetic card", "EUR", "credit_card")
     path = statement(tmp_path, '03/04/2025,Example shop,"25,00"\n')
     from pathlib import Path
@@ -73,7 +73,7 @@ def test_requires_correct_header_and_eur_account(tmp_path):
 def test_extended_csv_preserves_details_and_distinct_same_amount_purchases(tmp_path, client):
     import csv
     import json
-    from backend import database as db
+    import dbhelpers as db
     from pathlib import Path
     account = db.add_account("Synthetic card", "EUR", "credit_card")
     path = tmp_path / "extended.csv"

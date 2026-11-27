@@ -14,7 +14,7 @@ def test_init_db_migrates_legacy_accounts_columns(monkeypatch, tmp_path):
         """)
         conn.execute("INSERT INTO accounts (name, currency) VALUES ('Legacy', 'EUR')")
 
-    from backend import database as db
+    import dbhelpers as db
     from conftest import use_database
     use_database(monkeypatch, db_file)
     db.init_db()
@@ -41,7 +41,7 @@ def test_init_db_removes_legacy_account_type_check(monkeypatch, tmp_path):
             "INSERT INTO accounts (name, currency, account_type) VALUES ('Fon.Te.', 'EUR', 'stocks')"
         )
 
-    from backend import database as db
+    import dbhelpers as db
     from conftest import use_database
     use_database(monkeypatch, db_file)
     db.init_db()

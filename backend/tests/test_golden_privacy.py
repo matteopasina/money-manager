@@ -98,7 +98,7 @@ def test_secrets_never_returned_and_encrypted_at_rest(api, demo_db):
 
 
 def test_secret_lost_key_reads_as_unset(api, demo_db, monkeypatch):
-    from backend import database as db
+    import dbhelpers as db
     api.put("/api/settings/llm_api_key", json={"value": "test-llm-key-value"})
     from cryptography.fernet import Fernet
     monkeypatch.setattr(db.container().secrets, "_fernet", Fernet(Fernet.generate_key()))
@@ -106,7 +106,7 @@ def test_secret_lost_key_reads_as_unset(api, demo_db, monkeypatch):
 
 
 def test_plaintext_secrets_are_encrypted_on_startup(tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     conn = sqlite3.connect(tmp_db)
     conn.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('ib_token', 'test-legacy-plain')")
     conn.commit()

@@ -7,7 +7,7 @@ def test_assistant_insights_empty(client):
 
 
 def test_assistant_insights_returns_fallbacks(client):
-    from backend import database as db
+    import dbhelpers as db
 
     acc = db.add_account("Checking", "EUR", "liquid").id
     db.upsert_balances([(acc, "2026-07-01", 5000, 5000)])
@@ -29,7 +29,7 @@ def test_assistant_insights_returns_fallbacks(client):
 
 
 def test_cleanup_groups_uncategorized_with_rule_suggestion(client):
-    from backend import database as db
+    import dbhelpers as db
     from backend.domain import KeywordRule
 
     acc = db.add_account("Checking", "EUR", "liquid").id
@@ -49,7 +49,7 @@ def test_cleanup_groups_uncategorized_with_rule_suggestion(client):
 
 
 def test_cleanup_counts_all_unknown_transactions_beyond_sample(client):
-    from backend import database as db
+    import dbhelpers as db
 
     acc = db.add_account("Checking", "EUR", "liquid").id
     db.insert_transactions([
@@ -64,7 +64,7 @@ def test_cleanup_counts_all_unknown_transactions_beyond_sample(client):
 
 
 def test_cleanup_does_not_generalize_bank_labels_or_truncated_merchants(client):
-    from backend import database as db
+    import dbhelpers as db
 
     acc = db.add_account("Checking", "EUR", "liquid").id
     db.insert_transactions([
@@ -79,7 +79,7 @@ def test_cleanup_does_not_generalize_bank_labels_or_truncated_merchants(client):
 
 
 def test_cleanup_serializes_missing_amount_base(client):
-    from backend import database as db
+    import dbhelpers as db
 
     acc = db.add_account("Checking", "EUR", "liquid").id
     db.insert_transactions([
@@ -95,7 +95,7 @@ def test_cleanup_serializes_missing_amount_base(client):
 
 
 def test_monthly_review_returns_structured_sections(client):
-    from backend import database as db
+    import dbhelpers as db
 
     acc = db.add_account("Checking", "EUR", "liquid").id
     db.insert_transactions([

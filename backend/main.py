@@ -6,7 +6,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend import database as db
 from backend.config import Settings
 from backend.container import Container
 from backend.services import usage as usage_service
@@ -30,7 +29,6 @@ logging.getLogger("uvicorn.access").addFilter(_RedactMovementQueries())
 
 app = FastAPI(title="Money Manager API")
 app.state.container = Container(Settings.from_env())
-db.configure(app.state.container)
 
 # Allow Vite dev server to talk to this backend
 app.add_middleware(

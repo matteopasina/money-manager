@@ -10,7 +10,7 @@ import pytest
 
 @pytest.fixture
 def mixed_spending(client):
-    from backend import database as db
+    import dbhelpers as db
 
     db.upsert_fx_rate("USDT", 0.92)
     eur = db.add_account("Checking", "EUR", "liquid").id
@@ -46,7 +46,7 @@ def test_finance_tools_spending_excludes_transfers(client, mixed_spending):
 
 def test_assistant_monthly_review_matches(client, mixed_spending):
     from backend.services import assistant as assistant_tools
-    from backend import database as db
+    import dbhelpers as db
     out = assistant_tools.monthly_review(_c())
     assert out["summary"]["spending"] == pytest.approx(mixed_spending["expected_spend"])
 
@@ -80,5 +80,5 @@ def test_all_three_surfaces_agree(client, mixed_spending):
 
 
 def _c():
-    from backend import database as db
+    import dbhelpers as db
     return db.container()

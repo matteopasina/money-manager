@@ -16,7 +16,7 @@ from backend.services.movements import travel as mt_trips
 
 
 def _c():
-    from backend import database as db
+    import dbhelpers as db
     return db.container()
 
 # Invented points (public city centres, slightly offset).
@@ -125,7 +125,7 @@ def test_streaming_parser_rejects_other_files():
 
 
 def test_import_counts_and_idempotence(imported, tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     from backend.services.movements import importer as movement_import
     assert imported["read"] == len(BASE)
     assert imported["imported_segments"] == 4
@@ -141,7 +141,7 @@ def test_import_counts_and_idempotence(imported, tmp_db):
 
 
 def test_days_pick_place_with_most_time_and_split_overnight(imported, tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     with db.get_connection() as conn:
         days = {r["date"]: dict(r) for r in conn.execute("SELECT * FROM movement_days")}
     assert days["2026-03-02"]["city"] != days["2026-03-01"]["city"]   # Rome (9h) beats Milan (1h)
@@ -242,7 +242,7 @@ def test_arc_detail_lists_trips(imported):
 # ── Spending linked to places ─────────────────────────────────────────────────
 
 def test_transactions_assigned_to_place_of_the_day(imported, tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     from backend.services import movements as mt
     acc = _account(db)
     _tx(db, acc, "2026-03-02", "Trattoria", -40, "Food")       # Rome day (9h vs 1h Milan)
@@ -280,7 +280,7 @@ def test_fuel_purchase_matching():
 
 
 def test_fuel_report_reconciliation_and_flags(imported, tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     from backend.services import movements as mt
     acc = _account(db)
     _tx(db, acc, "2026-03-01", "ENI 0001", -50, "Transport")
@@ -311,7 +311,7 @@ def test_fuel_report_reconciliation_and_flags(imported, tmp_db):
 
 
 def test_fuel_check_labels(tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     from backend.services.movements import importer as movement_import
     from backend.services import movements as mt
     segs = [activity("2026-04-02T08:00:00.000+02:00", "2026-04-02T10:00:00.000+02:00", MILANO, ROMA, "IN_PASSENGER_VEHICLE", 100_000),
@@ -448,7 +448,7 @@ def test_chat_and_mcp_expose_movement_tools():
 
 
 def test_highlights_headline_facts(imported, tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     from backend.services import movements as mt
     acc = _account(db)
     _tx(db, acc, "2026-03-06", "Kafe", -30, "Food")          # Oslo day → abroad
@@ -469,7 +469,7 @@ def test_highlights_headline_facts(imported, tmp_db):
 # ── Implausible distances, homes over time, trips ────────────────────────────
 
 def test_impossible_distances_are_replaced(tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     from backend.services.movements import importer as movement_import
     segs = [activity("2016-01-19T10:00:00.000+01:00", "2016-01-19T10:25:00.000+01:00", MILANO, MILANO_B, "IN_PASSENGER_VEHICLE", 5_140_000),
             activity("2016-01-20T10:00:00.000+01:00", "2016-01-20T16:00:00.000+01:00", MILANO, ROMA, "IN_PASSENGER_VEHICLE", 575_000)]
@@ -525,7 +525,7 @@ def test_trips_follow_the_home_active_on_each_day(imported):
 
 
 def test_trip_detail_has_movements_places_and_spending(imported, tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     from backend.services import movements as mt
     _homes(mt)
     acc = _account(db)
@@ -562,7 +562,7 @@ def _tx_full(db, account, date, desc, amount, category, value_date=None):
 
 
 def test_trip_spending_counts_only_on_the_spot_purchases(imported, tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     from backend.services import movements as mt
     _homes(mt)
     acc = _account(db)
@@ -598,7 +598,7 @@ def test_place_spending_rules():
 
 
 def test_flights_and_lodging_are_matched_to_the_right_trip(imported, tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     from backend.services import movements as mt
     _homes(mt)
     acc = _account(db)
@@ -622,7 +622,7 @@ def test_flights_and_lodging_are_matched_to_the_right_trip(imported, tmp_db):
 
 
 def test_destination_in_description_and_seat_cities(imported, tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     from backend.services import movements as mt
     _homes(mt)
     acc = _account(db)
@@ -634,7 +634,7 @@ def test_destination_in_description_and_seat_cities(imported, tmp_db):
 
 
 def test_a_package_paid_on_a_return_day_goes_to_the_next_trip(tmp_db):
-    from backend import database as db
+    import dbhelpers as db
     from backend.services.movements import importer as movement_import
     from backend.services import movements as mt
     segs = [visit("2026-04-01T00:00:00.000+02:00", "2026-04-09T23:00:00.000+02:00", MILANO, "HOME"),
@@ -652,5 +652,5 @@ def test_a_package_paid_on_a_return_day_goes_to_the_next_trip(tmp_db):
 
 
 def _c():
-    from backend import database as db
+    import dbhelpers as db
     return db.container()
