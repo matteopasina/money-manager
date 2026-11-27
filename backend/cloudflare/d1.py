@@ -86,6 +86,31 @@ def positional(sql: str, params: Any) -> tuple[str, tuple]:
     return _NAMED.sub(number, sql), tuple(params[name] for name in order)
 
 
+MAX_PARAMS = 100   # D1's bound-parameter limit per statement
+_INSERT_VALUES = re.compile(
+    r"^(?P<head>\s*INSERT\s+(?:OR\s+\w+\s+)?INTO\s+[\w\"]+\s*\([^)]*\)\s*VALUES\s*)"
+    r"(?P<row>\(\s*\?(?:\s*,\s*\?)*\s*\))(?P<tail>\s*(?:ON\s+CONFLICT\b.*)?)$", re.I | re.S)
+
+
+def multi_row(sql: str, rows: list[tuple]) -> list[tuple[str, tuple]] | None:
+    """`INSERT ... VALUES (?, ?)` × N rows as few multi-row INSERTs as D1's
+    parameter limit allows (D1 counts statements, not rows, against the
+    per-request query limit). SQLite applies OR IGNORE / ON CONFLICT row by row,
+    so the result is the same as N single-row statements. None when the SQL is
+    not a plain one-row INSERT."""
+    match = _INSERT_VALUES.match(sql)
+    if not match or not rows:
+        return None
+    width = match.group("row").count("?")
+    per = max(1, MAX_PARAMS // width)
+    out = []
+    for start in range(0, len(rows), per):
+        chunk = rows[start:start + per]
+        values = ", ".join([match.group("row")] * len(chunk))
+        out.append((match.group("head") + values + match.group("tail"), tuple(v for row in chunk for v in row)))
+    return out
+
+
 def _is_read(sql: str) -> bool:
     return bool(_READS.match(sql))
 
@@ -169,7 +194,10 @@ class D1Connection:
 
     def executemany(self, sql: str, rows: Iterable[Sequence[Any] | dict]) -> Cursor:
         self._check_readonly(sql)
-        statements = [self._prepare(*positional(sql, r)) for r in rows]
+        rows = list(rows)
+        packed = None if any(isinstance(r, dict) for r in rows) else multi_row(sql, [tuple(r) for r in rows])  # type: ignore[arg-type]
+        statements = ([self._prepare(q, p) for q, p in packed] if packed is not None
+                      else [self._prepare(*positional(sql, r)) for r in rows])
         changes = self.run_batch(statements)
         return Cursor(rowcount=changes)
 

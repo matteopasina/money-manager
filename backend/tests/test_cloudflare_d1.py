@@ -93,3 +93,20 @@ def test_export_round_trips_a_database_into_d1(demo_template, tmp_path):
     for table in export.tables(source):
         query = f'SELECT * FROM "{table}" ORDER BY 1'
         assert target.execute(query).fetchall() == source.execute(query).fetchall(), table
+
+
+def test_bulk_inserts_are_packed_into_multi_row_statements(tmp_path):
+    from backend.cloudflare.d1 import multi_row
+    d1 = FakeD1(str(tmp_path / "pack.db"))
+    db = D1Database(d1, lambda value: value)
+    with db.connect() as conn:
+        conn.execute("CREATE TABLE p (k TEXT PRIMARY KEY, a INT, b INT, c INT, d INT)")
+        before = d1.statements
+        rows = [(f"k{i % 120}", i, i, i, i) for i in range(150)]          # 30 duplicates, ignored
+        assert conn.executemany("INSERT OR IGNORE INTO p (k, a, b, c, d) VALUES (?, ?, ?, ?, ?)", rows).rowcount == 120
+        assert d1.statements - before == 8                                  # 20 rows (100 params) per statement
+        upsert = "INSERT INTO p (k, a, b, c, d) VALUES (?, ?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET a = excluded.a"
+        conn.executemany(upsert, [("k1", -1, 0, 0, 0), ("k1", -2, 0, 0, 0)])
+        assert conn.execute("SELECT a FROM p WHERE k = 'k1'").fetchone()[0] == -2   # last row wins, as row by row
+    assert multi_row("UPDATE p SET a = ? WHERE k = ?", [(1, "x")]) is None
+    assert multi_row("INSERT INTO p (k) SELECT ?", [("x",)]) is None
