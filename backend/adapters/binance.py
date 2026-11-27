@@ -23,117 +23,43 @@ def _ms_to_date(ts) -> str:
     return datetime.fromtimestamp(int(ts) / 1000, timezone.utc).strftime("%Y-%m-%d")
 
 
-def map_deposits(
-    rows: list,
-    account_id: int,
-    get_rate: Callable[[str], float],
-    categorise: Optional[Callable] = None,
-) -> list[Transaction]:
-    txns = []
-    for row in rows:
-        try:
-            amount = float(row.get("amount", 0))
-            if amount == 0:
-                continue
-            coin = row.get("coin", "")
-            date = _ms_to_date(row["insertTime"])
-            desc = f"Deposit {coin}"
-            ref  = row.get("txId", "")
-            rate = get_rate(coin)
-            cat  = categorise(desc, ref) if categorise else None
-            txns.append(Transaction(
-                account_id=account_id, date=date, description=desc,
-                amount=amount, amount_base=amount * rate,
-                reference=ref, category=cat,
-            ))
-        except Exception as e:
-            logger.warning("Binance: skipping deposit row: %s", e)
-    return txns
+def _mapper(label: str, amount_of, asset_key: str, time_of, describe, ref_key: str, sign: int = 1):
+    """A mapper from one Binance history list to Transactions. Rows that fail
+    to parse are skipped with a warning; zero amounts are dropped."""
+    def map_rows(rows: list, account_id: int, get_rate: Callable[[str], float],
+                 categorise: Optional[Callable] = None) -> list[Transaction]:
+        txns = []
+        for row in rows:
+            try:
+                amount = float(amount_of(row))
+                if amount == 0:
+                    continue
+                asset = row.get(asset_key, "")
+                date = _ms_to_date(time_of(row))
+                desc = describe(row, amount, asset)
+                ref = row.get(ref_key, "")
+                rate = get_rate(asset)
+                txns.append(Transaction(
+                    account_id=account_id, date=date, description=desc,
+                    amount=sign * amount, amount_base=sign * amount * rate,
+                    reference=ref, category=categorise(desc, ref) if categorise else None,
+                ))
+            except Exception as e:
+                logger.warning("Binance: skipping %s row: %s", label, e)
+        return txns
+    return map_rows
 
 
-def map_withdrawals(
-    rows: list,
-    account_id: int,
-    get_rate: Callable[[str], float],
-    categorise: Optional[Callable] = None,
-) -> list[Transaction]:
-    txns = []
-    for row in rows:
-        try:
-            amount = float(row.get("amount", 0))
-            if amount == 0:
-                continue
-            coin = row.get("coin", "")
-            date = _ms_to_date(row.get("applyTime", row.get("completeTime", 0)))
-            desc = f"Withdrawal {coin}"
-            ref  = row.get("txId", "")
-            rate = get_rate(coin)
-            cat  = categorise(desc, ref) if categorise else None
-            txns.append(Transaction(
-                account_id=account_id, date=date, description=desc,
-                amount=-amount, amount_base=-amount * rate,
-                reference=ref, category=cat,
-            ))
-        except Exception as e:
-            logger.warning("Binance: skipping withdrawal row: %s", e)
-    return txns
-
-
-def map_converts(
-    rows: list,
-    account_id: int,
-    get_rate: Callable[[str], float],
-    categorise: Optional[Callable] = None,
-) -> list[Transaction]:
-    txns = []
-    for row in rows:
-        try:
-            from_amount = float(row.get("fromAmount", 0))
-            if from_amount == 0:
-                continue
-            from_asset = row.get("fromAsset", "")
-            to_asset   = row.get("toAsset", "")
-            date = _ms_to_date(row["createTime"])
-            desc = f"Convert {from_amount} {from_asset} → {to_asset}"
-            ref  = row.get("orderId", "")
-            rate = get_rate(from_asset)
-            cat  = categorise(desc, ref) if categorise else None
-            txns.append(Transaction(
-                account_id=account_id, date=date, description=desc,
-                amount=-from_amount, amount_base=-from_amount * rate,
-                reference=ref, category=cat,
-            ))
-        except Exception as e:
-            logger.warning("Binance: skipping convert row: %s", e)
-    return txns
-
-
-def map_rewards(
-    rows: list,
-    account_id: int,
-    get_rate: Callable[[str], float],
-    categorise: Optional[Callable] = None,
-) -> list[Transaction]:
-    txns = []
-    for row in rows:
-        try:
-            amount = float(row.get("rewards", row.get("amount", 0)))
-            if amount == 0:
-                continue
-            asset = row.get("asset", "")
-            date  = _ms_to_date(row.get("time", row.get("createTime", 0)))
-            desc  = f"Earn reward {asset}"
-            ref   = row.get("projectId", "")
-            rate  = get_rate(asset)
-            cat   = categorise(desc, ref) if categorise else None
-            txns.append(Transaction(
-                account_id=account_id, date=date, description=desc,
-                amount=amount, amount_base=amount * rate,
-                reference=ref, category=cat,
-            ))
-        except Exception as e:
-            logger.warning("Binance: skipping reward row: %s", e)
-    return txns
+map_deposits = _mapper("deposit", lambda r: r.get("amount", 0), "coin", lambda r: r["insertTime"],
+                       lambda r, amount, coin: f"Deposit {coin}", "txId")
+map_withdrawals = _mapper("withdrawal", lambda r: r.get("amount", 0), "coin",
+                          lambda r: r.get("applyTime", r.get("completeTime", 0)),
+                          lambda r, amount, coin: f"Withdrawal {coin}", "txId", sign=-1)
+map_converts = _mapper("convert", lambda r: r.get("fromAmount", 0), "fromAsset", lambda r: r["createTime"],
+                       lambda r, amount, asset: f"Convert {amount} {asset} → {r.get('toAsset', '')}", "orderId", sign=-1)
+map_rewards = _mapper("reward", lambda r: r.get("rewards", r.get("amount", 0)), "asset",
+                      lambda r: r.get("time", r.get("createTime", 0)),
+                      lambda r, amount, asset: f"Earn reward {asset}", "projectId")
 
 
 class BinanceTransactionsAdapter(BaseAdapter):
