@@ -1,8 +1,9 @@
 """Every assistant tool, declared once (see tools/registry.py)."""
 from __future__ import annotations
 
-from backend import movement_tools, write_tools
+from backend import movement_tools
 from backend.tools import finance as finance_tools
+from backend.tools import writes as write_tools
 from backend.tools.registry import REQUIRED, Param, Tool
 
 _DATE = "YYYY-MM-DD"
@@ -70,7 +71,7 @@ TOOLS: tuple[Tool, ...] = (
     Tool("create_category",
          "WRITE: Create a new category only after the user explicitly asks for or approves it. "
          "If a matching category already exists, returns it without creating a duplicate.",
-         _legacy(write_tools.create_category),
+         write_tools.create_category,
          (_str("name", "Category name", default=REQUIRED, required=True),
           _str("color", "Hex color, e.g. #6b7280", default="#6b7280"),
           _bool("is_income", "Whether this category is income", False),
@@ -79,7 +80,7 @@ TOOLS: tuple[Tool, ...] = (
     Tool("create_keyword_rule",
          "WRITE: Create a keyword rule only after the user explicitly asks for or approves it. "
          "The category must already exist.",
-         _legacy(write_tools.create_keyword_rule),
+         write_tools.create_keyword_rule,
          (_str("keyword", "Keyword to match in transaction text", default=REQUIRED,
                required=True),
           _str("category_name", "Existing category name", default=REQUIRED,
@@ -89,7 +90,7 @@ TOOLS: tuple[Tool, ...] = (
          mcp_description="Create a keyword-to-category rule after the user asks for it."),
     Tool("update_transaction_category",
          "WRITE: Update one transaction category only after the user explicitly asks for or approves it.",
-         _legacy(write_tools.update_transaction_category),
+         write_tools.update_transaction_category,
          (_int("transaction_id", REQUIRED, "Transaction id", required=True),
           _str("category_name", "Existing category name", default=REQUIRED,
                required=True)),
@@ -97,7 +98,7 @@ TOOLS: tuple[Tool, ...] = (
     Tool("create_budget",
          "WRITE: Create a monthly budget only after the user explicitly asks for or approves it. "
          "Category must be an existing expense category, or __total__ for all spending.",
-         _legacy(write_tools.create_budget),
+         write_tools.create_budget,
          (_str("category_name", "Existing expense category name or __total__",
                default=REQUIRED, required=True),
           Param("monthly_amount", "number", "Budget amount in base currency, greater than 0", required=True,
@@ -107,14 +108,14 @@ TOOLS: tuple[Tool, ...] = (
          mcp_description="Create a monthly budget for an existing expense category."),
     Tool("preview_reapply_keyword_rules",
          "Preview category changes from matching keyword rules. Unmatched transactions keep their existing category.",
-         _legacy(write_tools.preview_reapply_keyword_rules),
+         write_tools.preview_reapply_keyword_rules,
          (_int("limit", 20, "Maximum sample rows to return"),),
          mcp_description="Preview changes from matching rules; unmatched categories are preserved."),
     Tool("reapply_keyword_rules",
          "WRITE: Apply matching keyword rules only after showing preview_reapply_keyword_rules "
          "and receiving explicit user approval. Unmatched transactions keep their existing category. "
          "Must pass confirm=true.",
-         _legacy(write_tools.reapply_keyword_rules),
+         write_tools.reapply_keyword_rules,
          (_bool("confirm", "Must be true after explicit user approval", False, required=True),),
          mcp_description="Apply matching rules after preview approval; preserve unmatched categories."),
     Tool("get_movement_summary",

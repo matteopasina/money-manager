@@ -131,7 +131,7 @@ def test_ui_events_hidden_from_sql_tools(tmp_db):
 
 def test_no_chat_or_mcp_tool_reads_usage():
     backend = Path(__file__).resolve().parents[1]
-    for name in ("routers/chat.py", "mcp_server.py", "tools/finance.py", "write_tools.py", "movement_tools.py",
+    for name in ("routers/chat.py", "mcp_server.py", "tools/finance.py", "tools/writes.py", "movement_tools.py",
                  "tools/catalog.py", "tools/registry.py"):
         source = (backend / name).read_text()
         assert not re.search(r"(from|join)\s+ui_events", source, re.I) and "usage_tools" not in source, name

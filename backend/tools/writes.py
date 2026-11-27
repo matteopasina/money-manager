@@ -6,13 +6,14 @@ auditable JSON payloads describing exactly what changed.
 from __future__ import annotations
 
 import re
-from datetime import date
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from backend import database as db
 from backend.categoriser import matching_category, recategorise_all
 from backend.domain import Budget, Category, KeywordRule
 from backend.errors import Conflict
+
+if TYPE_CHECKING:
+    from backend.container import Container
 
 TOTAL_BUDGET = "__total__"
 _HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -27,13 +28,13 @@ def _error(message: str) -> dict:
     return {"ok": False, "error": message}
 
 
-def _current_month() -> dict:
-    return date.today().strftime("%Y-%m")
+def _current_month(c: Container) -> str:
+    return c.clock.today().strftime("%Y-%m")
 
 
-def _category_by_name(name: str) -> Category | None:
-    normalized = name.strip()
-    return next((c for c in db.get_categories() if c.name.lower() == normalized.lower()), None)
+def _category_by_name(c: Container, name: str) -> Category | None:
+    normalized = name.strip().lower()
+    return next((cat for cat in c.categories.list() if cat.name.lower() == normalized), None)
 
 
 def _category_payload(cat: Category) -> dict[str, Any]:
@@ -67,7 +68,7 @@ def _budget_payload(budget: Budget) -> dict[str, Any]:
     }
 
 
-def create_category(inputs: dict[str, Any] | None = None) -> dict:
+def create_category(c: Container, inputs: dict[str, Any]) -> dict:
     inputs = inputs or {}
     name = str(inputs.get("name") or "").strip()
     color = str(inputs.get("color") or "#6b7280").strip()
@@ -78,12 +79,12 @@ def create_category(inputs: dict[str, Any] | None = None) -> dict:
         return _error("Category name is required")
     if not _HEX_COLOR_RE.match(color):
         return _error("Color must be a hex value like #6b7280")
-    existing = _category_by_name(name)
+    existing = _category_by_name(c, name)
     if existing:
         return _ok({"created": False, "category": _category_payload(existing)})
 
     try:
-        cat = db.upsert_category(Category(
+        cat = c.categories.upsert(Category(
             name=name,
             color=color,
             is_income=is_income,
@@ -94,7 +95,7 @@ def create_category(inputs: dict[str, Any] | None = None) -> dict:
     return _ok({"created": True, "category": _category_payload(cat)})
 
 
-def create_keyword_rule(inputs: dict[str, Any] | None = None) -> dict:
+def create_keyword_rule(c: Container, inputs: dict[str, Any]) -> dict:
     inputs = inputs or {}
     keyword = str(inputs.get("keyword") or "").strip().lower()
     category_name = str(inputs.get("category_name") or "").strip()
@@ -103,7 +104,7 @@ def create_keyword_rule(inputs: dict[str, Any] | None = None) -> dict:
 
     if not keyword:
         return _error("Keyword is required")
-    category = _category_by_name(category_name)
+    category = _category_by_name(c, category_name)
     if category is None:
         return _error(f"Category '{category_name}' not found")
     if match_field not in _MATCH_FIELDS:
@@ -111,7 +112,7 @@ def create_keyword_rule(inputs: dict[str, Any] | None = None) -> dict:
 
     existing = next(
         (
-            r for r in db.get_keyword_rules()
+            r for r in c.categories.rules()
             if r.keyword == keyword and r.category_name == category.name and r.match_field == match_field
         ),
         None,
@@ -120,7 +121,7 @@ def create_keyword_rule(inputs: dict[str, Any] | None = None) -> dict:
         return _ok({"created": False, "rule": _rule_payload(existing)})
 
     try:
-        rule = db.upsert_keyword_rule(KeywordRule(
+        rule = c.categories.upsert_rule(KeywordRule(
             keyword=keyword,
             category_name=category.name,
             match_field=match_field,
@@ -131,27 +132,23 @@ def create_keyword_rule(inputs: dict[str, Any] | None = None) -> dict:
     return _ok({"created": True, "rule": _rule_payload(rule)})
 
 
-def update_transaction_category(inputs: dict[str, Any] | None = None) -> dict:
+def update_transaction_category(c: Container, inputs: dict[str, Any]) -> dict:
     inputs = inputs or {}
     try:
         transaction_id = int(inputs.get("transaction_id"))
     except (TypeError, ValueError):
         return _error("transaction_id must be an integer")
     category_name = str(inputs.get("category_name") or "").strip()
-    category = _category_by_name(category_name)
+    category = _category_by_name(c, category_name)
     if category is None:
         return _error(f"Category '{category_name}' not found")
 
-    with db.get_connection() as conn:
-        row = conn.execute(
-            "SELECT id, date, description, amount, category FROM transactions WHERE id = ?",
-            (transaction_id,),
-        ).fetchone()
+    row = c.transactions.get(transaction_id)
     if row is None:
         return _error(f"Transaction {transaction_id} not found")
 
     old_category = row["category"]
-    db.update_transaction_category(transaction_id, category.name)
+    c.transactions.update_category(transaction_id, category.name)
     return _ok({
         "transaction": {
             "id": row["id"],
@@ -164,7 +161,7 @@ def update_transaction_category(inputs: dict[str, Any] | None = None) -> dict:
     })
 
 
-def create_budget(inputs: dict[str, Any] | None = None) -> dict:
+def create_budget(c: Container, inputs: dict[str, Any]) -> dict:
     inputs = inputs or {}
     category_name = str(inputs.get("category_name") or "").strip()
     try:
@@ -179,23 +176,23 @@ def create_budget(inputs: dict[str, Any] | None = None) -> dict:
     if category_name == TOTAL_BUDGET:
         category_for_budget = TOTAL_BUDGET
     else:
-        category = _category_by_name(category_name)
+        category = _category_by_name(c, category_name)
         if category is None:
             return _error(f"Category '{category_name}' not found")
         if category.is_income or category.is_transfer:
             return _error("Cannot budget an income/transfer category")
         category_for_budget = category.name
 
-    existing = next((b for b in db.get_budgets() if b.category_name == category_for_budget), None)
+    existing = next((b for b in c.budgets.list() if b.category_name == category_for_budget), None)
     if existing:
         return _ok({"created": False, "budget": _budget_payload(existing)})
 
     try:
-        budget = db.upsert_budget(Budget(
+        budget = c.budgets.upsert(Budget(
             category_name=category_for_budget,
             monthly_amount=monthly_amount,
             rollover=rollover,
-            start_month=_current_month(),
+            start_month=_current_month(c),
             active=active,
         ))
     except Conflict:
@@ -203,15 +200,12 @@ def create_budget(inputs: dict[str, Any] | None = None) -> dict:
     return _ok({"created": True, "budget": _budget_payload(budget)})
 
 
-def preview_reapply_keyword_rules(inputs: dict[str, Any] | None = None) -> dict:
+def preview_reapply_keyword_rules(c: Container, inputs: dict[str, Any]) -> dict:
     inputs = inputs or {}
     limit = max(1, min(int(inputs.get("limit", 20)), 100))
-    rules = db.get_keyword_rules()
+    rules = c.categories.rules()
     changes = []
-    with db.get_connection() as conn:
-        rows = conn.execute(
-            "SELECT id, date, description, reference, amount, category FROM transactions ORDER BY date DESC, id DESC"
-        ).fetchall()
+    rows = c.transactions.texts()
 
     for row in rows:
         new_category = matching_category(row["description"], row["reference"] or "", rules)
@@ -232,9 +226,9 @@ def preview_reapply_keyword_rules(inputs: dict[str, Any] | None = None) -> dict:
     })
 
 
-def reapply_keyword_rules(inputs: dict[str, Any] | None = None) -> dict:
+def reapply_keyword_rules(c: Container, inputs: dict[str, Any]) -> dict:
     inputs = inputs or {}
     if inputs.get("confirm") is not True:
         return _error("Set confirm=true only after the user approves the preview")
-    count = recategorise_all(db.container().transactions, db.get_keyword_rules())
+    count = recategorise_all(c.transactions, c.categories.rules())
     return _ok({"updated": count})
