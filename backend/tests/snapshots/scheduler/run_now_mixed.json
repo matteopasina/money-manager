@@ -1,0 +1,186 @@
+{
+ "calls": [
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=111&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=222&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "params": {
+    "date_from": "2026-08-18",
+    "date_to": "2026-11-15"
+   },
+   "url": "https://api.enablebanking.com/accounts/uid-rev/transactions"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/accounts/uid-rev/balances"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "params": {
+    "date_from": "2026-08-18",
+    "date_to": "2026-11-15"
+   },
+   "url": "https://api.enablebanking.com/accounts/uid-bbva/transactions"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/accounts/uid-bbva/balances"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?interval=1d&range=5d"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR"
+  }
+ ],
+ "run": {
+  "enabled": true,
+  "integrations": [
+   {
+    "configured": true,
+    "due": false,
+    "id": "ib",
+    "last_message": "Transactions: 4 imported. NAV: 3 imported.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "Interactive Brokers"
+   },
+   {
+    "configured": true,
+    "due": true,
+    "id": "binance",
+    "last_message": "get_all_tickers unavailable",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "error",
+    "last_success_at": null,
+    "name": "Binance"
+   },
+   {
+    "configured": true,
+    "due": false,
+    "id": "revolut",
+    "last_message": "Transactions: 1 imported. Balance: 1 imported.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "Revolut"
+   },
+   {
+    "configured": true,
+    "due": true,
+    "id": "bbva",
+    "last_message": "Balance: 1 imported. Transactions: Enable Banking 401: Expired (EXPIRED_SESSION)",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "error",
+    "last_success_at": null,
+    "name": "BBVA"
+   },
+   {
+    "configured": true,
+    "due": false,
+    "id": "msft",
+    "last_message": "MSFT valuations updated for 1 accounts.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "Microsoft shares"
+   }
+  ],
+  "interval_hours": 24.0,
+  "results": [
+   {
+    "id": "ib",
+    "message": "Transactions: 4 imported. NAV: 3 imported.",
+    "name": "Interactive Brokers",
+    "result": "success"
+   },
+   {
+    "id": "binance",
+    "message": "get_all_tickers unavailable",
+    "name": "Binance",
+    "result": "error"
+   },
+   {
+    "id": "revolut",
+    "message": "Transactions: 1 imported. Balance: 1 imported.",
+    "name": "Revolut",
+    "result": "success"
+   },
+   {
+    "id": "bbva",
+    "message": "Balance: 1 imported. Transactions: Enable Banking 401: Expired (EXPIRED_SESSION)",
+    "name": "BBVA",
+    "result": "error"
+   },
+   {
+    "id": "msft",
+    "message": "MSFT valuations updated for 1 accounts.",
+    "name": "Microsoft shares",
+    "result": "success"
+   }
+  ]
+ },
+ "sync_log": [
+  [
+   "ib",
+   "success",
+   "Transactions: 4 imported. NAV: 3 imported.",
+   "2026-11-15T12:00:00+00:00"
+  ],
+  [
+   "binance",
+   "error",
+   "get_all_tickers unavailable",
+   "2026-11-15T12:00:00+00:00"
+  ],
+  [
+   "revolut",
+   "success",
+   "Transactions: 1 imported. Balance: 1 imported.",
+   "2026-11-15T12:00:00+00:00"
+  ],
+  [
+   "bbva",
+   "error",
+   "Balance: 1 imported. Transactions: Enable Banking 401: Expired (EXPIRED_SESSION)",
+   "2026-11-15T12:00:00+00:00"
+  ],
+  [
+   "msft",
+   "success",
+   "MSFT valuations updated for 1 accounts.",
+   "2026-11-15T12:00:00+00:00"
+  ]
+ ]
+}

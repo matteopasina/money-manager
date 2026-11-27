@@ -1,0 +1,274 @@
+{
+ "calls": [
+  [
+   "init",
+   true,
+   true
+  ],
+  [
+   "init",
+   true,
+   true
+  ],
+  [
+   "get_deposit_history",
+   [
+    "startTime"
+   ]
+  ],
+  [
+   "get_withdraw_history",
+   [
+    "startTime"
+   ]
+  ],
+  [
+   "get_convert_trade_history",
+   [
+    "endTime",
+    "startTime"
+   ]
+  ],
+  [
+   "get_simple_earn_flexible_rewards_history",
+   [
+    "startTime"
+   ]
+  ],
+  [
+   "init",
+   true,
+   true
+  ],
+  [
+   "get_deposit_history",
+   [
+    "startTime"
+   ]
+  ],
+  [
+   "get_withdraw_history",
+   [
+    "startTime"
+   ]
+  ],
+  [
+   "get_convert_trade_history",
+   [
+    "endTime",
+    "startTime"
+   ]
+  ],
+  [
+   "get_simple_earn_flexible_rewards_history",
+   [
+    "startTime"
+   ]
+  ],
+  [
+   "init",
+   true,
+   true
+  ],
+  [
+   "get_user_asset",
+   [
+    "needBtcValuation"
+   ]
+  ],
+  [
+   "get_all_tickers",
+   []
+  ],
+  [
+   "init",
+   true,
+   true
+  ],
+  [
+   "get_user_asset",
+   [
+    "needBtcValuation"
+   ]
+  ],
+  [
+   "get_account",
+   []
+  ],
+  [
+   "get_all_tickers",
+   []
+  ],
+  [
+   "init",
+   true,
+   true
+  ],
+  [
+   "get_deposit_history",
+   [
+    "startTime"
+   ]
+  ],
+  [
+   "get_withdraw_history",
+   [
+    "startTime"
+   ]
+  ],
+  [
+   "get_convert_trade_history",
+   [
+    "endTime",
+    "startTime"
+   ]
+  ],
+  [
+   "get_simple_earn_flexible_rewards_history",
+   [
+    "startTime"
+   ]
+  ]
+ ],
+ "db": {
+  "balances": [
+   {
+    "account_id": 5,
+    "amount_base": 10.0,
+    "amount_native": 10.0,
+    "date": "2026-11-15"
+   },
+   {
+    "account_id": 5,
+    "amount_base": 3104.0,
+    "amount_native": 3373.91,
+    "date": "2026-09-15"
+   },
+   {
+    "account_id": 5,
+    "amount_base": 3058.85,
+    "amount_native": 3324.84,
+    "date": "2026-08-15"
+   },
+   {
+    "account_id": 5,
+    "amount_base": 2969.5,
+    "amount_native": 3227.72,
+    "date": "2026-07-15"
+   },
+   {
+    "account_id": 5,
+    "amount_base": 2876.89,
+    "amount_native": 3127.06,
+    "date": "2026-06-15"
+   }
+  ],
+  "sync_log": [],
+  "transactions": [
+   {
+    "account_id": 5,
+    "amount": 100.0,
+    "amount_base": 100.0,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-10-26",
+    "description": "Deposit USDT",
+    "notes": null,
+    "reference": "dep-1",
+    "value_date": null
+   },
+   {
+    "account_id": 5,
+    "amount": 0.5,
+    "amount_base": 0.5,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-10-01",
+    "description": "Deposit ETH",
+    "notes": null,
+    "reference": "dep-2",
+    "value_date": null
+   },
+   {
+    "account_id": 5,
+    "amount": -40.0,
+    "amount_base": -40.0,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-10-20",
+    "description": "Withdrawal USDT",
+    "notes": null,
+    "reference": "wd-1",
+    "value_date": null
+   },
+   {
+    "account_id": 5,
+    "amount": 0.12,
+    "amount_base": 0.12,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-11-02",
+    "description": "Earn reward USDT",
+    "notes": null,
+    "reference": "p1",
+    "value_date": null
+   }
+  ]
+ },
+ "steps": [
+  {
+   "body": {
+    "detail": "Set Binance API key and secret in Settings first"
+   },
+   "request": "POST /api/binance/sync/transactions?account_id=5",
+   "status": 400
+  },
+  {
+   "body": {
+    "detail": "Account 999 not found"
+   },
+   "request": "POST /api/binance/sync/transactions?account_id=999",
+   "status": 400
+  },
+  {
+   "body": {
+    "inserted": 4,
+    "skipped": 0
+   },
+   "request": "POST /api/binance/sync/transactions?account_id=5",
+   "status": 200
+  },
+  {
+   "body": {
+    "inserted": 0,
+    "skipped": 4
+   },
+   "request": "POST /api/binance/sync/transactions?account_id=5",
+   "status": 200
+  },
+  {
+   "body": {
+    "inserted": 1,
+    "skipped": 0
+   },
+   "request": "POST /api/binance/sync/portfolio?account_id=5",
+   "status": 200
+  },
+  {
+   "body": {
+    "inserted": 1,
+    "skipped": 0
+   },
+   "request": "POST /api/binance/sync/portfolio?account_id=5",
+   "status": 200
+  },
+  {
+   "body": {
+    "inserted": 0,
+    "skipped": 4
+   },
+   "request": "POST /api/binance/sync/transactions?account_id=5",
+   "status": 200
+  }
+ ]
+}

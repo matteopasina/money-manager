@@ -1,0 +1,409 @@
+{
+ "calls": [
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=111&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=222&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://gdcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=222&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=222&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=111&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=111&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=111&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=111&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=111&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=111&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=111&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=111&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=111&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=222&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=222&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=222&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=222&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=222&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/SendRequest?t=<token>&q=222&v=3"
+  },
+  {
+   "lib": "urllib",
+   "method": "GET",
+   "url": "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService/GetStatement?q=REF42&t=<token>&v=3"
+  }
+ ],
+ "db": {
+  "balances": [
+   {
+    "account_id": 4,
+    "amount_base": 15700.0,
+    "amount_native": 15700.0,
+    "date": "2026-11-14"
+   },
+   {
+    "account_id": 4,
+    "amount_base": 15600.75,
+    "amount_native": 15600.75,
+    "date": "2026-11-13"
+   },
+   {
+    "account_id": 4,
+    "amount_base": 15500.25,
+    "amount_native": 15500.25,
+    "date": "2026-11-12"
+   },
+   {
+    "account_id": 4,
+    "amount_base": 24848.53,
+    "amount_native": 24848.53,
+    "date": "2026-11-07"
+   },
+   {
+    "account_id": 4,
+    "amount_base": 24662.73,
+    "amount_native": 24662.73,
+    "date": "2026-10-15"
+   }
+  ],
+  "sync_log": [],
+  "transactions": [
+   {
+    "account_id": 4,
+    "amount": 12.34,
+    "amount_base": 11.3528,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-11-01",
+    "description": "DEMO CASH DIVIDEND",
+    "notes": null,
+    "reference": "Dividends",
+    "value_date": null
+   },
+   {
+    "account_id": 4,
+    "amount": -1.5,
+    "amount_base": -1.5,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-11-02",
+    "description": "DEMO FEE",
+    "notes": null,
+    "reference": "Other Fees",
+    "value_date": null
+   },
+   {
+    "account_id": 4,
+    "amount": 1000.0,
+    "amount_base": 1000.0,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-11-03",
+    "description": "DEMO DEPOSIT",
+    "notes": null,
+    "reference": "Deposits/Withdrawals",
+    "value_date": null
+   },
+   {
+    "account_id": 4,
+    "amount": -31.5,
+    "amount_base": -28.98,
+    "balance": null,
+    "category": "Trade",
+    "date": "2026-11-04",
+    "description": "BUY 3 DEMO @ 10.5",
+    "notes": null,
+    "reference": "DEMO",
+    "value_date": null
+   }
+  ]
+ },
+ "db_wallet": [
+  {
+   "account_id": 5,
+   "amount_base": 276.46000000000004,
+   "amount_native": 300.5,
+   "date": "2026-11-14"
+  },
+  {
+   "account_id": 5,
+   "amount_base": 3104.0,
+   "amount_native": 3373.91,
+   "date": "2026-09-15"
+  },
+  {
+   "account_id": 5,
+   "amount_base": 3058.85,
+   "amount_native": 3324.84,
+   "date": "2026-08-15"
+  },
+  {
+   "account_id": 5,
+   "amount_base": 2969.5,
+   "amount_native": 3227.72,
+   "date": "2026-07-15"
+  },
+  {
+   "account_id": 5,
+   "amount_base": 2876.89,
+   "amount_native": 3127.06,
+   "date": "2026-06-15"
+  }
+ ],
+ "steps": [
+  {
+   "body": {
+    "detail": "Set IB token and transactions query ID in Settings first"
+   },
+   "request": "POST /api/ib/sync/transactions?account_id=4",
+   "status": 400
+  },
+  {
+   "body": {
+    "inserted": 4,
+    "skipped": 0
+   },
+   "request": "POST /api/ib/sync/transactions?account_id=4",
+   "status": 200
+  },
+  {
+   "body": {
+    "inserted": 3,
+    "skipped": 0
+   },
+   "request": "POST /api/ib/sync/nav?account_id=4",
+   "status": 200
+  },
+  {
+   "body": {
+    "inserted": 1,
+    "skipped": 0
+   },
+   "request": "POST /api/ib/sync/nav?account_id=5",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Account 999 not found"
+   },
+   "request": "POST /api/ib/sync/nav?account_id=999",
+   "status": 400
+  },
+  {
+   "body": {
+    "detail": "IB token is expired or invalid (1012). Replace the Flex Web Service token in Connections."
+   },
+   "request": "POST /api/ib/sync/transactions?account_id=4",
+   "status": 400
+  },
+  {
+   "body": {
+    "detail": "IB API (1020): Invalid request"
+   },
+   "request": "POST /api/ib/sync/transactions?account_id=4",
+   "status": 400
+  },
+  {
+   "body": {
+    "detail": "IB API (1001): Statement could not be generated"
+   },
+   "request": "POST /api/ib/sync/transactions?account_id=4",
+   "status": 503
+  },
+  {
+   "body": {
+    "detail": "IB API is temporarily unreachable or timed out after 3 attempts. Please retry shortly."
+   },
+   "request": "POST /api/ib/sync/transactions?account_id=4",
+   "status": 502
+  },
+  {
+   "body": {
+    "detail": "IB API returned HTTP 403"
+   },
+   "request": "POST /api/ib/sync/transactions?account_id=4",
+   "status": 502
+  },
+  {
+   "body": {
+    "detail": "IB API is temporarily unreachable or timed out after 3 attempts. Please retry shortly."
+   },
+   "request": "POST /api/ib/sync/nav?account_id=4",
+   "status": 502
+  },
+  {
+   "body": {
+    "detail": "IB API returned an unexpected response format"
+   },
+   "request": "POST /api/ib/sync/nav?account_id=4",
+   "status": 502
+  },
+  {
+   "body": {
+    "detail": "IB statement generation timed out after 25 seconds"
+   },
+   "request": "POST /api/ib/sync/nav?account_id=4",
+   "status": 504
+  },
+  {
+   "body": {
+    "detail": "IB API (1018): Too many requests"
+   },
+   "request": "POST /api/ib/sync/nav?account_id=4",
+   "status": 400
+  }
+ ]
+}

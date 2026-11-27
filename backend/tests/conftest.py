@@ -191,6 +191,10 @@ class FakeWeb:
         return self
 
     def add(self, method, prefix, *, status=200, json=None, text=None, error=None):
+        # A response that already served a call (and was repeating as the last
+        # one) is replaced, so "add, call, add, call" reads top to bottom.
+        self.routes = [r for r in self.routes
+                       if not (r.get("used") and r["method"] == method and r["prefix"] == prefix)]
         self.routes.append({"method": method, "prefix": prefix, "status": status,
                             "json": json, "text": text, "error": error})
         return self
@@ -202,6 +206,8 @@ class FakeWeb:
         route = matches[0]
         if len(matches) > 1:
             self.routes.remove(route)
+        else:
+            route["used"] = True
         return route
 
     @staticmethod
