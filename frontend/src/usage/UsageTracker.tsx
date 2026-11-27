@@ -61,6 +61,21 @@ export default function UsageTracker() {
         page.current.since = Date.now()
       }
     }
+    // Closing or reloading the tab: close the page (time + abandoned forms) and send with a beacon.
+    const onPageHide = () => {
+      leavePage(page, forms)
+      page.current = null
+      void flush(true)
+    }
+    // Back/forward cache restore: start counting the page again.
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return
+      const path = normalizePage(window.location.pathname)
+      page.current = { path, since: Date.now(), visible: 0 }
+      track({ kind: 'page_view', page: path })
+    }
+    window.addEventListener('pagehide', onPageHide)
+    window.addEventListener('pageshow', onPageShow)
     document.addEventListener('click', onClick, true)
     document.addEventListener('input', onInput, true)
     document.addEventListener('change', onInput, true)
@@ -69,6 +84,8 @@ export default function UsageTracker() {
     window.addEventListener('error', onError)
     window.addEventListener('unhandledrejection', onRejection)
     return () => {
+      window.removeEventListener('pagehide', onPageHide)
+      window.removeEventListener('pageshow', onPageShow)
       document.removeEventListener('click', onClick, true)
       document.removeEventListener('input', onInput, true)
       document.removeEventListener('change', onInput, true)

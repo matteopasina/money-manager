@@ -209,3 +209,6 @@ button.category-chip:hover { border-color: var(--ink-faint); }
   .tab-btn { min-height: 44px; flex: 1 1 auto; }
   .spost-header { flex-wrap: wrap; }
 }
+
+/* Unstyled links follow the theme (were browser blue/purple). :where() keeps specificity at 0. */
+:where(a), :where(a:visited) { color: var(--link); }
