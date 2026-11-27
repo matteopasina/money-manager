@@ -30,3 +30,7 @@ omit = ["backend/tests/*"]
 
 [tool.coverage.report]
 fail_under = 95
+
+[[tool.mypy.overrides]]
+module = "backend.adapters.*"
+disable_error_code = ["override"]   # adapters extend parse() with keyword options (categorise, account_name)

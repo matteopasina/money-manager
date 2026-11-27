@@ -56,7 +56,7 @@ def get_last_sync(integration: str, status: str | None = None) -> dict | None:
 
 
 def get_fx_rates() -> list[dict]:
-    return container().fx.list()
+    return container().fx.all()
 
 
 def upsert_fx_rate(currency: str, rate: float) -> None:
@@ -71,7 +71,7 @@ def get_rate(currency: str) -> float:
 # ── Accounts, balances, transactions ───────────────────────────────────────────
 
 def get_accounts(active_only: bool = False) -> list[Account]:
-    return container().accounts.list(active_only)
+    return container().accounts.all(active_only)
 
 
 def add_account(name: str, currency: str, account_type: str) -> Account:
@@ -105,7 +105,7 @@ def update_transaction_category(transaction_id: int, category: str | None) -> No
 # ── Categories, rules, budgets ─────────────────────────────────────────────────
 
 def get_categories() -> list[Category]:
-    return container().categories.list()
+    return container().categories.all()
 
 
 def upsert_category(cat: Category) -> Category:
@@ -141,7 +141,7 @@ def seed_keyword_rules_defaults() -> tuple[int, int]:
 
 
 def get_budgets() -> list[Budget]:
-    return container().budgets.list()
+    return container().budgets.all()
 
 
 def upsert_budget(b: Budget) -> Budget:

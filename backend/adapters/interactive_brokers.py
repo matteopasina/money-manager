@@ -2,6 +2,7 @@ import logging
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from datetime import datetime
+from typing import IO
 
 from backend.adapters.base import BaseAdapter
 from backend.domain import Balance, Transaction
@@ -21,7 +22,7 @@ class IBTransactionsAdapter(BaseAdapter):
 
     def parse(
         self,
-        filepath: str,
+        filepath: str | IO[bytes],
         account_id: int,
         account_currency: str,
         base_currency: str,
@@ -91,7 +92,7 @@ class IBBalancesAdapter(BaseAdapter):
 
     def parse(
         self,
-        filepath: str,
+        filepath: str | IO[bytes],
         account_id: int,
         account_currency: str,
         base_currency: str,

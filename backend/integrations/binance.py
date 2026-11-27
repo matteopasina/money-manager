@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from backend.adapters.binance import STABLECOINS, map_converts, map_deposits, map_rewards, map_withdrawals
 from backend.categoriser import categorise
 from backend.errors import IntegrationError
-from backend.integrations.base import account_or_error, int_setting
+from backend.integrations.base import account_or_error, account_setting, int_setting
 
 if TYPE_CHECKING:
     from backend.container import Container
@@ -48,7 +48,7 @@ class BinanceIntegration:
 
     def sync_transactions(self, account_id: int) -> dict:
         client = self._client()
-        account = account_or_error(self.c, account_id)
+        account_or_error(self.c, account_id)   # 400 for an unknown account, before any API call
         ts = self.c.clock.now().timestamp()
         since, now = int((ts - 90 * 86400) * 1000), int(ts * 1000)
         deposits = self._safe(client, "get_deposit_history", startTime=since) or []
@@ -60,14 +60,14 @@ class BinanceIntegration:
 
         def cat(desc, ref):
             return categorise(desc, ref, rules)
-        txns = (map_deposits(deposits, account.id, rate, cat) + map_withdrawals(withdrawals, account.id, rate, cat)
-                + map_converts(converts, account.id, rate, cat) + map_rewards(rewards, account.id, rate, cat))
+        txns = (map_deposits(deposits, account_id, rate, cat) + map_withdrawals(withdrawals, account_id, rate, cat)
+                + map_converts(converts, account_id, rate, cat) + map_rewards(rewards, account_id, rate, cat))
         inserted, skipped = self.c.transactions.insert([vars(t) for t in txns])
         return {"inserted": inserted, "skipped": skipped}
 
     def sync_portfolio(self, account_id: int) -> dict:
         client = self._client()
-        account = account_or_error(self.c, account_id)
+        account_or_error(self.c, account_id)   # 400 for an unknown account, before any API call
         # Non-zero balances: sapi/v3/asset/getUserAsset first, the account endpoint as fallback.
         assets = self._safe(client, "get_user_asset", needBtcValuation=False)
         if assets is None:
@@ -90,7 +90,7 @@ class BinanceIntegration:
             else:
                 logger.warning("Binance: cannot price %s, skipping", coin)
         today = self.c.clock.now().strftime("%Y-%m-%d")
-        inserted = self.c.balances.upsert([(account.id, today, total_usdt, total_usdt * self.c.fx.rate("USDT"))])
+        inserted = self.c.balances.upsert([(account_id, today, total_usdt, total_usdt * self.c.fx.rate("USDT"))])
         return {"inserted": inserted, "skipped": 0}
 
     def is_configured(self) -> bool:
@@ -99,7 +99,7 @@ class BinanceIntegration:
                     and int_setting(self.c, "binance_account_id"))
 
     def sync(self) -> str:
-        account_id = int_setting(self.c, "binance_account_id")
+        account_id = account_setting(self.c, "binance_account_id")
         t = self.sync_transactions(account_id)
         p = self.sync_portfolio(account_id)
         return f"Transactions: {t['inserted']} new. Portfolio: {p['inserted']} snapshot."

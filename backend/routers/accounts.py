@@ -45,7 +45,7 @@ def _account_out(a) -> dict:
 
 @router.get("")
 def list_accounts(c: Ctr, active_only: bool = False):
-    return [_account_out(a) for a in c.accounts.list(active_only=active_only)]
+    return [_account_out(a) for a in c.accounts.all(active_only=active_only)]
 
 
 @router.post("", status_code=201)
@@ -71,7 +71,7 @@ def update_account(account_id: int, body: AccountUpdate, c: Ctr):
 
 @router.get("/fx-rates")
 def list_fx_rates(c: Ctr):
-    return c.fx.list()
+    return c.fx.all()
 
 
 @router.put("/fx-rates/{currency}")

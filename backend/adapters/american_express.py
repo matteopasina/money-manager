@@ -63,7 +63,7 @@ class AmericanExpressAdapter(BaseAdapter):
                 elif normalised in {"IMPOSTA DI BOLLO", "QUOTA ASSOCIATIVA MENSILE ESENTE DA IVA"}:
                     category = "Bills"
                 else:
-                    category = categorise(description, reference or "") if categorise else None
+                    category = categorise(description, reference or "") if categorise else None  # type: ignore[assignment]
                 records.append(Transaction(
                     account_id=account_id, date=date, description=description,
                     amount=float(amount), amount_base=round(float(amount) * rate, 4),

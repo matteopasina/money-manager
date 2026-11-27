@@ -1,5 +1,6 @@
 import os
 import tempfile
+from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
@@ -20,7 +21,7 @@ def _parse_upload(c, file: UploadFile, adapter_name: str, account_id: int):
     if adapter_name not in REGISTRY:
         raise HTTPException(400, f"Unknown adapter: {adapter_name}")
     account = require_account(c, account_id)
-    adapter = REGISTRY[adapter_name]()
+    adapter: Any = REGISTRY[adapter_name]()   # transaction adapters also take categorise=
     with tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(file.filename or "file.bin")[1]) as tmp:
         tmp.write(file.file.read())
     try:

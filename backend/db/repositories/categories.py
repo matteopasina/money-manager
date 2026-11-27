@@ -26,7 +26,7 @@ class CategoryRepository:
     def __init__(self, db: Database):
         self.db = db
 
-    def list(self) -> list[Category]:
+    def all(self) -> list[Category]:
         with self.db.connect() as conn:
             return [_category(r) for r in conn.execute("SELECT * FROM categories ORDER BY name")]
 

@@ -267,10 +267,10 @@ def summary(c: Container, days: int = 90) -> dict:
         ({"page": p, "label": page_label(p), "views": views[p],
           "total_seconds": round(time_ms[p] / 1000), "avg_seconds": round(time_ms[p] / leaves[p] / 1000) if leaves[p] else None}
          for p in set(views) | set(PAGES)),
-        key=lambda x: (-x["views"], x["page"]))
+        key=lambda x: (-int(x["views"] or 0), str(x["page"])))
     action_rows = sorted(
         ({"action": a, "label": ACTIONS.get(a, a), "count": actions[a]} for a in set(actions) | set(ACTIONS)),
-        key=lambda x: (-x["count"], x["action"]))
+        key=lambda x: (-int(x["count"]), str(x["action"])))
     forms = sorted(
         ({"form": f, "label": FORMS.get(f, f), "started": form_start[f], "submitted": form_submit[f],
           "abandoned": form_abandon[f]} for f in set(form_start) | set(form_submit) | set(form_abandon)),

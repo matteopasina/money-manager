@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
+from backend.domain import persisted_id
+
 if TYPE_CHECKING:
     from backend.container import Container
 
@@ -65,13 +67,13 @@ class MsftPositions:
         return price, quote_time.isoformat(), rates, fx_date
 
     def is_configured(self) -> bool:
-        active = {a.id for a in self.c.accounts.list(active_only=True)}
+        active = {a.id for a in self.c.accounts.all(active_only=True)}
         return any(int(i) in active for i in self.positions())
 
     def sync(self) -> str:
         with _LOCK:
             data = self.positions()
-            accounts = {a.id: a for a in self.c.accounts.list(active_only=True) if str(a.id) in data}
+            accounts = {persisted_id(a): a for a in self.c.accounts.all(active_only=True) if str(a.id) in data}
             if not accounts:
                 return "No active MSFT positions configured."
             base = self.c.app_settings.base_currency()

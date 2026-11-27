@@ -240,8 +240,10 @@ def _groups(level: str, f: Filters, repo, *, with_spend: bool) -> dict[str, _Acc
         g.date(v["start_date"])
     for s in _segments(f, repo):
         key, _ = group_key(level, s["start_country"], s["start_region"], s["start_city"], s["start_lat"], s["start_lon"])
-        g = groups.get(key)
-        if g is None:   # segment starting where no visit is recorded
+        found = groups.get(key)
+        if found is not None:
+            g = found
+        else:   # segment starting where no visit is recorded
             g = acc(s["start_country"], s["start_region"], s["start_city"], s["start_lat"], s["start_lon"])
             g.point(s["start_lat"], s["start_lon"], 1)
         g.km[s["type"]] += s["distance_m"] / 1000
@@ -261,7 +263,8 @@ def _groups(level: str, f: Filters, repo, *, with_spend: bool) -> dict[str, _Acc
 
 def _totals(groups: Iterable[_Acc]) -> dict[str, Any]:
     km: dict[str, float] = defaultdict(float)
-    visits = seconds = 0
+    visits = 0
+    seconds: float = 0
     spend = 0.0
     by_cat: dict[str, float] = defaultdict(float)
     for g in groups:

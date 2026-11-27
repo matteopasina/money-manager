@@ -33,7 +33,7 @@ def _current_month(c: Container) -> str:
 
 def _category_by_name(c: Container, name: str) -> Category | None:
     normalized = name.strip().lower()
-    return next((cat for cat in c.categories.list() if cat.name.lower() == normalized), None)
+    return next((cat for cat in c.categories.all() if cat.name.lower() == normalized), None)
 
 
 def _category_payload(cat: Category) -> dict[str, Any]:
@@ -134,7 +134,7 @@ def create_keyword_rule(c: Container, inputs: dict[str, Any]) -> dict:
 def update_transaction_category(c: Container, inputs: dict[str, Any]) -> dict:
     inputs = inputs or {}
     try:
-        transaction_id = int(inputs.get("transaction_id"))
+        transaction_id = int(inputs.get("transaction_id"))  # type: ignore[arg-type]  # bad input → except
     except (TypeError, ValueError):
         return _error("transaction_id must be an integer")
     category_name = str(inputs.get("category_name") or "").strip()
@@ -164,7 +164,7 @@ def create_budget(c: Container, inputs: dict[str, Any]) -> dict:
     inputs = inputs or {}
     category_name = str(inputs.get("category_name") or "").strip()
     try:
-        monthly_amount = float(inputs.get("monthly_amount"))
+        monthly_amount = float(inputs.get("monthly_amount"))  # type: ignore[arg-type]  # bad input → except
     except (TypeError, ValueError):
         return _error("monthly_amount must be a number greater than 0")
     rollover = bool(inputs.get("rollover", False))
@@ -182,7 +182,7 @@ def create_budget(c: Container, inputs: dict[str, Any]) -> dict:
             return _error("Cannot budget an income/transfer category")
         category_for_budget = category.name
 
-    existing = next((b for b in c.budgets.list() if b.category_name == category_for_budget), None)
+    existing = next((b for b in c.budgets.all() if b.category_name == category_for_budget), None)
     if existing:
         return _ok({"created": False, "budget": _budget_payload(existing)})
 

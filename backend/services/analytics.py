@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from datetime import date
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from dateutil.relativedelta import relativedelta
 
@@ -109,6 +109,7 @@ def account_returns_data(c: Container, balances: list[dict], transactions: list[
         })
 
     type_map: dict[str, dict[str, float]] = {}
+    by_type: list[dict[str, Any]]
     for a in accounts:
         t = type_map.setdefault(a["account_type"], {"total_balance": 0.0, "weighted_return_sum": 0.0})
         t["total_balance"] += a["current_balance"]

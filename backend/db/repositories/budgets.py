@@ -11,7 +11,7 @@ class BudgetRepository:
     def __init__(self, db: Database):
         self.db = db
 
-    def list(self) -> list[Budget]:
+    def all(self) -> list[Budget]:
         with self.db.connect() as conn:
             return [Budget(id=r["id"], category_name=r["category_name"], monthly_amount=r["monthly_amount"],
                            rollover=bool(r["rollover"]), start_month=r["start_month"], active=bool(r["active"]))

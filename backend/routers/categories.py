@@ -40,7 +40,7 @@ def _category(body: CategoryIn, category_id: int | None = None) -> Category:
 
 
 def _rule(body: KeywordRuleIn, c, rule_id: int | None = None) -> KeywordRule:
-    if body.category_name not in {cat.name for cat in c.categories.list()}:
+    if body.category_name not in {cat.name for cat in c.categories.all()}:
         raise HTTPException(400, "Rule category not found")
     return KeywordRule(id=rule_id, keyword=body.keyword, category_name=body.category_name,
                        match_field=body.match_field, priority=body.priority)
@@ -48,7 +48,7 @@ def _rule(body: KeywordRuleIn, c, rule_id: int | None = None) -> KeywordRule:
 
 @router.get("")
 def list_categories(c: Ctr):
-    return [_cat_out(cat) for cat in c.categories.list()]
+    return [_cat_out(cat) for cat in c.categories.all()]
 
 
 @router.post("", status_code=201)

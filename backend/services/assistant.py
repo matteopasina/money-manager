@@ -53,7 +53,7 @@ def _evidence_row(row) -> dict[str, Any]:
 def _historical_categories(tx) -> dict[str, str]:
     # Build once per cleanup request, instead of reloading and rescanning all
     # transactions for each uncategorized merchant group.
-    counts = defaultdict(Counter)
+    counts: defaultdict[str, Counter[str]] = defaultdict(Counter)
     for row in tx:
         if not _is_uncategorized(row["category"]):
             counts[str(row["description"]).lower().strip()][str(row["category"])] += 1
@@ -156,7 +156,7 @@ def _month_it(month: str) -> str:
 def budget_risk_report(c: Container, month: str | None = None) -> dict[str, Any]:
     month = month or c.clock.today().strftime("%Y-%m")
     currency = c.app_settings.base_currency()
-    budgets = [b for b in c.budgets.list() if b.active and b.category_name != TOTAL_BUDGET]
+    budgets = [b for b in c.budgets.all() if b.active and b.category_name != TOTAL_BUDGET]
     spend = category_spend(c, min((b.start_month for b in budgets), default=month), month,
                            [b.category_name for b in budgets])
     risks = []
@@ -227,7 +227,7 @@ def monthly_review(c: Container, month: str | None = None) -> dict[str, Any]:
         {"category": cat, "spent": round(value, 2)}
         for cat, value in sorted(by_cat.items(), key=lambda item: item[1], reverse=True)[:5]
     ]
-    category_changes = [
+    category_changes: list[dict[str, Any]] = [
         {
             "category": cat,
             "current": round(by_cat.get(cat, 0), 2),

@@ -41,7 +41,7 @@ class FxRepository:
         self.db = db
         self.settings = settings
 
-    def list(self) -> list[dict]:
+    def all(self) -> list[dict]:
         with self.db.connect() as conn:
             return [dict(r) for r in conn.execute("SELECT currency, rate_to_base, updated_at FROM fx_rates ORDER BY currency")]
 

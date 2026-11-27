@@ -12,7 +12,7 @@ class PositionIn(BaseModel):
 
 @router.get('')
 def list_positions(c: Ctr):
-    accounts = {a.id: a for a in c.accounts.list()}
+    accounts = {a.id: a for a in c.accounts.all()}
     return [dict(account_id=int(i), account=accounts[int(i)].name, symbol='MSFT', **p)
             for i, p in c.msft.positions().items() if int(i) in accounts]
 

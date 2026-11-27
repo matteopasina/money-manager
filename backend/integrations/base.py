@@ -34,6 +34,14 @@ def int_setting(c: Container, key: str) -> int | None:
     return int(raw) if raw.isdigit() else None
 
 
+def account_setting(c: Container, key: str) -> int:
+    """The account a configured integration syncs into (is_configured() checked it)."""
+    account_id = int_setting(c, key)
+    if account_id is None:
+        raise IntegrationError(400, f"Set {key} first")
+    return account_id
+
+
 def run_steps(steps: list[tuple[str, Callable[[], dict]]]) -> str:
     """Run every step even if one fails (a transactions failure must not
     prevent a fresh balance snapshot); fail with all messages if any did."""

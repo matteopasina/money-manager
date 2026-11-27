@@ -23,7 +23,7 @@ import jwt
 
 from backend.categoriser import categorise
 from backend.errors import IntegrationError
-from backend.integrations.base import account_or_error, int_setting, run_steps, to_base
+from backend.integrations.base import account_or_error, account_setting, int_setting, run_steps, to_base
 from backend.ports import TransportError
 
 if TYPE_CHECKING:
@@ -209,7 +209,7 @@ class EnableBankingIntegration:
                 desc = " ".join(t.get("remittance_information") or []).strip() or f"{self.bank.name} transaction"
                 ref = t.get("entry_reference") or t.get("transaction_id") or ""
                 rows.append({
-                    "account_id": account.id, "date": t.get("booking_date") or (t.get("transaction_date") or "")[:10],
+                    "account_id": account_id, "date": t.get("booking_date") or (t.get("transaction_date") or "")[:10],
                     "value_date": t.get("value_date"), "description": desc, "reference": ref, "amount": amount,
                     "amount_base": round(to_base(self.c, amount, currency), 4),
                     "category": categorise(desc, ref, rules), "balance": None, "notes": None,
@@ -229,7 +229,7 @@ class EnableBankingIntegration:
         amount = float(bal["balance_amount"]["amount"])
         currency = (bal["balance_amount"].get("currency") or account.currency).upper()
         today = self.c.clock.now().strftime("%Y-%m-%d")
-        inserted = self.c.balances.upsert([(account.id, today, amount, round(to_base(self.c, amount, currency), 4))])
+        inserted = self.c.balances.upsert([(account_id, today, amount, round(to_base(self.c, amount, currency), 4))])
         return {"inserted": inserted, "skipped": 0}
 
     def is_configured(self) -> bool:
@@ -239,6 +239,6 @@ class EnableBankingIntegration:
                     and int_setting(self.c, f"{self.bank.id}_account_id") is not None)
 
     def sync(self) -> str:
-        account_id = int_setting(self.c, f"{self.bank.id}_account_id")
+        account_id = account_setting(self.c, f"{self.bank.id}_account_id")
         return run_steps([("Transactions", lambda: self.sync_transactions(account_id, days=90)),
                           ("Balance", lambda: self.sync_balances(account_id))])

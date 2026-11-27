@@ -7,7 +7,7 @@ editing the amount or the rollover flag recomputes history retroactively.
 """
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from backend.budget_math import budget_status, shift_month
 from backend.domain import TOTAL_BUDGET, Budget
@@ -35,7 +35,7 @@ def total_spend(c: Container, start_month: str | None = None, end_month: str | N
 def validate_category(c: Container, category_name: str) -> None:
     if category_name == TOTAL_BUDGET:
         return  # reserved "All spending" budget — not a real category
-    cat = next((x for x in c.categories.list() if x.name == category_name), None)
+    cat = next((x for x in c.categories.all() if x.name == category_name), None)
     if cat is None:
         raise NotFound(f"Category '{category_name}' not found")
     if cat.is_income or cat.is_transfer:
@@ -62,12 +62,12 @@ def budget_row(b: Budget, spend: dict[str, float], colors: dict[str, str], month
 
 
 def _colors(c: Container) -> dict[str, str]:
-    return {cat.name: cat.color for cat in c.categories.list()}
+    return {cat.name: cat.color for cat in c.categories.all()}
 
 
 def overview(c: Container) -> dict:
     month = current_month(c)
-    budgets = c.budgets.list()
+    budgets = c.budgets.all()
     by_cat, total = _spend_maps(c, budgets, min(b.start_month for b in budgets), month) if budgets else ({}, {})
     colors = _colors(c)
     rows = [budget_row(b, _spend_for(b, by_cat, total), colors, month) for b in budgets]
@@ -96,7 +96,7 @@ def create(c: Container, category_name: str, monthly_amount: float, rollover: bo
 
 def update(c: Container, budget_id: int, category_name: str, monthly_amount: float, rollover: bool,
            active: bool) -> None:
-    existing = next((b for b in c.budgets.list() if b.id == budget_id), None)
+    existing = next((b for b in c.budgets.all() if b.id == budget_id), None)
     if existing is None:
         raise NotFound(f"Budget {budget_id} not found")
     if category_name != existing.category_name:
@@ -108,13 +108,15 @@ def update(c: Container, budget_id: int, category_name: str, monthly_amount: flo
 def history(c: Container, months: int) -> dict:
     current = current_month(c)
     month_keys = [shift_month(current, -(months - 1 - i)) for i in range(months)]
-    budgets = c.budgets.list()
+    budgets = c.budgets.all()
     by_cat, total = (_spend_maps(c, budgets, min(min(b.start_month for b in budgets), month_keys[0]), current)
                      if budgets else ({}, {}))
     series = []
     for b in budgets:
         spend = _spend_for(b, by_cat, total)
-        budget_s, effective_s, spent_s = [], [], []
+        budget_s: list[float | None] = []
+        effective_s: list[float | None] = []
+        spent_s: list[float | None] = []
         for m in month_keys:
             if m < b.start_month:
                 budget_s.append(None)
@@ -135,7 +137,7 @@ def suggestions(c: Container) -> dict:
     (current partial month excluded), to prefill budget amounts."""
     current = current_month(c)
     spend = category_spend(c, shift_month(current, -6), shift_month(current, -1))
-    out = [{"category_name": cat, "avg_monthly_spend": round(sum(by_month.values()) / 6, 2),
+    out: list[dict[str, Any]] = [{"category_name": cat, "avg_monthly_spend": round(sum(by_month.values()) / 6, 2),
             "months_with_data": len(by_month)} for cat, by_month in spend.items()]
     out.sort(key=lambda s: s["avg_monthly_spend"], reverse=True)
     return {"window_months": 6, "suggestions": out}

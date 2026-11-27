@@ -54,6 +54,12 @@ class KeywordRule:
     id: int | None = None
 
 
+def persisted_id(entity) -> int:
+    """The id of an entity loaded from the database (always set there)."""
+    assert entity.id is not None
+    return entity.id
+
+
 # Reserved pseudo-category: a budget on ALL spending (uncategorised included).
 TOTAL_BUDGET = "__total__"
 

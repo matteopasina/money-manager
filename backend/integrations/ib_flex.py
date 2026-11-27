@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from backend.adapters.interactive_brokers import IBBalancesAdapter, IBTransactionsAdapter
 from backend.categoriser import categorise
 from backend.errors import IntegrationError
-from backend.integrations.base import account_or_error, int_setting, run_steps
+from backend.integrations.base import account_or_error, account_setting, int_setting, run_steps
 from backend.ports import HttpStatusError, TransportError
 
 if TYPE_CHECKING:
@@ -94,7 +94,7 @@ class IBFlexIntegration:
         xml = self._statement("ib_transactions_query_id", "Set IB token and transactions query ID in Settings first")
         account = account_or_error(self.c, account_id)
         rules = self.c.categories.rules()
-        txns = IBTransactionsAdapter().parse(io.BytesIO(xml), account.id, account.currency,
+        txns = IBTransactionsAdapter().parse(io.BytesIO(xml), account_id, account.currency,
                                              self.c.app_settings.base_currency(), self.c.fx.rate,
                                              categorise=lambda desc, ref: categorise(desc, ref, rules))
         inserted, skipped = self.c.transactions.insert([vars(t) for t in txns])
@@ -103,7 +103,7 @@ class IBFlexIntegration:
     def sync_nav(self, account_id: int) -> dict:
         xml = self._statement("ib_nav_query_id", "Set IB token and NAV query ID in Settings first")
         account = account_or_error(self.c, account_id)
-        balances = IBBalancesAdapter().parse(io.BytesIO(xml), account.id, account.currency,
+        balances = IBBalancesAdapter().parse(io.BytesIO(xml), account_id, account.currency,
                                              self.c.app_settings.base_currency(), self.c.fx.rate)
         inserted = self.c.balances.upsert([(b.account_id, b.date, b.amount_native, b.amount_base) for b in balances])
         return {"inserted": inserted, "skipped": 0}
@@ -115,6 +115,6 @@ class IBFlexIntegration:
                     int_setting(self.c, "ib_account_id")])
 
     def sync(self) -> str:
-        account_id = int_setting(self.c, "ib_account_id")
+        account_id = account_setting(self.c, "ib_account_id")
         return run_steps([("Transactions", lambda: self.sync_transactions(account_id)),
                           ("NAV", lambda: self.sync_nav(account_id))])

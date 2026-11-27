@@ -31,7 +31,8 @@ class TransactionRepository:
     def rows(self, account_id: int | None = None, start: str | None = None, end: str | None = None,
              limit: int | None = None) -> list[dict]:
         """Newest first, with the account name."""
-        conditions, params = [], []
+        conditions: list[str] = []
+        params: list = []
         if account_id is not None:
             conditions.append("t.account_id = ?")
             params.append(account_id)

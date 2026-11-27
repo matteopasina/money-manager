@@ -16,7 +16,7 @@ class AccountRepository:
     def __init__(self, db: Database):
         self.db = db
 
-    def list(self, active_only: bool = False) -> list[Account]:
+    def all(self, active_only: bool = False) -> list[Account]:
         where = " WHERE active = 1" if active_only else ""
         with self.db.connect() as conn:
             rows = conn.execute(f"SELECT * FROM accounts{where} ORDER BY account_type, name").fetchall()
