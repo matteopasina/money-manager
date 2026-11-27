@@ -54,7 +54,7 @@ def test_api_import_roundtrip_is_idempotent(client, tmp_path):
     preview = client.post("/api/import/preview", data=data, files=files)
     assert preview.status_code == 200
     assert preview.json()["preview"][0]["amount"] == -25
-    assert not db.has_transactions()
+    assert not db.container().transactions.rows(limit=1)
     assert client.post("/api/import/confirm", data=data, files=files).json() == {"inserted": 1, "skipped": 0}
     assert client.post("/api/import/confirm", data=data, files=files).json() == {"inserted": 0, "skipped": 1}
 

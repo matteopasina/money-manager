@@ -28,7 +28,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from backend import database as db  # noqa: E402
-from backend.db.connection import Database  # noqa: E402
+from backend.config import Settings  # noqa: E402
+from backend.container import Container  # noqa: E402
 
 TODAY = date.fromisoformat(os.environ.get("DEMO_TODAY", date.today().isoformat()))
 rng = random.Random(42)
@@ -210,7 +211,7 @@ def seed_large_movements(n_segments: int = 20_000, years: int = 5) -> dict:
 
 def build(path: str, size: str = "small") -> None:
     """Create and fill a demo database at `path` (must not exist yet)."""
-    db.configure(Database(path))
+    db.configure(Container(Settings(db_path=path)))
     db.init_db()
     with db.get_connection() as conn:
         conn.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('auto_sync_enabled', 'false')")

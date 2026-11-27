@@ -101,7 +101,7 @@ def test_secret_lost_key_reads_as_unset(api, demo_db, monkeypatch):
     from backend import database as db
     api.put("/api/settings/llm_api_key", json={"value": "test-llm-key-value"})
     from cryptography.fernet import Fernet
-    monkeypatch.setattr(db, "_fernet", Fernet(Fernet.generate_key()))
+    monkeypatch.setattr(db.container().secrets, "_fernet", Fernet(Fernet.generate_key()))
     assert db.get_setting("llm_api_key") == ""
 
 

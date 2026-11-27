@@ -30,7 +30,7 @@ logging.getLogger("uvicorn.access").addFilter(_RedactMovementQueries())
 
 app = FastAPI(title="Money Manager API")
 app.state.container = Container(Settings.from_env())
-db.configure(app.state.container.database)
+db.configure(app.state.container)
 
 # Allow Vite dev server to talk to this backend
 app.add_middleware(

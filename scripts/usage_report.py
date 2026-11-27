@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from backend import database as db  # noqa: E402
-from backend.db.connection import Database  # noqa: E402
+from backend.config import Settings  # noqa: E402
+from backend.container import Container  # noqa: E402
 from backend import usage_tools  # noqa: E402
 
 
@@ -32,7 +33,7 @@ def main() -> None:
     path = os.environ.get("DB_PATH", str(ROOT / "finances.db"))
     if not Path(path).exists():
         sys.exit(f"No database at {path}")
-    db.configure(Database(path))
+    db.configure(Container(Settings(db_path=path)))
     db.init_db()  # creates ui_events if the app hasn't been started since the upgrade
     report = usage_tools.summary_markdown(args.days)
     if args.stdout:

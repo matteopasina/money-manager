@@ -10,8 +10,7 @@ def use_database(monkeypatch, path: str):
     from backend.main import app
     container = Container(Settings(db_path=path))
     monkeypatch.setitem(app.state._state, "container", container)
-    monkeypatch.setattr(db, "_database", container.database)
-    monkeypatch.setattr(db, "_fernet", None)
+    monkeypatch.setattr(db, "_container", container)
     return container
 
 
@@ -71,12 +70,12 @@ def demo_template(tmp_path_factory):
     from backend import database as db
     _preload()
     path = str(tmp_path_factory.mktemp("demo") / "demo.db")
-    previous = db._database, db._fernet
+    previous = db._container
     try:
         with freeze_time(FROZEN_NOW), contextlib.redirect_stdout(_io.StringIO()):
             _load_seeder().build(path)
     finally:
-        db._database, db._fernet = previous
+        db._container = previous
     return path
 
 

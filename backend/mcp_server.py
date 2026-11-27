@@ -17,9 +17,9 @@ from mcp.server.fastmcp import FastMCP
 
 from backend import database as db
 from backend.config import Settings
-from backend.db.connection import Database
+from backend.container import Container
 
-db.configure(Database(Settings.from_env().db_path))
+db.configure(Container(Settings.from_env()))
 mcp = FastMCP("money-manager")
 
 
