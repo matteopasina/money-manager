@@ -6,11 +6,16 @@ is never read or written:
     DB_PATH=/tmp/fuoco-demo.db .venv/bin/python scripts/seed_demo_db.py
     DB_PATH=/tmp/fuoco-demo.db .venv/bin/uvicorn backend.main:app --port 8010 --app-dir .
 
+`--size large` adds ~50k transactions, 5 years of daily balances and ~20k
+movement segments, for benchmarks (scripts/bench_api.py). DEMO_TODAY pins
+"today" so the same seed always produces the same database.
+
 Every name, amount and coordinate below is made up. Coordinates are rounded
 public city centres, like the ones in backend/tests/test_movements.py.
 """
 from __future__ import annotations
 
+import argparse
 import io
 import json
 import os
@@ -143,18 +148,89 @@ def seed_movements() -> dict:
     return movement_import.import_timeline(io.StringIO(json.dumps(payload)))
 
 
-def main() -> None:
-    path = os.environ.get("DB_PATH")
-    if not path or Path(path).resolve() == (ROOT / "finances.db").resolve():
-        sys.exit("Set DB_PATH to a throwaway file (never finances.db).")
-    if Path(path).exists():
-        sys.exit(f"{path} already exists — delete it first or pick another path.")
+LARGE_MERCHANTS = [(cat, desc, lo, hi) for cat, ms in MERCHANTS.items() for desc, lo, hi in ms if cat != "Housing"]
+
+
+def seed_large_finance(conn, n_transactions: int = 50_000, years: int = 5) -> None:
+    """Bulk invented history: daily balances for every account over `years`,
+    and `n_transactions` card/bank movements spread over the same period."""
+    big = random.Random(7)
+    start = TODAY - timedelta(days=365 * years)
+    accounts = conn.execute("SELECT id, currency FROM accounts ORDER BY id").fetchall()
+    balance_rows = []
+    for aid, cur in accounts:
+        amount = big.uniform(1000, 20000)
+        rate = 0.92 if cur == "USD" else 1
+        for i in range(365 * years):
+            amount += big.uniform(-40, 55)
+            d = start + timedelta(days=i)
+            balance_rows.append((aid, d.isoformat(), round(amount, 2), round(amount * rate, 2)))
+    conn.executemany("INSERT OR IGNORE INTO balances (account_id, date, amount_native, amount_base) VALUES (?,?,?,?)",
+                     balance_rows)
+    ids = [a[0] for a in accounts]
+    tx_rows = []
+    for i in range(n_transactions):
+        cat, desc, lo, hi = big.choice(LARGE_MERCHANTS)
+        d = start + timedelta(days=big.randint(0, 365 * years - 1))
+        amt = -round(big.uniform(lo, hi), 2)
+        if i % 25 == 0:
+            cat, desc, amt = "Income", "ENTRATA DEMO", round(big.uniform(200, 3000), 2)
+        if i % 97 == 0:
+            cat = None
+        tx_rows.append((big.choice(ids), d.isoformat(), f"{desc} L{i}", amt, amt, cat))
+    conn.executemany("INSERT OR IGNORE INTO transactions (account_id, date, description, amount, amount_base, category) "
+                     "VALUES (?,?,?,?,?,?)", tx_rows)
+
+
+def seed_large_movements(n_segments: int = 20_000, years: int = 5) -> dict:
+    import movement_import
+    big = random.Random(11)
+    names = list(CITIES)
+    start = TODAY - timedelta(days=365 * years)
+    per_day = -(-n_segments // (365 * years))
+    segs = []
+    for i in range(365 * years):
+        iso = (start + timedelta(days=i)).isoformat()
+        here = CITIES[names[(i // 9) % len(names)]]
+        segs.append({"startTime": f"{iso}T00:00:00.000+01:00", "endTime": f"{iso}T07:00:00.000+01:00",
+                     "visit": {"hierarchyLevel": 0, "probability": 0.9, "topCandidate": {
+                         "placeId": "demo", "semanticType": "HOME", "probability": 0.9, "placeLocation": {"latLng": _ll(here)}}}})
+        for j in range(per_day):
+            a = (round(here[0] + big.uniform(-0.05, 0.05), 4), round(here[1] + big.uniform(-0.05, 0.05), 4))
+            b = (round(here[0] + big.uniform(-0.05, 0.05), 4), round(here[1] + big.uniform(-0.05, 0.05), 4))
+            mode = big.choice(["WALKING", "IN_BUS", "IN_PASSENGER_VEHICLE", "CYCLING"])
+            segs.append({"startTime": f"{iso}T{7 + j % 16:02d}:00:00.000+01:00",
+                         "endTime": f"{iso}T{7 + j % 16:02d}:45:00.000+01:00",
+                         "activity": {"start": {"latLng": _ll(a)}, "end": {"latLng": _ll(b)},
+                                      "distanceMeters": big.randint(300, 9000),
+                                      "topCandidate": {"type": mode, "probability": 0.9}}})
+    return movement_import.import_timeline(io.StringIO(json.dumps({"semanticSegments": segs})))
+
+
+def build(path: str, size: str = "small") -> None:
+    """Create and fill a demo database at `path` (must not exist yet)."""
     db.DB_PATH = path
     db.init_db()
     with db.get_connection() as conn:
         conn.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('auto_sync_enabled', 'false')")
         seed_finance(conn)
+        if size == "large":
+            seed_large_finance(conn)
     print("movements:", seed_movements())
+    if size == "large":
+        print("large movements:", seed_large_movements())
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--size", choices=["small", "large"], default="small")
+    args = parser.parse_args()
+    path = os.environ.get("DB_PATH")
+    if not path or Path(path).resolve() == (ROOT / "finances.db").resolve():
+        sys.exit("Set DB_PATH to a throwaway file (never finances.db).")
+    if Path(path).exists():
+        sys.exit(f"{path} already exists — delete it first or pick another path.")
+    build(path, args.size)
     print(f"demo database ready at {path}")
 
 
