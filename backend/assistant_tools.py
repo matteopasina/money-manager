@@ -12,10 +12,10 @@ from typing import Any
 
 from backend import database as db
 from backend import domain
+from backend.domain import TOTAL_BUDGET
 from backend.categoriser import matching_category
 from backend.budget_math import shift_month as _month_shift, budget_status
 
-TOTAL_BUDGET = "__total__"
 UNCATEGORIZED = {None, "", "Other"}
 
 

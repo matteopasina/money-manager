@@ -9,13 +9,12 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from backend.categoriser import matching_category, recategorise_all
-from backend.domain import Budget, Category, KeywordRule
+from backend.domain import TOTAL_BUDGET, Budget, Category, KeywordRule
 from backend.errors import Conflict
 
 if TYPE_CHECKING:
     from backend.container import Container
 
-TOTAL_BUDGET = "__total__"
 _HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 _MATCH_FIELDS = {"description", "reference", "any"}
 

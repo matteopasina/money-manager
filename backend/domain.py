@@ -53,6 +53,10 @@ class KeywordRule:
     id: int | None = None
 
 
+# Reserved pseudo-category: a budget on ALL spending (uncategorised included).
+TOTAL_BUDGET = "__total__"
+
+
 @dataclass
 class Budget:
     category_name: str       # links by name, like keyword_rules (no FK cascade)
