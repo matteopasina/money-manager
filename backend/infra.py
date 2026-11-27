@@ -8,8 +8,6 @@ import urllib.request
 from collections.abc import Callable
 from datetime import UTC, date, datetime
 
-import httpx
-
 from backend.ports import HttpStatusError, TransportError
 
 logger = logging.getLogger(__name__)
@@ -30,12 +28,14 @@ class LocalHttpClient:
     """httpx for JSON APIs; urllib for plain reads (IB Flex, market data)."""
 
     def get(self, url, *, headers=None, params=None, timeout=15):
+        import httpx  # imported on use: the Worker bundle does not ship httpx
         try:
             return httpx.get(url, headers=headers, params=params, timeout=timeout)
         except httpx.RequestError as exc:
             raise TransportError(str(exc)) from None
 
     def post(self, url, *, headers=None, json=None, timeout=15):
+        import httpx
         try:
             return httpx.post(url, headers=headers, json=json, timeout=timeout)
         except httpx.RequestError as exc:

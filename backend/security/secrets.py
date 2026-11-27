@@ -25,11 +25,19 @@ class SecretStore(Protocol):
 
 
 class FernetSecretStore:
-    """Local key file today; a Worker secret holds the key later."""
+    """The key lives in a 0600 file beside the DB locally; on Cloudflare it is
+    the FERNET_KEY Worker secret (from_key), so values encrypted locally stay
+    readable after an import into D1."""
 
     def __init__(self, key_path: str):
         self.key_path = key_path
         self._fernet: Fernet | None = None
+
+    @classmethod
+    def from_key(cls, key: str | bytes) -> FernetSecretStore:
+        store = cls(key_path="")
+        store._fernet = Fernet(key.strip() if isinstance(key, bytes) else key.strip().encode())
+        return store
 
     def _get(self) -> Fernet:
         """Load (or create on first use) the key stored beside the DB."""

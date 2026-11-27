@@ -1,0 +1,42 @@
+# Fuoco on Cloudflare: a Python Worker (FastAPI) + D1 + static assets.
+# Build first:  make worker-build   (copies backend/ into src/, writes migrations)
+# Local:        cd cloudflare && uv run pywrangler dev
+# Deploy steps: docs/cloudflare-deploy.md
+name = "fuoco"
+main = "src/entry.py"
+compatibility_date = "2026-11-27"
+compatibility_flags = ["python_workers"]
+
+[vars]
+TIMEZONE = "Europe/Rome"        # "today" for budgets, reviews and syncs (Workers run in UTC)
+# ACCESS_TEAM_DOMAIN and ACCESS_AUD: set as vars once Cloudflare Access protects the app.
+# Without them every /api request is refused (403).
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fuoco"
+database_id = "00000000-0000-0000-0000-000000000000"   # replace with the id from `wrangler d1 create fuoco`
+migrations_dir = "migrations"
+
+# The offline geodata (backend/geodata/) is read from the bundle's file system.
+[[rules]]
+type = "Data"
+globs = ["**/*.gz", "**/*.geojson"]
+fallthrough = true
+
+# Auto-sync: the local server's 30-minute thread becomes a Cron Trigger (UTC).
+[triggers]
+crons = ["*/30 * * * *"]
+
+# The React build (cd frontend && npm run build). /api/* runs the Worker; every
+# other path is a static file, or index.html for client-side routes.
+[assets]
+directory = "../backend/static/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# The heavier endpoints (assistant review, movement aggregations) need more
+# than the free plan's 10 ms of CPU. On the paid plan, uncomment:
+# [limits]
+# cpu_ms = 60000

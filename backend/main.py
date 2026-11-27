@@ -1,33 +1,9 @@
+"""The local server: uvicorn backend.main:app (SQLite file, sync thread)."""
 import logging
-from pathlib import Path
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
-
+from backend.app import create_app
 from backend.config import Settings
 from backend.container import Container
-from backend.errors import DomainError
-from backend.routers import (
-    accounts,
-    analytics,
-    assistant,
-    balances,
-    binance,
-    budgets,
-    categories,
-    chat,
-    enable_banking,
-    ib,
-    import_,
-    movements,
-    settings,
-    stock_positions,
-    sync,
-    transactions,
-    usage,
-)
 from backend.services import usage as usage_service
 
 
@@ -44,41 +20,8 @@ class _RedactMovementQueries(logging.Filter):
 
 logging.getLogger("uvicorn.access").addFilter(_RedactMovementQueries())
 
-app = FastAPI(title="Money Manager API")
+app = create_app()
 app.state.container = Container(Settings.from_env())
-
-# Allow Vite dev server to talk to this backend
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173", "https://localhost:5173", "http://localhost:3000"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# Register all routers
-app.include_router(accounts.router)
-app.include_router(balances.router)
-app.include_router(transactions.router)
-app.include_router(categories.router)
-app.include_router(import_.router)
-app.include_router(settings.router)
-app.include_router(analytics.router)
-app.include_router(chat.router)
-app.include_router(assistant.router)
-app.include_router(ib.router)
-app.include_router(binance.router)
-for bank_router in enable_banking.routers:
-    app.include_router(bank_router)
-app.include_router(sync.router)
-app.include_router(budgets.router)
-app.include_router(stock_positions.router)
-app.include_router(movements.router)
-app.include_router(usage.router)
-
-@app.exception_handler(DomainError)
-def domain_error(_request, exc: DomainError):
-    return JSONResponse({"detail": str(exc)}, status_code=exc.status_code)
 
 
 @app.on_event("startup")
@@ -92,14 +35,3 @@ def startup():
 @app.on_event("shutdown")
 def shutdown():
     app.state.container.sync_scheduler.stop()
-
-
-# Serve React SPA in production (after `npm run build`)
-_STATIC = Path(__file__).parent / "static" / "dist"
-if _STATIC.exists():
-    app.mount("/assets", StaticFiles(directory=str(_STATIC / "assets")), name="assets")
-
-    @app.get("/{full_path:path}", include_in_schema=False)
-    async def spa_fallback(full_path: str):
-        index = _STATIC / "index.html"
-        return FileResponse(str(index))

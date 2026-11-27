@@ -65,3 +65,31 @@ def test_readonly_connection_refuses_writes(d1, sql):
     with pytest.raises(sqlite3.OperationalError, match="readonly"):
         conn.execute(sql)
     assert conn.execute("SELECT replace('ab', 'a', 'c') AS v").fetchone()["v"] == "cb"
+
+
+def test_committed_d1_migration_matches_the_schema():
+    import importlib.util
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location("build_worker", root / "scripts" / "build_worker.py")
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    assert (root / "cloudflare" / "migrations" / "0001_init.sql").read_text() == build.migration_sql(), \
+        "run make worker-build after changing backend/db/schema.py"
+
+
+def test_export_round_trips_a_database_into_d1(demo_template, tmp_path):
+    """scripts/export_d1.py output, applied after the migration, rebuilds every row."""
+    import importlib.util
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location("export_d1", root / "scripts" / "export_d1.py")
+    export = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(export)
+    target = sqlite3.connect(tmp_path / "d1.db")
+    target.executescript((root / "cloudflare" / "migrations" / "0001_init.sql").read_text())
+    target.executescript("\n".join(export.dump(demo_template)))
+    source = sqlite3.connect(demo_template)
+    for table in export.tables(source):
+        query = f'SELECT * FROM "{table}" ORDER BY 1'
+        assert target.execute(query).fetchall() == source.execute(query).fetchall(), table

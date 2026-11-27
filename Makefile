@@ -1,4 +1,4 @@
-.PHONY: dev mcp install-hooks lint typecheck test test-d1 check
+.PHONY: dev mcp install-hooks lint typecheck test test-d1 check worker-build worker-dev
 
 dev:
 	.venv/bin/uvicorn backend.main:app --reload --reload-dir backend & cd frontend && npm install && npm run dev
@@ -27,3 +27,10 @@ test-d1:
 	FUOCO_TEST_D1=1 .venv/bin/pytest -q
 
 check: lint typecheck test test-d1
+
+# Cloudflare Worker (docs/cloudflare-deploy.md). Needs uv and Node.
+worker-build:
+	.venv/bin/python scripts/build_worker.py
+
+worker-dev: worker-build
+	cd cloudflare && npm install --no-audit --no-fund && uv run pywrangler dev

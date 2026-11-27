@@ -1,0 +1,118 @@
+"""The app inside a Cloudflare Python Worker (entry point: cloudflare/src/entry.py).
+
+Bindings and settings come from the Worker `env` (cloudflare/wrangler.toml):
+
+- DB                  D1 database (schema from cloudflare/migrations/)
+- FERNET_KEY          secret: the Fernet key secret settings are encrypted with
+                      (the content of finances.db.key when importing a local DB)
+- ACCESS_TEAM_DOMAIN  e.g. "yourteam.cloudflareaccess.com"
+- ACCESS_AUD          the Access application's AUD tag
+- TIMEZONE            IANA zone for "today" (Workers run in UTC)
+- ALLOW_UNAUTHENTICATED  "true" only for wrangler dev on your own machine
+
+The Container is built once per isolate, on the first request or cron run.
+"""
+from __future__ import annotations
+
+from datetime import UTC, date, datetime
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+from backend.app import create_app
+from backend.cloudflare.access import AccessVerifier
+from backend.config import Settings
+from backend.container import Container
+from backend.services import usage as usage_service
+
+app = create_app()
+_state: dict[str, Any] = {}
+
+
+class ZonedClock:
+    def __init__(self, zone: str):
+        self.zone = ZoneInfo(zone)
+
+    def now(self) -> datetime:
+        return datetime.now(UTC)
+
+    def local_now(self) -> datetime:
+        return datetime.now(self.zone).replace(tzinfo=None)
+
+    def today(self) -> date:
+        return self.local_now().date()
+
+
+class CronSyncScheduler:
+    """Auto-sync runs from the Cron Trigger (Default.scheduled), not a thread."""
+
+    def start(self) -> None:
+        return None
+
+    def stop(self) -> None:
+        return None
+
+
+def _env(env: Any, name: str, default: str = "") -> str:
+    value = getattr(env, name, None)
+    return default if value is None else str(value)
+
+
+def build_container(env: Any) -> Container:  # pragma: no cover - runs only inside a Worker (checked in wrangler dev)
+    """The real Workers adapters (imports that exist only inside a Worker)."""
+    from js import AbortSignal, Object, fetch
+    from pyodide.ffi import run_sync, to_js
+
+    from backend.cloudflare.binance_rest import BinanceRestClient
+    from backend.cloudflare.d1 import D1Database
+    from backend.cloudflare.fetch import FetchHttpClient
+    from backend.cloudflare.llm import HttpLlmClient
+    from backend.security.secrets import FernetSecretStore
+
+    def js(value: dict) -> Any:
+        return to_js(value, dict_converter=Object.fromEntries)
+
+    key = _env(env, "FERNET_KEY")
+    if not key:
+        raise RuntimeError("Set the FERNET_KEY secret (wrangler secret put FERNET_KEY)")
+    http = FetchHttpClient(fetch, run_sync, js, timeout_signal=lambda seconds: AbortSignal.timeout(int(seconds * 1000)))
+    clock = ZonedClock(_env(env, "TIMEZONE", "UTC"))
+    container = Container(
+        Settings(db_path=":d1:"), clock=clock, secrets=FernetSecretStore.from_key(key), http=http,
+        database=D1Database(env.DB, run_sync, raw_options=js({"columnNames": True})),
+        llm=HttpLlmClient(http), binance_client=lambda k, s: BinanceRestClient(http, clock, k, s),
+        sync_scheduler=CronSyncScheduler())
+    container.init_db()   # seeds defaults (INSERT OR IGNORE); the schema comes from migrations
+    usage_service.purge_old(container)
+    return container
+
+
+def container_for(env: Any) -> Container:
+    if "container" not in _state:
+        _state["container"] = build_container(env)
+        team, aud = _env(env, "ACCESS_TEAM_DOMAIN"), _env(env, "ACCESS_AUD")
+        _state["access"] = AccessVerifier(_state["container"].http, team, aud) if team and aud else None
+        _state["open"] = _env(env, "ALLOW_UNAUTHENTICATED").lower() == "true"
+    return _state["container"]
+
+
+def authorised(request: Request) -> bool:
+    if _state.get("open"):
+        return True
+    verifier = _state.get("access")
+    return verifier is not None and verifier.verify(request.headers.get("cf-access-jwt-assertion"))
+
+
+@app.middleware("http")
+async def bind_worker_env(request: Request, call_next):
+    app.state.container = container_for(request.scope.get("env"))
+    if request.url.path.startswith("/api") and not authorised(request):
+        return JSONResponse({"detail": "Cloudflare Access is required"}, status_code=403)
+    return await call_next(request)
+
+
+def run_scheduled(env: Any) -> None:
+    """Cron Trigger: the same auto-sync the local thread runs every 30 minutes."""
+    container_for(env).sync.run_all()
