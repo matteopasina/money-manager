@@ -54,6 +54,36 @@ class TransactionRepository:
                     {where}
                     ORDER BY t.date DESC, t.id DESC{tail}""", params)]
 
+    def flows(self) -> list:
+        """account_id, date, amount, amount_base, category, reference of every
+        transaction, newest first — the lean rows return and savings maths need."""
+        with self.db.connect() as conn:
+            return conn.execute("SELECT account_id, date, amount, amount_base, category, reference "
+                                "FROM transactions ORDER BY date DESC, id DESC").fetchall()
+
+    def dashboard_figures(self, today: str, recent_from: str, month: str, excluded: set[str]) -> dict:
+        """What the fallback dashboard insights read, computed in SQL: spending by
+        category since `recent_from`, the uncategorised count, and this month's
+        income and spending — all up to `today`, transfer categories excluded."""
+        base = "COALESCE(amount_base, amount)"
+        not_transfer = f"COALESCE(category, '') NOT IN ({_placeholders(excluded)})" if excluded else "1=1"
+        names = sorted(excluded)
+        with self.db.connect() as conn:
+            recent = conn.execute(
+                f"""SELECT COALESCE(category, 'Uncategorized') AS category, -SUM({base}) AS spend FROM transactions
+                    WHERE date <= ? AND substr(date, 1, 10) >= ? AND {base} < 0 AND {not_transfer}
+                    GROUP BY 1 ORDER BY 1""", [today, recent_from, *names]).fetchall()
+            uncategorized = conn.execute(
+                "SELECT COUNT(*) FROM transactions WHERE date <= ? AND (category IS NULL OR category IN ('', 'Other'))",
+                (today,)).fetchone()[0]
+            current = conn.execute(
+                f"""SELECT SUM(CASE WHEN {base} > 0 THEN {base} ELSE 0 END), SUM(CASE WHEN {base} < 0 THEN -{base} ELSE 0 END)
+                    FROM transactions WHERE date <= ? AND substr(date, 1, 7) = ? AND {not_transfer}""",
+                [today, month, *names]).fetchone()
+            any_rows = conn.execute("SELECT 1 FROM transactions WHERE date <= ? LIMIT 1", (today,)).fetchone()
+        return {"any": any_rows is not None, "recent_spend": [(r["category"], r["spend"]) for r in recent],
+                "uncategorized": uncategorized, "income": float(current[0] or 0), "spending": float(current[1] or 0)}
+
     def get(self, transaction_id: int) -> dict | None:
         with self.db.connect() as conn:
             row = conn.execute("SELECT id, date, description, amount, category FROM transactions WHERE id = ?",

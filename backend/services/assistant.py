@@ -341,17 +341,14 @@ def fallback_insights(c: Container) -> list[Insight]:
             action_prompt="Review my cash buffer and explain whether my liquid allocation looks reasonable.",
         ))
 
-    transfer_cats = c.categories.transfer_names()
-    tx = [t for t in c.transactions.rows() if t["date"] <= today.isoformat()]
-    if tx:
-        # The last 90 days, counted from now: a day qualifies when its midnight is after now - 90 days.
-        start = c.clock.local_now() - relativedelta(days=90)
-        spend_by_cat: dict[str, float] = defaultdict(float)
-        for t in tx:
-            if datetime.fromisoformat(t["date"][:10]) >= start and base_amount(t) < 0 and (t["category"] or "") not in transfer_cats:
-                spend_by_cat["Uncategorized" if t["category"] is None else t["category"]] += -base_amount(t)
-        if spend_by_cat:
-            top_key, top_value = sorted(sorted(spend_by_cat.items()), key=lambda kv: kv[1], reverse=True)[0]
+    # The last 90 days, counted from now: a day qualifies when its midnight is after now - 90 days.
+    start = c.clock.local_now() - relativedelta(days=90)
+    first_day = start.date() if start.time() == datetime.min.time() else start.date() + relativedelta(days=1)
+    figures = c.transactions.dashboard_figures(today.isoformat(), first_day.isoformat(), today.strftime("%Y-%m"),
+                                               c.categories.transfer_names())
+    if figures["any"]:
+        if figures["recent_spend"]:
+            top_key, top_value = sorted(figures["recent_spend"], key=lambda kv: kv[1], reverse=True)[0]
             top_cat = str(top_key or "Uncategorized")
             insights.append(Insight(
                 title=f"{top_cat} leads recent spending",
@@ -361,20 +358,16 @@ def fallback_insights(c: Container) -> list[Insight]:
                 action_prompt=f"Show me what drove {top_cat} spending over the last 90 days.",
             ))
 
-        uncategorized = [t for t in tx if t["category"] in (None, "", "Other")]
-        if len(uncategorized) >= 5:
+        if figures["uncategorized"] >= 5:
             insights.append(Insight(
                 title="Categorization needs a pass",
-                body=f"{len(uncategorized)} transactions are uncategorized or marked Other. Cleaning them up will improve budgets and cash-flow analysis.",
+                body=f"{figures['uncategorized']} transactions are uncategorized or marked Other. Cleaning them up will improve budgets and cash-flow analysis.",
                 severity="warning",
                 action_label="Plan cleanup",
                 action_prompt="Find my uncategorized and Other transactions and suggest how to categorize them.",
             ))
 
-        this_month = [t for t in tx if t["date"].startswith(today.strftime("%Y-%m"))
-                      and (t["category"] or "") not in transfer_cats]
-        current_income = float(sum(base_amount(t) for t in this_month if base_amount(t) > 0))
-        current_spend = float(-sum(base_amount(t) for t in this_month if base_amount(t) < 0))
+        current_income, current_spend = figures["income"], figures["spending"]
         if current_income > 0:
             savings_rate = (current_income - current_spend) / current_income * 100
             insights.append(Insight(

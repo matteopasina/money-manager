@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from backend.routers.deps import Ctr
@@ -20,7 +21,7 @@ class BalanceUpdate(BaseModel):
 
 @router.get("")
 def list_balances(c: Ctr):
-    return c.balances.rows()
+    return JSONResponse(c.balances.rows())   # plain rows: skip jsonable_encoder
 
 
 @router.post("", status_code=201)

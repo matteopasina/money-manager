@@ -82,7 +82,7 @@ def account_returns_data(c: Container, balances: list[dict], transactions: list[
         days = (end - start).days
         if first["amount_base"] <= 0:
             continue
-        period = [t for t in acc_tx if start < _day(t["date"]) <= end]
+        period = [t for t in acc_tx if first["date"][:10] < t["date"][:10] <= last["date"][:10]]
         if account_type in INVESTMENT_TYPES:
             # Trades, dividends, taxes and fees are internal portfolio activity;
             # only funding and withdrawals are external cash flows.
@@ -128,7 +128,7 @@ def account_returns(c: Container) -> dict:
     balances = c.balances.rows()
     if not balances:
         raise NotEnoughData("No balance data — add at least one snapshot on the Accounts page")
-    result = account_returns_data(c, balances, c.transactions.rows())
+    result = account_returns_data(c, balances, c.transactions.flows())
     return {**result, "currency": c.app_settings.base_currency()}
 
 
@@ -258,7 +258,7 @@ def fire_projection(c: Container, p) -> dict:
     start_invested_raw = float(sum(r["amount_base"] for r in latest if r["account_type"] not in CASH_ACCOUNT_TYPES))
     current_nw = start_cash + start_invested_raw
 
-    transactions = c.transactions.rows()
+    transactions = c.transactions.flows()
     savings = estimate_monthly_savings(c, balances, transactions, p.annual_return_pct, p.cash_return_pct)
     monthly_contrib = savings["total"] if p.monthly_contribution is None else p.monthly_contribution
     r_invested = real_monthly_rate(p.annual_return_pct, p.inflation_pct)

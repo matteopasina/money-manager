@@ -1,5 +1,6 @@
 
 from fastapi import APIRouter, Query
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from backend.routers.deps import Ctr
@@ -23,8 +24,9 @@ def list_transactions(
     start: str | None = Query(None),
     end: str | None = Query(None),
 ):
-    return [{k: _json_float(v) for k, v in row.items()}
-            for row in c.transactions.rows(account_id=account_id, start=start, end=end)]
+    # JSONResponse skips FastAPI's per-value jsonable_encoder: tens of thousands of plain rows.
+    return JSONResponse([{k: _json_float(v) for k, v in row.items()}
+                         for row in c.transactions.rows(account_id=account_id, start=start, end=end)])
 
 
 @router.patch("/{transaction_id}/category")
