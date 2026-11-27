@@ -1,0 +1,271 @@
+[
+ {
+  "body": {
+   "account_type": "liquid",
+   "active": true,
+   "currency": "CHF",
+   "id": 7,
+   "name": "Nuovo Demo"
+  },
+  "request": "POST /api/accounts {\"account_type\": \"liquid\", \"currency\": \"chf\", \"name\": \"Nuovo Demo\"}",
+  "status": 201
+ },
+ {
+  "body": {
+   "detail": "Account name already exists"
+  },
+  "request": "POST /api/accounts {\"name\": \"Nuovo Demo\"}",
+  "status": 409
+ },
+ {
+  "body": {
+   "detail": [
+    {
+     "ctx": {
+      "error": {}
+     },
+     "input": "   ",
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Value error, must not be blank",
+     "type": "value_error"
+    }
+   ]
+  },
+  "request": "POST /api/accounts {\"name\": \"   \"}",
+  "status": 422
+ },
+ {
+  "body": {
+   "detail": [
+    {
+     "ctx": {
+      "error": {}
+     },
+     "input": " ",
+     "loc": [
+      "body",
+      "currency"
+     ],
+     "msg": "Value error, must not be blank",
+     "type": "value_error"
+    }
+   ]
+  },
+  "request": "POST /api/accounts {\"currency\": \" \", \"name\": \"Altro Demo\"}",
+  "status": 422
+ },
+ {
+  "body": {
+   "detail": [
+    {
+     "input": {},
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  },
+  "request": "POST /api/accounts {}",
+  "status": 422
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "PATCH /api/accounts/7 {\"active\": false, \"name\": \"Rinominato Demo\"}",
+  "status": 200
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "PATCH /api/accounts/7 {\"account_type\": null, \"currency\": \"eur\"}",
+  "status": 200
+ },
+ {
+  "body": {
+   "detail": "Account not found"
+  },
+  "request": "PATCH /api/accounts/999 {\"name\": \"X\"}",
+  "status": 404
+ },
+ {
+  "body": [
+   {
+    "account_type": "credit_card",
+    "active": true,
+    "currency": "EUR",
+    "id": 3,
+    "name": "Carta Demo"
+   },
+   {
+    "account_type": "crypto",
+    "active": true,
+    "currency": "USD",
+    "id": 5,
+    "name": "Wallet Demo"
+   },
+   {
+    "account_type": "liquid",
+    "active": true,
+    "currency": "EUR",
+    "id": 1,
+    "name": "Conto Demo"
+   },
+   {
+    "account_type": "liquid",
+    "active": false,
+    "currency": "EUR",
+    "id": 7,
+    "name": "Rinominato Demo"
+   },
+   {
+    "account_type": "liquid",
+    "active": true,
+    "currency": "EUR",
+    "id": 2,
+    "name": "Risparmio Demo"
+   },
+   {
+    "account_type": "pension",
+    "active": true,
+    "currency": "EUR",
+    "id": 6,
+    "name": "Pensione Demo"
+   },
+   {
+    "account_type": "stocks",
+    "active": true,
+    "currency": "EUR",
+    "id": 4,
+    "name": "Broker Demo"
+   }
+  ],
+  "request": "GET /api/accounts",
+  "status": 200
+ },
+ {
+  "body": [
+   {
+    "account_type": "credit_card",
+    "active": true,
+    "currency": "EUR",
+    "id": 3,
+    "name": "Carta Demo"
+   },
+   {
+    "account_type": "crypto",
+    "active": true,
+    "currency": "USD",
+    "id": 5,
+    "name": "Wallet Demo"
+   },
+   {
+    "account_type": "liquid",
+    "active": true,
+    "currency": "EUR",
+    "id": 1,
+    "name": "Conto Demo"
+   },
+   {
+    "account_type": "liquid",
+    "active": true,
+    "currency": "EUR",
+    "id": 2,
+    "name": "Risparmio Demo"
+   },
+   {
+    "account_type": "pension",
+    "active": true,
+    "currency": "EUR",
+    "id": 6,
+    "name": "Pensione Demo"
+   },
+   {
+    "account_type": "stocks",
+    "active": true,
+    "currency": "EUR",
+    "id": 4,
+    "name": "Broker Demo"
+   }
+  ],
+  "request": "GET /api/accounts?active_only=true",
+  "status": 200
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "PUT /api/accounts/fx-rates/chf {\"rate\": 1.07}",
+  "status": 200
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "PUT /api/accounts/fx-rates/USD {\"rate\": 0.95}",
+  "status": 200
+ },
+ {
+  "body": {
+   "detail": [
+    {
+     "ctx": {
+      "error": {}
+     },
+     "input": 0,
+     "loc": [
+      "body",
+      "rate"
+     ],
+     "msg": "Value error, rate must be greater than 0",
+     "type": "value_error"
+    }
+   ]
+  },
+  "request": "PUT /api/accounts/fx-rates/GBP {\"rate\": 0}",
+  "status": 422
+ },
+ {
+  "body": {
+   "detail": [
+    {
+     "ctx": {
+      "error": {}
+     },
+     "input": -1,
+     "loc": [
+      "body",
+      "rate"
+     ],
+     "msg": "Value error, rate must be greater than 0",
+     "type": "value_error"
+    }
+   ]
+  },
+  "request": "PUT /api/accounts/fx-rates/GBP {\"rate\": -1}",
+  "status": 422
+ },
+ {
+  "body": [
+   {
+    "currency": "CHF",
+    "rate_to_base": 1.07,
+    "updated_at": "2026-11-15T12:00:00+00:00"
+   },
+   {
+    "currency": "USD",
+    "rate_to_base": 0.95,
+    "updated_at": "2026-11-15T12:00:00+00:00"
+   }
+  ],
+  "request": "GET /api/accounts/fx-rates",
+  "status": 200
+ }
+]

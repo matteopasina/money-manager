@@ -172,3 +172,93 @@ def sort_review_ties(review: dict) -> dict:
 def snapshot(request):
     group = Path(request.node.fspath).stem.removeprefix("test_golden_").removeprefix("test_")
     return Snapshot(group)
+
+
+# ── Network fakes: no test ever reaches the internet ──────────────────────────
+
+class FakeWeb:
+    """Canned HTTP responses by method + URL prefix, for httpx and urllib.
+    Several responses for one prefix are served in order; the last one repeats.
+    Any request without a canned response fails the test."""
+
+    def __init__(self):
+        self.routes: list[dict] = []
+        self.calls: list[dict] = []
+
+    def reset(self):
+        """Forget canned responses (keeps the call log)."""
+        self.routes.clear()
+        return self
+
+    def add(self, method, prefix, *, status=200, json=None, text=None, error=None):
+        self.routes.append({"method": method, "prefix": prefix, "status": status,
+                            "json": json, "text": text, "error": error})
+        return self
+
+    def _take(self, method, url):
+        matches = [r for r in self.routes if r["method"] == method and url.startswith(r["prefix"])]
+        if not matches:
+            raise AssertionError(f"unexpected {method} {url}")
+        route = matches[0]
+        if len(matches) > 1:
+            self.routes.remove(route)
+        return route
+
+    @staticmethod
+    def _body(route) -> bytes:
+        if route["text"] is not None:
+            return route["text"].encode()
+        return json.dumps(route["json"] if route["json"] is not None else {}).encode()
+
+    def httpx_call(self, method):
+        import httpx
+
+        def call(url, headers=None, params=None, json=None, timeout=None, **_kw):
+            entry = {"lib": "httpx", "method": method, "url": url}
+            if params is not None:
+                entry["params"] = dict(params)
+            if json is not None:
+                entry["json"] = json
+            entry["auth"] = bool(headers and str(headers.get("Authorization", "")).startswith("Bearer "))
+            self.calls.append(entry)
+            route = self._take(method, url)
+            if route["error"]:
+                raise route["error"]
+            return httpx.Response(route["status"], content=self._body(route),
+                                  headers={"content-type": "application/json"},
+                                  request=httpx.Request(method, url))
+        return call
+
+    def urlopen(self, req, timeout=None, **_kw):
+        import io as _io
+        import urllib.error
+        url = req if isinstance(req, str) else req.full_url
+        self.calls.append({"lib": "urllib", "method": "GET", "url": url})
+        route = self._take("GET", url)
+        if route["error"]:
+            raise route["error"]
+        if route["status"] >= 400:
+            raise urllib.error.HTTPError(url, route["status"], "error", {}, _io.BytesIO(self._body(route)))
+
+        class _Resp(_io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+        return _Resp(self._body(route))
+
+
+@pytest.fixture
+def fake_web(monkeypatch):
+    import time as _time
+    import urllib.request
+    import httpx
+    import stock_positions
+    web = FakeWeb()
+    monkeypatch.setattr(httpx, "get", web.httpx_call("GET"))
+    monkeypatch.setattr(httpx, "post", web.httpx_call("POST"))
+    monkeypatch.setattr(urllib.request, "urlopen", web.urlopen)
+    monkeypatch.setattr(stock_positions, "urlopen", web.urlopen)
+    monkeypatch.setattr(_time, "sleep", lambda _s: None)
+    return web
