@@ -7,7 +7,7 @@ from dateutil.relativedelta import relativedelta
 
 from backend import database as db
 from backend import assistant_tools
-from backend import finance_tools
+from backend.tools import finance as finance_tools
 from backend.domain import KeywordRule
 
 
@@ -25,7 +25,7 @@ def test_card_statement_breakdown_does_not_duplicate_bank_payment(client):
     card = db.add_account('Synthetic card', 'EUR', 'credit_card').id
     today = date.today().isoformat()
     add_tx(bank, today, -100, 'Bills', description='Synthetic card statement')
-    before = finance_tools.get_monthly_cash_flow({'months': 1})['months'][-1]
+    before = finance_tools.get_monthly_cash_flow(_c(), {'months': 1})['months'][-1]
     assert before['expenses'] - before['income'] == 100
 
     # Replace the aggregated expense with its purchases and refund. Both sides
@@ -44,8 +44,8 @@ def test_card_statement_breakdown_does_not_duplicate_bank_payment(client):
     assert frame['amount_base'].sum() == 120
     assert db.get_monthly_total_spend()[today[:7]] == 120
     assert sum(v.get(today[:7], 0) for v in db.get_monthly_spend_by_category().values()) == 120
-    assert finance_tools.get_spending_by_category({'months': 1})['total'] == 120
-    after = finance_tools.get_monthly_cash_flow({'months': 1})['months'][-1]
+    assert finance_tools.get_spending_by_category(_c(), {'months': 1})['total'] == 120
+    after = finance_tools.get_monthly_cash_flow(_c(), {'months': 1})['months'][-1]
     review = assistant_tools.monthly_review(today[:7])['summary']
     assert after['expenses'] == review['spending'] == 120
     assert after['income'] == review['income'] == 20
@@ -69,8 +69,8 @@ def test_all_spending_surfaces_agree_with_funding_trades_taxes_uncategorized_and
     expected_spend = 813
     total = db.get_monthly_total_spend()[today[:7]]
     per_category = db.get_monthly_spend_by_category()
-    chat = finance_tools.get_spending_by_category({'months': 1})
-    monthly = finance_tools.get_monthly_cash_flow({'months': 1})['months'][-1]
+    chat = finance_tools.get_spending_by_category(_c(), {'months': 1})
+    monthly = finance_tools.get_monthly_cash_flow(_c(), {'months': 1})['months'][-1]
     review = assistant_tools.monthly_review(today[:7])
     client.post('/api/budgets', json={'category_name': '__total__', 'monthly_amount': 1000})
     budget = client.get('/api/budgets').json()['total_budget']
@@ -125,7 +125,7 @@ def test_net_worth_trend_carries_older_accounts_into_lookback(client):
     db.upsert_balances([(a, str(today - relativedelta(months=13)), 100, 100),
                        (b, str(today - relativedelta(months=2)), 50, 50),
                        (b, str(today - relativedelta(months=1)), 60, 60)])
-    trend = finance_tools.get_net_worth_trend({'months': 3})['trend']
+    trend = finance_tools.get_net_worth_trend(_c(), {'months': 3})['trend']
     assert [row['net_worth'] for row in trend] == [150, 160]
 
 
@@ -211,3 +211,8 @@ def test_forecast_counts_calendar_gaps_as_months(client):
 def _tx():
     from backend import database as db
     return db.container().transactions
+
+
+def _c():
+    from backend import database as db
+    return db.container()

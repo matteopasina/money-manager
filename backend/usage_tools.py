@@ -11,7 +11,7 @@ Privacy rules enforced here, not just in the frontend:
   coordinates cannot be stored even if a caller tries;
 - pages are reduced to their path (no query string or fragment), numeric
   segments become ``:id``;
-- ``ui_events`` is hidden from run_sql/get_schema (see finance_tools) and no
+- ``ui_events`` is hidden from run_sql/get_schema (see tools/finance.py) and no
   chat/MCP tool reads it;
 - rows older than RETENTION_DAYS are deleted on startup and on every write;
 - the ``usage_tracking_enabled`` setting turns collection off server-side.

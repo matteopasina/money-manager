@@ -422,10 +422,10 @@ def test_assistant_tools_return_no_coordinates(imported):
 
 
 def test_run_sql_cannot_read_movement_tables(imported):
-    from backend import finance_tools
-    out = finance_tools.run_sql({"query": "SELECT lat, lon FROM movement_visits"})
+    from backend.tools import finance as finance_tools
+    out = finance_tools.run_sql(_c(), {"query": "SELECT lat, lon FROM movement_visits"})
     assert "error" in out
-    names = {t["name"] for t in finance_tools.get_schema({})["tables"]}
+    names = {t["name"] for t in finance_tools.get_schema(_c(), {})["tables"]}
     assert "movement_visits" not in names and "trip_flags" in names
 
 
@@ -639,3 +639,8 @@ def test_a_package_paid_on_a_return_day_goes_to_the_next_trip(tmp_db):
     by_start = {t["start_date"]: t for t in mt.trips(mt.Filters())}
     assert by_start["2026-04-10"]["travel_costs"] == []
     assert by_start["2026-04-20"]["travel_costs"][0]["kind"] == "pacchetto"
+
+
+def _c():
+    from backend import database as db
+    return db.container()

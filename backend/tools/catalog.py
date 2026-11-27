@@ -1,10 +1,16 @@
 """Every assistant tool, declared once (see tools/registry.py)."""
 from __future__ import annotations
 
-from backend import finance_tools, movement_tools, write_tools
+from backend import movement_tools, write_tools
+from backend.tools import finance as finance_tools
 from backend.tools.registry import REQUIRED, Param, Tool
 
 _DATE = "YYYY-MM-DD"
+
+
+def _legacy(fn):
+    """Handlers not yet taking the Container (they use the database facade)."""
+    return lambda _c, inputs: fn(inputs)
 
 
 def _int(name, default, description=None, **kw):
@@ -64,7 +70,7 @@ TOOLS: tuple[Tool, ...] = (
     Tool("create_category",
          "WRITE: Create a new category only after the user explicitly asks for or approves it. "
          "If a matching category already exists, returns it without creating a duplicate.",
-         write_tools.create_category,
+         _legacy(write_tools.create_category),
          (_str("name", "Category name", default=REQUIRED, required=True),
           _str("color", "Hex color, e.g. #6b7280", default="#6b7280"),
           _bool("is_income", "Whether this category is income", False),
@@ -73,7 +79,7 @@ TOOLS: tuple[Tool, ...] = (
     Tool("create_keyword_rule",
          "WRITE: Create a keyword rule only after the user explicitly asks for or approves it. "
          "The category must already exist.",
-         write_tools.create_keyword_rule,
+         _legacy(write_tools.create_keyword_rule),
          (_str("keyword", "Keyword to match in transaction text", default=REQUIRED,
                required=True),
           _str("category_name", "Existing category name", default=REQUIRED,
@@ -83,7 +89,7 @@ TOOLS: tuple[Tool, ...] = (
          mcp_description="Create a keyword-to-category rule after the user asks for it."),
     Tool("update_transaction_category",
          "WRITE: Update one transaction category only after the user explicitly asks for or approves it.",
-         write_tools.update_transaction_category,
+         _legacy(write_tools.update_transaction_category),
          (_int("transaction_id", REQUIRED, "Transaction id", required=True),
           _str("category_name", "Existing category name", default=REQUIRED,
                required=True)),
@@ -91,7 +97,7 @@ TOOLS: tuple[Tool, ...] = (
     Tool("create_budget",
          "WRITE: Create a monthly budget only after the user explicitly asks for or approves it. "
          "Category must be an existing expense category, or __total__ for all spending.",
-         write_tools.create_budget,
+         _legacy(write_tools.create_budget),
          (_str("category_name", "Existing expense category name or __total__",
                default=REQUIRED, required=True),
           Param("monthly_amount", "number", "Budget amount in base currency, greater than 0", required=True,
@@ -101,21 +107,21 @@ TOOLS: tuple[Tool, ...] = (
          mcp_description="Create a monthly budget for an existing expense category."),
     Tool("preview_reapply_keyword_rules",
          "Preview category changes from matching keyword rules. Unmatched transactions keep their existing category.",
-         write_tools.preview_reapply_keyword_rules,
+         _legacy(write_tools.preview_reapply_keyword_rules),
          (_int("limit", 20, "Maximum sample rows to return"),),
          mcp_description="Preview changes from matching rules; unmatched categories are preserved."),
     Tool("reapply_keyword_rules",
          "WRITE: Apply matching keyword rules only after showing preview_reapply_keyword_rules "
          "and receiving explicit user approval. Unmatched transactions keep their existing category. "
          "Must pass confirm=true.",
-         write_tools.reapply_keyword_rules,
+         _legacy(write_tools.reapply_keyword_rules),
          (_bool("confirm", "Must be true after explicit user approval", False, required=True),),
          mcp_description="Apply matching rules after preview approval; preserve unmatched categories."),
     Tool("get_movement_summary",
          "Where the user went (Google Timeline import), aggregated by country, region or city: visits, "
          "time spent, km per transport mode, first/last date, spending linked to places by day, and long "
          "trips between cities. No coordinates are returned.",
-         movement_tools.get_movement_summary,
+         _legacy(movement_tools.get_movement_summary),
          (_str("level", default="country", enum=("country", "region", "city")),
           _str("date_from", _DATE), _str("date_to", _DATE),
           Param("modes", "array", "Transport modes, e.g. IN_PASSENGER_VEHICLE, FLYING, IN_TRAIN",
@@ -127,25 +133,25 @@ TOOLS: tuple[Tool, ...] = (
     Tool("get_trips",
          "Trips: runs of consecutive days spent away from the home active at the time, with countries, "
          "cities, km per mode and on-the-spot spending (food, groceries, transport, entertainment) during those days.",
-         movement_tools.get_trips,
+         _legacy(movement_tools.get_trips),
          (_str("date_from", _DATE), _str("date_to", _DATE), _int("limit", 20)),
          mcp_description="Trips away from home (home changes over time) with countries, km and total spending."),
     Tool("get_movement_highlights",
          "Headline travel facts for a period: countries/cities visited, km and Earth laps, days away and abroad, "
          "longest trip, farthest place, favourite city away from home, new countries, spending abroad.",
-         movement_tools.get_movement_highlights,
+         _legacy(movement_tools.get_movement_highlights),
          (_str("date_from", _DATE), _str("date_to", _DATE)),
          mcp_description="Headline travel facts for a period (countries, km, longest trip, farthest place, "
                          "spending abroad)."),
     Tool("get_fuel_report",
          "Monthly fuel reconciliation: car km from the Timeline vs fuel spending, estimated litres from the "
          "national average price, l/100 km, € per 100 km and months flagged 'check'.",
-         movement_tools.get_fuel_report,
+         _legacy(movement_tools.get_fuel_report),
          (_int("year", 0), _bool("exclude_flags", "Exclude trip flags (rental cars, taxis). Default true", True)),
          mcp_description="Monthly car km vs fuel spending, estimated litres, l/100 km and months to check."),
     Tool("get_trip_flag_suggestions",
          "Suggested date ranges abroad whose car km are probably not the user's own car, plus existing flags.",
-         movement_tools.get_trip_flag_suggestions,
+         _legacy(movement_tools.get_trip_flag_suggestions),
          mcp_description="Suggested not-my-car date ranges (abroad with car km) and existing trip flags."),
 )
 

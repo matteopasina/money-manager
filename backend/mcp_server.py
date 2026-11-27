@@ -17,10 +17,21 @@ from backend.container import Container
 from backend.tools.catalog import TOOLS
 from backend.tools.registry import mcp_function
 
-db.configure(Container(Settings.from_env()))
+_container: Container | None = None
+
+
+def container() -> Container:
+    """Built on the first tool call, so importing this module opens no database."""
+    global _container
+    if _container is None:
+        _container = Container(Settings.from_env())
+        db.configure(_container)
+    return _container
+
+
 mcp = FastMCP("money-manager")
 for _tool in TOOLS:
-    mcp.add_tool(mcp_function(_tool), name=_tool.name, description=_tool.mcp_description or _tool.description)
+    mcp.add_tool(mcp_function(_tool, container), name=_tool.name, description=_tool.mcp_description or _tool.description)
 
 
 if __name__ == "__main__":

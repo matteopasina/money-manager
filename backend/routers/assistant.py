@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from backend import database as db
 from backend import assistant_tools
-from backend import finance_tools
+from backend.tools import finance as finance_tools
 
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
 
@@ -138,11 +138,11 @@ def _ai_insights(fallback: list[Insight]) -> list[Insight] | None:
         import litellm
         litellm.suppress_debug_info = True
         context = {
-            "net_worth": finance_tools.get_net_worth_summary({}),
-            "balances": finance_tools.get_account_balances({}),
-            "spending": finance_tools.get_spending_by_category({"months": 3}),
-            "cash_flow": finance_tools.get_monthly_cash_flow({"months": 4}),
-            "trend": finance_tools.get_net_worth_trend({"months": 6}),
+            "net_worth": finance_tools.get_net_worth_summary(db.container(), {}),
+            "balances": finance_tools.get_account_balances(db.container(), {}),
+            "spending": finance_tools.get_spending_by_category(db.container(), {"months": 3}),
+            "cash_flow": finance_tools.get_monthly_cash_flow(db.container(), {"months": 4}),
+            "trend": finance_tools.get_net_worth_trend(db.container(), {"months": 6}),
             "fallback_insights": [i.model_dump() for i in fallback],
         }
         messages = [

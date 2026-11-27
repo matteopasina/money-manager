@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from backend import finance_tools
+from backend.tools import finance as finance_tools
 from backend import usage_tools
 
 FRONTEND_SRC = Path(__file__).resolve().parents[2] / "frontend" / "src"
@@ -123,15 +123,15 @@ def test_batch_size_is_capped(client):
 
 def test_ui_events_hidden_from_sql_tools(tmp_db):
     usage_tools.record_events([ev()])
-    schema = finance_tools.get_schema({})
+    schema = finance_tools.get_schema(_c(), {})
     assert "ui_events" not in {t["name"] for t in schema["tables"]}
     for q in ("SELECT * FROM ui_events", "WITH x AS (SELECT page FROM UI_EVENTS) SELECT * FROM x"):
-        assert "not accessible" in finance_tools.run_sql({"query": q})["error"]
+        assert "not accessible" in finance_tools.run_sql(_c(), {"query": q})["error"]
 
 
 def test_no_chat_or_mcp_tool_reads_usage():
     backend = Path(__file__).resolve().parents[1]
-    for name in ("routers/chat.py", "mcp_server.py", "finance_tools.py", "write_tools.py", "movement_tools.py",
+    for name in ("routers/chat.py", "mcp_server.py", "tools/finance.py", "write_tools.py", "movement_tools.py",
                  "tools/catalog.py", "tools/registry.py"):
         source = (backend / name).read_text()
         assert not re.search(r"(from|join)\s+ui_events", source, re.I) and "usage_tools" not in source, name
@@ -150,3 +150,8 @@ def test_frontend_track_ids_are_in_the_catalog():
     assert actions, "no data-track attributes found"
     assert actions <= set(usage_tools.ACTIONS), actions - set(usage_tools.ACTIONS)
     assert forms <= set(usage_tools.FORMS), forms - set(usage_tools.FORMS)
+
+
+def _c():
+    from backend import database as db
+    return db.container()

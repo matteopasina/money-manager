@@ -1,5 +1,11 @@
 import os
+import tempfile
+
 import pytest
+
+# Safety net: anything that builds a container from the environment during the
+# tests gets a throwaway path, never ./finances.db.
+os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(prefix="fuoco-tests-"), "unused.db")
 
 
 def use_database(monkeypatch, path: str):
@@ -11,6 +17,8 @@ def use_database(monkeypatch, path: str):
     container = Container(Settings(db_path=path))
     monkeypatch.setitem(app.state._state, "container", container)
     monkeypatch.setattr(db, "_container", container)
+    from backend import mcp_server
+    monkeypatch.setattr(mcp_server, "_container", container)
     return container
 
 

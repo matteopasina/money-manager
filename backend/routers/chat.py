@@ -78,7 +78,7 @@ def chat(body: ChatRequest, c: Ctr):
             ]
             messages.append({"role": "assistant", "content": msg.content, "tool_calls": tool_call_dicts})
             for tc in msg.tool_calls:
-                result = run_for_chat(catalog.BY_NAME, tc.function.name, json.loads(tc.function.arguments or "{}"))
+                result = run_for_chat(catalog.BY_NAME, c, tc.function.name, json.loads(tc.function.arguments or "{}"))
                 messages.append({"role": "tool", "tool_call_id": tc.id, "content": result})
         else:
             answer = msg.content or ""
