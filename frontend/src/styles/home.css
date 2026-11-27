@@ -7,16 +7,16 @@
 .home-slot > * { width: 100%; margin: 0; }
 .home-slot-wide { grid-column: 1; }
 .home-slot-side { grid-column: 2; }
-.home-panel { border: 1px solid var(--border-soft); background: var(--bg-card); border-radius: var(--radius-card); padding: 26px; }
+.home-panel { border: var(--card-border-width) solid var(--card-border); background: var(--bg-card); border-radius: var(--radius-card); padding: 26px; box-shadow: var(--card-shadow); -webkit-backdrop-filter: var(--card-backdrop); backdrop-filter: var(--card-backdrop); }
 .home-panel h2, .portfolio-panel h2 { font-family: var(--font-display); font-size: 24px; font-weight: 500; letter-spacing: -0.03em; }
 .panel-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
 .panel-heading a { color: inherit; font-size: 12px; text-decoration: none; }
 .home-caption, .eyebrow { color: var(--ink-faint); font-size: 12px; line-height: 1.6; }
-.eyebrow { letter-spacing: 0.07em; text-transform: uppercase; font-size: 11px; }
+.eyebrow { letter-spacing: 0.07em; text-transform: uppercase; font-size: 12px; }
 .home-text-link { display: inline-flex; align-items: center; min-height: 40px; margin-top: 12px; color: var(--link); font-size: 13px; text-decoration: none; }
 .home-welcome { display: flex; flex-direction: column; justify-content: center; gap: 20px; }
 .home-welcome .btn { align-self: flex-start; }
-.portfolio-panel { background: var(--hero-bg); color: var(--hero-text); border-radius: var(--radius-card); padding: 28px; display: flex; flex-direction: column; }
+.portfolio-panel { background: var(--hero-bg); color: var(--hero-text); border-radius: var(--radius-hero); box-shadow: var(--shadow-hero); padding: 28px; display: flex; flex-direction: column; }
 .home-page .portfolio-panel h2, .portfolio-panel h2 { color: var(--hero-text); }
 .portfolio-panel .panel-heading { margin-bottom: 12px; }
 .portfolio-panel .panel-heading a { color: var(--hero-muted); }
@@ -28,13 +28,13 @@
 .portfolio-chart { margin: 20px 0; color: var(--hero-gain); }
 .portfolio-chart svg { width: 100%; max-height: 140px; display: block; }
 .portfolio-guide { stroke: var(--hero-divider); stroke-width: 0.5; }
-.portfolio-dates { display: flex; justify-content: space-between; margin-top: 5px; color: var(--hero-muted); font-size: 11px; }
+.portfolio-dates { display: flex; justify-content: space-between; margin-top: 5px; color: var(--hero-muted); font-size: 12px; }
 .portfolio-allocation { display: flex; align-items: end; gap: 24px; flex-wrap: wrap; margin-top: auto; padding-top: 12px; }
 .portfolio-allocation > div { display: grid; gap: 5px; }
 .portfolio-allocation span { color: var(--hero-muted); font-size: 12px; }
 .portfolio-allocation strong { font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .portfolio-allocation a { color: var(--hero-text); font-size: 12px; margin-left: auto; padding: 10px 0; }
-.portfolio-method { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--hero-divider); color: var(--hero-muted); font-size: 11px; line-height: 1.6; }
+.portfolio-method { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--hero-divider); color: var(--hero-muted); font-size: 12px; line-height: 1.6; }
 .portfolio-method summary, .month-method summary { cursor: pointer; min-height: 24px; }
 .portfolio-note { font-size: 12px; color: var(--hero-muted); margin: 24px 0; }
 .month-panel select { width: auto; max-width: 100%; padding: 5px 8px; min-height: 36px; font-size: 12px; }
@@ -44,7 +44,7 @@
 .month-trajectory { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
 .month-trajectory > span { min-width: 0; }
 .month-trajectory strong { display: block; font-size: 19px; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
-.month-method { color: var(--ink-faint); font-size: 11px; line-height: 1.6; margin-top: 12px; }
+.month-method { color: var(--ink-faint); font-size: 12px; line-height: 1.6; margin-top: 12px; }
 .month-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--border-soft); margin-top: 20px; padding-top: 16px; display: grid; gap: 10px; }
 .month-ledger > div { display: grid; gap: 3px; }
 .month-ledger dt { font-size: 13px; }
@@ -70,8 +70,8 @@
 .suggested-question { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: none; border: 0; padding: 8px 0; text-align: left; color: var(--link); font: inherit; font-size: 13px; cursor: pointer; }
 .ask-input { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 30px; padding: 5px 6px 5px 14px; }
 .ask-input input { border: 0; background: transparent; min-width: 0; padding: 8px 0; }
-.ask-input button { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; background: var(--ink); color: var(--bg-card); border: 0; border-radius: 50%; cursor: pointer; }
-.home-data-note { color: var(--ink-faint); font-size: 11px; line-height: 1.6; margin: 22px 0 0; }
+.ask-input button { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; background: var(--button-primary-bg); color: var(--button-primary-text); border: 0; border-radius: 50%; cursor: pointer; }
+.home-data-note { color: var(--ink-faint); font-size: 12px; line-height: 1.6; margin: 22px 0 0; }
 .home-data-note a { color: var(--link); }
 @media (max-width: 1100px) {
   .home-grid { grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: 16px; }

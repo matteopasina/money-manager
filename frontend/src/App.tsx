@@ -1,17 +1,19 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, NavLink, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { PixelFlame, PixelNavIcon, PixelVisitor } from './components/arcade/PixelArt'
-import { Menu, X } from 'lucide-react'
-import { primaryNavigation, settingsNavigation, wealthSections, activitySections, settingsSections, legacyDestinations, navigationOwner } from './navigation/config'
+import { MoreHorizontal, X } from 'lucide-react'
+import { primaryNavigation, settingsNavigation, mobileTabs, wealthSections, activitySections, settingsSections, legacyDestinations, navigationOwner } from './navigation/config'
 import LegacyRedirect from './navigation/LegacyRedirect'
 import SectionLayout from './components/workspace/SectionLayout'
 import { ThemeProvider } from './ThemeContext'
 import fuocoLogo from './assets/fuoco-logo.png'
-import fuocoWordmark from './assets/fuoco-wordmark.png'
+import UsageTracker from './usage/UsageTracker'
 import './styles/globals.css'
 import './styles/workspace.css'
 import './styles/home.css'
 import './styles/arcade.css'
+import './styles/themes.css'
+import './styles/redesign.css'
 import LoadingSpinner from './components/LoadingSpinner'
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const FinancialHelper = lazy(() => import('./pages/FinancialHelper'))
@@ -29,8 +31,15 @@ const Accounts = lazy(() => import('./pages/Accounts'))
 const Categories = lazy(() => import('./pages/Categories'))
 const Connections = lazy(() => import('./pages/Connections'))
 const Preferences = lazy(() => import('./pages/Preferences'))
+const Usage = lazy(() => import('./pages/Usage'))
 
 const DesignSystem = lazy(() => import('./pages/DesignSystem'))
+
+/** Live text instead of a PNG: follows the theme's display font and colours (the PNG
+ *  carried a cream background that showed as a box in dark mode). */
+function Wordmark({ className }: { className: string }) {
+  return <span className={`brand-wordmark ${className}`}>FUOC<span className="brand-wordmark-o">O</span></span>
+}
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const location = useLocation()
@@ -38,7 +47,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return <>
     <div className="nav-brand">
       <img className="nav-brand-mark" src={fuocoLogo} alt="" />
-      <img className="nav-brand-wordmark" src={fuocoWordmark} alt="FUOCO" /><span className="arcade-brand"><PixelFlame /><span>fuoco</span></span>
+      <Wordmark className="nav-brand-wordmark" /><span className="arcade-brand"><PixelFlame /><span>fuoco</span></span>
     </div>
     <div className="nav-primary">{primaryNavigation.map(({ to, icon: Icon, label }) =>
       <Link key={to} to={to} onClick={onNavigate} aria-current={owner?.to === to ? 'page' : undefined} className={`nav-link${owner?.to === to ? ' active' : ''}`}>
@@ -63,7 +72,9 @@ export function AppShell() {
     setMobileNavOpen(false)
   }
 
-  const currentLabel = location.pathname === '/import' ? 'Importa dati' : navigationOwner(location.pathname, location.search)?.label ?? 'FUOCO'
+  const owner = navigationOwner(location.pathname, location.search)
+  const currentLabel = location.pathname === '/import' ? 'Importa dati' : owner?.label ?? 'FUOCO'
+  const moreActive = !!owner && !mobileTabs.some(tab => tab.to === owner.to)
 
   useEffect(() => { main.current?.scrollTo?.({ top: 0 }) }, [location.pathname])
 
@@ -102,20 +113,9 @@ export function AppShell() {
       <header className="mobile-topbar" inert={mobileNavOpen}>
         <div className="mobile-brand">
           <img className="mobile-brand-mark" src={fuocoLogo} alt="" />
-          <img className="mobile-brand-wordmark" src={fuocoWordmark} alt="FUOCO" /><span className="arcade-brand"><PixelFlame /><span>fuoco</span></span>
+          <Wordmark className="mobile-brand-wordmark" /><span className="arcade-brand"><PixelFlame /><span>fuoco</span></span>
         </div>
         <div className="mobile-route-label">{currentLabel}</div>
-        <button
-          type="button"
-          className="mobile-menu-button"
-          aria-label={mobileNavOpen ? 'Chiudi navigazione' : 'Apri navigazione'}
-          ref={menuButton}
-          aria-controls="mobile-navigation"
-          aria-expanded={mobileNavOpen}
-          onClick={() => setMobileNavOpen(open => !open)}
-        >
-          {mobileNavOpen ? <X size={19} /> : <Menu size={19} />}
-        </button>
       </header>
 
       <nav className="sidebar" aria-label="Navigazione principale" inert={mobileNavOpen}>
@@ -133,11 +133,21 @@ export function AppShell() {
         className="mobile-sidebar open"
         role="dialog"
         aria-modal="true"
-        aria-label="Navigazione"
+        aria-label="Altre sezioni"
       >
         <button className="mobile-menu-button drawer-close" aria-label="Chiudi navigazione" onClick={closeMobileNav}><X size={19} /></button>
         <nav aria-label="Navigazione mobile"><Sidebar onNavigate={closeMobileNav} /></nav>
       </div>}
+
+      <nav className="bottom-tabs" aria-label="Navigazione rapida" inert={mobileNavOpen}>
+        {mobileTabs.map(({ to, icon: Icon, label }) => <Link key={to} to={to} className={`bottom-tab${owner?.to === to ? ' active' : ''}`} aria-current={owner?.to === to ? 'page' : undefined}>
+          <Icon size={21} aria-hidden="true" /><span>{label}</span>
+        </Link>)}
+        <button type="button" ref={menuButton} data-track="nav.more" className={`bottom-tab${moreActive ? ' active' : ''}`}
+          aria-controls="mobile-navigation" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(true)}>
+          <MoreHorizontal size={21} aria-hidden="true" /><span>Altro</span>
+        </button>
+      </nav>
 
       <main ref={main} className="main-content" inert={mobileNavOpen}>
         <Suspense fallback={<LoadingSpinner />}><Routes>
@@ -163,12 +173,13 @@ export function AppShell() {
             <Route path="/settings/connections" element={<Connections embedded />} />
             <Route path="/settings/currencies" element={<Accounts mode="currencies" embedded />} />
             <Route path="/settings/preferences" element={<Preferences embedded />} />
+            <Route path="/settings/usage" element={<Usage />} />
           </Route>
           <Route path="/import" element={<Import />} />
           <Route path="/budgets" element={<Budgets />} />
           <Route path="/movements" element={<Movements />} />
           {Object.entries(legacyDestinations).map(([from, to]) => <Route key={from} path={from} element={<LegacyRedirect to={to} />} />)}
-          <Route path="*" element={<div className="card"><h1>Pagina non trovata</h1><NavLink to="/dashboard">Torna al tuo quadro →</NavLink></div>} />
+          <Route path="*" element={<div className="card empty-state"><h1>Pagina non trovata</h1><p>Il link potrebbe essere vecchio o sbagliato.</p><NavLink className="btn btn-primary" to="/dashboard">Torna al tuo quadro</NavLink></div>} />
         </Routes></Suspense>
       </main>
     </div>
@@ -179,6 +190,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
+        <UsageTracker />
         <AppShell />
       </BrowserRouter>
     </ThemeProvider>

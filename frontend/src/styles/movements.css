@@ -12,7 +12,7 @@
 .time-slider input[type="range"]::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg-card); cursor: pointer; }
 .time-slider::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--border); }
 .movements-chip { display: inline-flex; align-items: center; gap: 0.3rem; border: 1px solid var(--border); background: var(--bg-card); color: var(--ink-soft); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: var(--text-xs); cursor: pointer; font-family: inherit; }
-.movements-chip.active { background: var(--ink); color: var(--bg-card); border-color: var(--ink); }
+.movements-chip.active { background: var(--nav-active-bg); color: var(--nav-active-text); border-color: var(--nav-active-bg); }
 .movements-chip button { background: none; border: 0; color: inherit; cursor: pointer; padding: 0; }
 .link-button { background: none; border: 0; color: var(--link, var(--accent)); cursor: pointer; font: inherit; font-size: var(--text-xs); text-decoration: underline; padding: 0; }
 
@@ -26,10 +26,10 @@
 .movements-warning { color: var(--accent-amber); }
 .movements-canvas-wrap { position: relative; height: min(72vh, 720px); min-height: 380px; border-radius: 10px; overflow: hidden; background: var(--bg-inset); }
 .movements-canvas-wrap .globe-canvas { position: absolute; inset: 0; }
-.globe-canvas .maplibregl-ctrl-attrib { font-size: 10px; }
+.globe-canvas .maplibregl-ctrl-attrib { font-size: 12px; }
 .globe-popup .maplibregl-popup-content { background: var(--bg-card); color: var(--ink); border: 1px solid var(--border); border-radius: 8px; padding: 0.35rem 0.6rem; font-size: var(--text-xs); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
 .globe-popup .maplibregl-popup-tip { display: none; }
-.globe-place-label { background: var(--bg-card); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; font-size: 11px; font-weight: 600; white-space: nowrap; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+.globe-place-label { background: var(--bg-card); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
 .flat-map { width: 100%; height: 100%; display: block; }
 .flat-map-sea { fill: var(--bg-inset); }
 .flat-map-land { fill: var(--bg-chip); stroke: var(--border); stroke-width: 0.4; }
@@ -79,9 +79,9 @@
 .fuel-table tbody tr[tabindex] { cursor: pointer; }
 .fuel-table tbody tr:hover, .fuel-table tbody tr.selected { background: var(--bg-active); }
 .fuel-row-check td:first-child { box-shadow: inset 3px 0 0 var(--accent-amber); }
-.fuel-badge-check { background: var(--accent-amber); color: var(--bg-card); margin-right: 0.25rem; }
+.fuel-badge-check { background: var(--accent-amber); color: var(--bg); margin-right: 0.25rem; }
 .fuel-badge-abroad { background: var(--bg-chip); color: var(--ink-soft); }
-.fuel-checks { color: var(--ink-faint); font-size: 10.5px; white-space: normal; }
+.fuel-checks { color: var(--ink-faint); font-size: 12px; white-space: normal; }
 .fuel-price-edit { display: inline-flex; gap: 0.25rem; }
 .fuel-controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; font-size: var(--text-sm); }
 .flags-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: var(--text-sm); }

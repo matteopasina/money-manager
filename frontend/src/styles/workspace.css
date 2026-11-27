@@ -4,7 +4,7 @@
 .nav-link { min-height: 48px; padding: 12px; gap: 14px; }
 .nav-link.active { background: var(--bg-active); color: var(--ink); }
 .nav-footer { padding: 16px; margin-top: auto; border-top: 1px solid var(--border-soft); }
-.nav-footer p { font-size: 11px; line-height: 1.5; color: var(--ink-faint); padding: 20px 12px 0; }
+.nav-footer p { font-size: 12px; line-height: 1.5; color: var(--ink-faint); padding: 20px 12px 0; }
 .mobile-sidebar > nav { display: flex; flex: 1; min-height: 0; flex-direction: column; }
 .workspace-page { max-width: 1440px; margin: 0 auto; }
 .workspace-header h1, .home-header h1 { font-family: var(--font-display); font-weight: 500; }
@@ -12,7 +12,7 @@
 .section-navigation { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 18px; margin-bottom: 28px; border-bottom: 1px solid var(--border); }
 .section-link { padding: 10px 16px; border-radius: 8px; color: var(--ink-muted); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .section-link:hover { background: var(--bg-chip); color: var(--ink); }
-.section-link.active { background: var(--ink); color: var(--bg-card); }
+.section-link.active { background: var(--nav-active-bg); color: var(--nav-active-text); }
 .workspace-content h2 { color: var(--ink); font-size: 20px; }
 .workspace-stack { display: grid; gap: 28px; }
 .workspace-stack > * { min-width: 0; }
@@ -57,8 +57,6 @@
 }
 .category-rule-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .category-rule-toolbar > div { display: flex; flex-wrap: wrap; gap: 8px; }
-[data-theme="dark"] .nav-brand-wordmark,
-[data-theme="dark"] .mobile-brand-wordmark { filter: grayscale(1) invert(1); mix-blend-mode: screen; }
 
 /* "Saldi da aggiornare" checklist (StaleBalancesPanel) */
 .stale-panel { margin-bottom: 4px; border-left: 3px solid var(--accent-amber); scroll-margin-top: 24px; }

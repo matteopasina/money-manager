@@ -11,6 +11,14 @@ export const primaryNavigation = [
   { to: '/financial-helper', icon: Sparkles, label: 'Assistente' },
 ]
 export const settingsNavigation = [{ to: '/settings', icon: Settings, label: 'Impostazioni' }]
+// Phones get a bottom tab bar: the four most-used areas plus "Altro" (skill: bottom-nav ≤ 5).
+// Usage data (Impostazioni → Utilizzo) should decide which four belong here.
+export const mobileTabs = [
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Quadro' },
+  { to: '/transactions', icon: Receipt, label: 'Movimenti' },
+  { to: '/wealth', icon: Wallet, label: 'Patrimonio' },
+  { to: '/budgets', icon: PiggyBank, label: 'Budget' },
+]
 export const wealthSections = [
   { to: '/wealth', label: 'Vista d’insieme', end: true },
   { to: '/wealth/accounts', label: 'Conti e saldi' },
@@ -24,6 +32,7 @@ export const settingsSections = [
   { to: '/settings/connections', label: 'Connessioni' },
   { to: '/settings/currencies', label: 'Valute e cambi' },
   { to: '/settings/preferences', label: 'Preferenze' },
+  { to: '/settings/usage', label: 'Utilizzo' },
 ]
 export const futureSections = [
   { to: '/projections', label: 'Previsioni', end: true },

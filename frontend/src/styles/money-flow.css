@@ -23,7 +23,7 @@
 .flow-branch:hover .flow-category-name, .flow-branch:focus-visible .flow-category-name { text-decoration: underline; text-underline-offset: 4px; }
 .flow-branch:focus-visible { outline: none; }
 .flow-branch:focus-visible .flow-target { stroke: var(--ink); stroke-width: 2px; }
-.flow-bottom-note { padding-top: 16px; border-top: 1px solid var(--border-soft); font-size: 11px; color: var(--ink-faint); line-height: 1.6; }
+.flow-bottom-note { padding-top: 16px; border-top: 1px solid var(--border-soft); font-size: 12px; color: var(--ink-faint); line-height: 1.6; }
 .flow-compact { display: none; }
 @container (max-width: 480px) {
   .flow-map { display: none; }
