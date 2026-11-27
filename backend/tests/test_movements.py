@@ -10,6 +10,15 @@ import logging
 
 import pytest
 
+from backend.services.movements import core as mt_core
+from backend.services.movements import tools as mt_tools
+from backend.services.movements import travel as mt_trips
+
+
+def _c():
+    from backend import database as db
+    return db.container()
+
 # Invented points (public city centres, slightly offset).
 MILANO = (45.4650, 9.1880)
 MILANO_B = (45.4800, 9.2100)
@@ -156,22 +165,22 @@ def test_offline_geo_hierarchy():
 
 
 def test_grid_fallback_when_names_missing():
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     key, name = mt.group_key("region", "", "", "", 10.2, 20.7)
     assert key == "cell:region:10:20" and name == "Zona senza nome"
     assert mt.level_of_key(key) == "region"
 
 
 def test_level_for_zoom():
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     assert [mt.level_for_zoom(z) for z in (1, 4, 7, 12)] == ["country", "region", "city", "place"]
 
 
 # ── Aggregations ──────────────────────────────────────────────────────────────
 
 def test_country_level_aggregates(imported):
-    from backend import movement_tools as mt
-    view = mt.map_view("country", mt.Filters())
+    from backend.services import movements as mt
+    view = mt.map_view(_c(), "country", mt.Filters())
     by = {b["key"]: b for b in view["bubbles"]}
     assert set(by) == {"country:IT", "country:NO"}
     it = by["country:IT"]
@@ -187,46 +196,46 @@ def test_country_level_aggregates(imported):
 
 
 def test_region_city_place_levels_and_bbox(imported):
-    from backend import movement_tools as mt
-    regions = {b["name"] for b in mt.map_view("region", mt.Filters())["bubbles"]}
+    from backend.services import movements as mt
+    regions = {b["name"] for b in mt.map_view(_c(), "region", mt.Filters())["bubbles"]}
     assert {"Lombardy", "Lazio"} <= regions
-    cities = mt.map_view("city", mt.Filters(bbox=(8.0, 44.0, 10.0, 46.0)))["bubbles"]
+    cities = mt.map_view(_c(), "city", mt.Filters(bbox=(8.0, 44.0, 10.0, 46.0)))["bubbles"]
     assert len(cities) == 1 and cities[0]["visits"] == 2      # only Milan inside the box
-    place = mt.map_view("place", mt.Filters(bbox=(9.0, 45.0, 9.5, 46.0)))
+    place = mt.map_view(_c(), "place", mt.Filters(bbox=(9.0, 45.0, 9.5, 46.0)))
     assert {p["key"] for p in place["places"]} == {"place:45.465,9.188", "place:45.480,9.210"}
     assert place["heat"] and all({"lat", "lon", "w"} <= set(h) for h in place["heat"])
 
 
 def test_mode_and_date_filters(imported):
-    from backend import movement_tools as mt
-    view = mt.map_view("country", mt.Filters(modes=["FLYING"]))
+    from backend.services import movements as mt
+    view = mt.map_view(_c(), "country", mt.Filters(modes=["FLYING"]))
     it = next(b for b in view["bubbles"] if b["key"] == "country:IT")
     assert it["km_by_mode"] == {"FLYING": 2000.0}
-    march5 = mt.map_view("country", mt.Filters(date_from="2026-03-05", date_to="2026-03-06"))
+    march5 = mt.map_view(_c(), "country", mt.Filters(date_from="2026-03-05", date_to="2026-03-06"))
     assert {b["key"] for b in march5["bubbles"] if b["visits"]} == {"country:NO"}
 
 
 def test_selection_polygon_totals(imported):
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     box = [[8.0, 44.0], [13.0, 44.0], [13.0, 41.0], [8.0, 41.0], [8.0, 46.0]]
     lasso = [[8.0, 46.0], [13.0, 46.0], [13.0, 41.0], [8.0, 41.0], [8.0, 46.0]]
-    out = mt.selection(mt.Filters(polygon=lasso))
+    out = mt.selection(_c(), mt.Filters(polygon=lasso))
     assert out["visits"] == 3
     assert out["km_by_mode"]["IN_PASSENGER_VEHICLE"] == 575.0
-    assert mt.selection(mt.Filters(polygon=box))["visits"] < 3
+    assert mt.selection(_c(), mt.Filters(polygon=box))["visits"] < 3
 
 
 def test_routes_only_for_short_ranges(imported):
-    from backend import movement_tools as mt
-    assert mt.routes(mt.Filters(date_from="2026-01-01", date_to="2026-03-31"))["limited"] is True
-    short = mt.routes(mt.Filters(date_from="2026-03-01", date_to="2026-03-10"))
+    from backend.services import movements as mt
+    assert mt.routes(_c(), mt.Filters(date_from="2026-01-01", date_to="2026-03-31"))["limited"] is True
+    short = mt.routes(_c(), mt.Filters(date_from="2026-03-01", date_to="2026-03-10"))
     assert short["limited"] is False and len(short["lines"]) == 4
 
 
 def test_arc_detail_lists_trips(imported):
-    from backend import movement_tools as mt
-    arc = next(a for a in mt.map_view("country", mt.Filters())["arcs"] if "FLYING" in a["modes"])
-    detail = mt.arc_detail(arc["key"], mt.Filters())
+    from backend.services import movements as mt
+    arc = next(a for a in mt.map_view(_c(), "country", mt.Filters())["arcs"] if "FLYING" in a["modes"])
+    detail = mt.arc_detail(_c(), arc["key"], mt.Filters())
     assert detail["count"] == 1 and detail["trips"][0]["mode"] == "FLYING"
 
 
@@ -234,7 +243,7 @@ def test_arc_detail_lists_trips(imported):
 
 def test_transactions_assigned_to_place_of_the_day(imported, tmp_db):
     from backend import database as db
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     acc = _account(db)
     _tx(db, acc, "2026-03-02", "Trattoria", -40, "Food")       # Rome day (9h vs 1h Milan)
     _tx(db, acc, "2026-03-01", "Supermercato", -25, "Groceries")
@@ -242,19 +251,19 @@ def test_transactions_assigned_to_place_of_the_day(imported, tmp_db):
     _tx(db, acc, "2026-03-02", "Giroconto", -500, "Transfer")  # transfers are not spending
     _tx(db, acc, "2026-03-20", "No timeline day", -10, "Food")
 
-    view = mt.map_view("city", mt.Filters())
+    view = mt.map_view(_c(), "city", mt.Filters())
     spend = {s["key"]: s for s in view["spending"]}
     roma_key = next(k for k in spend if k.startswith("city:IT|Lazio"))
     assert spend[roma_key]["amount"] == 40 and spend[roma_key]["top_category"] == "Food"
     assert view["totals"]["spend"] == 95
 
-    food = mt.map_view("country", mt.Filters(category="Food"))
+    food = mt.map_view(_c(), "country", mt.Filters(category="Food"))
     assert food["totals"]["spend_by_category"] == {"Food": 70.0}
     # Category filter limits the globe to days with that spending (not Mar 1 in Milan).
     it = next(b for b in food["bubbles"] if b["key"] == "country:IT")
     assert it["visits"] == 2
 
-    detail = mt.group_detail(roma_key, mt.Filters())
+    detail = mt.group_detail(_c(), roma_key, mt.Filters())
     assert detail["transactions_by_day"][0]["date"] == "2026-03-02"
     assert detail["transactions_by_day"][0]["transactions"][0]["description"] == "Trattoria"
 
@@ -262,7 +271,7 @@ def test_transactions_assigned_to_place_of_the_day(imported, tmp_db):
 # ── Fuel ──────────────────────────────────────────────────────────────────────
 
 def test_fuel_purchase_matching():
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     for desc in ["IPERAL CARBURANTE SOMEWHERE", "Pago con tarjeta en GASOLINERA X", "ENI 01234", "AGIP Stazione",
                  "E.S. REPSOL PUEBLO", "Stazione di servizio Nord"]:
         assert mt.is_fuel_purchase(desc), desc
@@ -272,16 +281,16 @@ def test_fuel_purchase_matching():
 
 def test_fuel_report_reconciliation_and_flags(imported, tmp_db):
     from backend import database as db
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     acc = _account(db)
     _tx(db, acc, "2026-03-01", "ENI 0001", -50, "Transport")
     _tx(db, acc, "2026-03-03", "E.S. REPSOL TEST", -20, "Transport")
     _tx(db, acc, "2026-03-04", "ENI 0001", 5, "Transport")             # refund is subtracted
     _tx(db, acc, "2026-03-04", "Bep's Castione", -15, "Transport")      # bar, not fuel
     _tx(db, acc, "2026-03-06", "Esso Oslo rental", -30, "Transport")    # rental refuel abroad
-    mt.set_fuel_price("2026-03", 2.0)
+    mt.set_fuel_price(_c(), "2026-03", 2.0)
 
-    march = next(m for m in mt.fuel_report(exclude_flags=False)["months"] if m["month"] == "2026-03")
+    march = next(m for m in mt.fuel_report(_c(), exclude_flags=False)["months"] if m["month"] == "2026-03")
     assert march["km"] == 655.0 and march["km_abroad"] == 80.0
     assert march["net_spend"] == 95.0 and march["fills"] == 3
     assert march["litres"] == 47.5
@@ -289,22 +298,22 @@ def test_fuel_report_reconciliation_and_flags(imported, tmp_db):
     assert march["eur_per_100km"] == pytest.approx(14.5, abs=0.01)
     assert march["checks"] == [] and march["reliable"] is True
 
-    preview = mt.preview_trip_flag("2026-03-05", "2026-03-07")
+    preview = mt.preview_trip_flag(_c(), "2026-03-05", "2026-03-07")
     assert preview["km_before"] == 655.0 and preview["km_after"] == 575.0
     assert preview["spend_after"] == 65.0
 
-    mt.create_trip_flag("2026-03-05", "2026-03-07", "Noleggio Norvegia")
-    flagged = next(m for m in mt.fuel_report(exclude_flags=True)["months"] if m["month"] == "2026-03")
+    mt.create_trip_flag(_c(), "2026-03-05", "2026-03-07", "Noleggio Norvegia")
+    flagged = next(m for m in mt.fuel_report(_c(), exclude_flags=True)["months"] if m["month"] == "2026-03")
     assert flagged["km"] == 575.0 and flagged["km_excluded"] == 80.0
     assert flagged["net_spend"] == 65.0 and flagged["spend_excluded"] == 30.0
-    year = mt.fuel_report()["years"][0]
+    year = mt.fuel_report(_c())["years"][0]
     assert year["year"] == "2026" and year["km"] == 575.0
 
 
 def test_fuel_check_labels(tmp_db):
     from backend import database as db
     from backend import movement_import
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     segs = [activity("2026-04-02T08:00:00.000+02:00", "2026-04-02T10:00:00.000+02:00", MILANO, ROMA, "IN_PASSENGER_VEHICLE", 100_000),
             activity("2026-05-02T08:00:00.000+02:00", "2026-05-02T10:00:00.000+02:00", MILANO, ROMA, "IN_PASSENGER_VEHICLE", 300_000)]
     movement_import.import_timeline(io.StringIO(timeline(segs)))
@@ -312,8 +321,8 @@ def test_fuel_check_labels(tmp_db):
     _tx(db, acc, "2026-04-05", "ENI 1", -40, "Transport")   # 40 € / 2 €/l = 20 l on 100 km → 20 l/100
     _tx(db, acc, "2026-06-01", "ENI 1", -40, "Transport")   # June: fuel but no km
     for month in ("2026-04", "2026-05", "2026-06"):
-        mt.set_fuel_price(month, 2.0)
-    months = {m["month"]: m for m in mt.fuel_report()["months"]}
+        mt.set_fuel_price(_c(), month, 2.0)
+    months = {m["month"]: m for m in mt.fuel_report(_c())["months"]}
     assert months["2026-04"]["checks"] == ["consumo fuori 4–9 l/100 km"]
     assert months["2026-05"]["checks"] == ["km senza rifornimenti"]
     assert months["2026-06"]["checks"] == ["rifornimenti senza km"]
@@ -322,34 +331,34 @@ def test_fuel_check_labels(tmp_db):
 
 
 def test_fuel_prices_are_seeded_and_validated(tmp_db):
-    from backend import movement_tools as mt
-    prices = {p["month"]: p["eur_per_litre"] for p in mt.list_fuel_prices()}
+    from backend.services import movements as mt
+    prices = {p["month"]: p["eur_per_litre"] for p in mt.list_fuel_prices(_c())}
     assert len(prices) > 150 and all(v > 0 for v in prices.values())
     with pytest.raises(ValueError):
-        mt.set_fuel_price("2026-13", 1.8)
+        mt.set_fuel_price(_c(), "2026-13", 1.8)
     with pytest.raises(ValueError):
-        mt.set_fuel_price("2026-01", 0)
+        mt.set_fuel_price(_c(), "2026-01", 0)
 
 
 # ── Trip flags ────────────────────────────────────────────────────────────────
 
 def test_trip_flag_suggestions_are_runs_abroad_with_car_km(imported):
-    from backend import movement_tools as mt
-    suggestions = mt.suggest_trip_flags()
+    from backend.services import movements as mt
+    suggestions = mt.suggest_trip_flags(_c())
     assert len(suggestions) == 1
     s = suggestions[0]
     assert (s["start_date"], s["end_date"], s["country"]) == ("2026-03-05", "2026-03-06", "NO")
     assert s["km_car"] == 80.0
-    mt.create_trip_flag("2026-03-04", "2026-03-08", "x")
-    assert mt.suggest_trip_flags() == []   # covered by an existing flag
+    mt.create_trip_flag(_c(), "2026-03-04", "2026-03-08", "x")
+    assert mt.suggest_trip_flags(_c()) == []   # covered by an existing flag
 
 
 def test_trip_flag_validation():
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     with pytest.raises(ValueError):
-        mt._valid_range("2026-03-08", "2026-03-01")
+        mt_core._valid_range("2026-03-08", "2026-03-01")
     with pytest.raises(ValueError):
-        mt._valid_range("08/03/2026", "2026-03-10")
+        mt_core._valid_range("08/03/2026", "2026-03-10")
 
 
 # ── API ───────────────────────────────────────────────────────────────────────
@@ -412,13 +421,13 @@ def test_access_log_redacts_movement_queries():
 # ── Assistant / MCP exposure ──────────────────────────────────────────────────
 
 def test_assistant_tools_return_no_coordinates(imported):
-    from backend import movement_tools as mt
-    data = mt.get_movement_summary({"level": "city"})
+    from backend.services import movements as mt
+    data = mt_tools.get_movement_summary(_c(), {"level": "city"})
     out = json.dumps(data)
     assert data["groups"] and "lat" not in out and "45.46" not in out
     assert "IN_PASSENGER_VEHICLE" in out
-    assert mt.get_fuel_report({})["months"]
-    assert "suggestions" in mt.get_trip_flag_suggestions({})
+    assert mt_tools.get_fuel_report(_c(), {})["months"]
+    assert "suggestions" in mt_tools.get_trip_flag_suggestions(_c(), {})
 
 
 def test_run_sql_cannot_read_movement_tables(imported):
@@ -440,11 +449,11 @@ def test_chat_and_mcp_expose_movement_tools():
 
 def test_highlights_headline_facts(imported, tmp_db):
     from backend import database as db
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     acc = _account(db)
     _tx(db, acc, "2026-03-06", "Kafe", -30, "Food")          # Oslo day → abroad
     _tx(db, acc, "2026-03-01", "Supermercato", -25, "Groceries")
-    h = mt.highlights(mt.Filters(date_from="2026-03-01", date_to="2026-03-31"))
+    h = mt.highlights(_c(), mt.Filters(date_from="2026-03-01", date_to="2026-03-31"))
     assert h["home"]["country"] == "Italia" and h["countries"] == 2
     assert h["km"] == round(575 + 1.2 + 2000 + 80)
     assert h["longest_trip"]["mode"] == "FLYING" and h["longest_trip"]["km"] == 2000
@@ -483,31 +492,31 @@ def test_long_flights_are_plausible():
 
 
 def _homes(mt):
-    mt.create_home("Milano", MILANO[0], MILANO[1], 20, None, "2026-03-03")
-    mt.create_home("Roma", ROMA[0], ROMA[1], 20, "2026-03-04", None)
+    mt.create_home(_c(), "Milano", MILANO[0], MILANO[1], 20, None, "2026-03-03")
+    mt.create_home(_c(), "Roma", ROMA[0], ROMA[1], 20, "2026-03-04", None)
 
 
 def test_homes_validation_and_crud(tmp_db):
-    from backend import movement_tools as mt
-    h = mt.create_home("Casa", *MILANO, 25, "2020-01-01", None)
-    assert mt.list_homes()[0]["label"] == "Casa"
-    assert mt.update_home(h["id"], "Casa nuova", *MILANO, 30, None, "2024-12-31")["end_date"] == "2024-12-31"
+    from backend.services import movements as mt
+    h = mt.create_home(_c(), "Casa", *MILANO, 25, "2020-01-01", None)
+    assert mt.list_homes(_c())[0]["label"] == "Casa"
+    assert mt.update_home(_c(), h["id"], "Casa nuova", *MILANO, 30, None, "2024-12-31")["end_date"] == "2024-12-31"
     with pytest.raises(ValueError):
-        mt.create_home("", *MILANO, 25)
+        mt.create_home(_c(), "", *MILANO, 25)
     with pytest.raises(ValueError):
-        mt.create_home("X", *MILANO, 0)
+        mt.create_home(_c(), "X", *MILANO, 0)
     with pytest.raises(ValueError):
-        mt.create_home("X", *MILANO, 10, "2025-01-01", "2024-01-01")
-    assert mt.delete_home(h["id"]) and mt.list_homes() == []
+        mt.create_home(_c(), "X", *MILANO, 10, "2025-01-01", "2024-01-01")
+    assert mt.delete_home(_c(), h["id"]) and mt.list_homes(_c()) == []
 
 
 def test_trips_follow_the_home_active_on_each_day(imported):
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     # Default (no homes): Milan is home → Rome on Mar 2 alone is too short, Oslo (abroad) is a trip.
-    default = mt.trips(mt.Filters())
+    default = mt.trips(_c(), mt.Filters())
     assert [t["name"] for t in default] == ["Norvegia"]
     _homes(mt)
-    found = mt.trips(mt.Filters())
+    found = mt.trips(_c(), mt.Filters())
     assert [(t["start_date"], t["end_date"], t["name"]) for t in found] == [("2026-03-05", "2026-03-06", "Norvegia")]
     trip = found[0]
     assert trip["abroad"] and trip["days"] == 2
@@ -516,19 +525,19 @@ def test_trips_follow_the_home_active_on_each_day(imported):
 
 def test_trip_detail_has_movements_places_and_spending(imported, tmp_db):
     from backend import database as db
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     _homes(mt)
     acc = _account(db)
     _tx(db, acc, "2026-03-05", "Taxi Oslo", -45, "Transport")
     _tx(db, acc, "2026-03-06", "Kafe", -30, "Food")
     _tx(db, acc, "2026-03-07", "Back home", -99, "Food")      # after the trip: not counted
-    d = mt.trip_detail("2026-03-05", "2026-03-06")
+    d = mt.trip_detail(_c(), "2026-03-05", "2026-03-06")
     assert d["spend"] == 75 and d["spend_by_category"] == {"Transport": 45.0, "Food": 30.0}
     assert [m["mode"] for m in d["movements"]] == ["FLYING", "IN_PASSENGER_VEHICLE"]
     assert d["places"][0]["country"] == "Norvegia" and len(d["bbox"]) == 4
     assert [day["date"] for day in d["transactions_by_day"]] == ["2026-03-06", "2026-03-05"]
     with pytest.raises(ValueError):
-        mt.trip_detail("2026-02-01", "2026-02-02")
+        mt.trip_detail(_c(), "2026-02-01", "2026-02-02")
 
 
 def test_trip_and_home_api(client):
@@ -553,7 +562,7 @@ def _tx_full(db, account, date, desc, amount, category, value_date=None):
 
 def test_trip_spending_counts_only_on_the_spot_purchases(imported, tmp_db):
     from backend import database as db
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     _homes(mt)
     acc = _account(db)
     # Card payment posted two days after the purchase made during the trip.
@@ -567,18 +576,18 @@ def test_trip_spending_counts_only_on_the_spot_purchases(imported, tmp_db):
     _tx_full(db, acc, "2026-03-06", "WWW.ZALANDO.IT", -80, "Shopping")
     _tx_full(db, acc, "2026-03-06", "ORDENES PAGO EMITIDAS EN MONEDA", -1000, "Other")
     _tx_full(db, acc, "2026-03-05", "Affitto", -700, "Housing")
-    trip = mt.trips(mt.Filters())[0]
+    trip = mt.trips(_c(), mt.Filters())[0]
     assert trip["spend_on_spot"] == 110
     assert trip["travel_costs"][0]["kind"] == "volo"       # the flight is a travel cost, not on-the-spot spending
     assert trip["spend"] == 230
     assert trip["spend_by_category"] == {"Food": 60.0, "Transport": 35.0, "Entertainment": 15.0}
-    detail = mt.trip_detail(trip["start_date"], trip["end_date"])
+    detail = mt.trip_detail(_c(), trip["start_date"], trip["end_date"])
     descs = {tx["description"] for d in detail["transactions_by_day"] for tx in d["transactions"]}
     assert descs == {"PAGO CON TARJETA EN RESTAURANTES", "Taxi aeroporto", "Museo"}
 
 
 def test_place_spending_rules():
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     assert not mt.is_place_spending("TRANSFERENCIAS // TRANSFERENCIA", "Housing")
     assert not mt.is_place_spending("BONIFICO ESEGUITO", "Other")
     assert not mt.is_place_spending("Luce e gas", "Bills")
@@ -589,7 +598,7 @@ def test_place_spending_rules():
 
 def test_flights_and_lodging_are_matched_to_the_right_trip(imported, tmp_db):
     from backend import database as db
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     _homes(mt)
     acc = _account(db)
     # Oslo trip: 2026-03-05..06 with a flight leg.
@@ -600,7 +609,7 @@ def test_flights_and_lodging_are_matched_to_the_right_trip(imported, tmp_db):
     _tx_full(db, acc, "2025-06-01", "RYANAIR LTD AIRLINE", -55, "Travel")                    # > 150 days before
     _tx_full(db, acc, "2026-02-25", "WWW.ZALANDO.IT", -80, "Shopping")                       # generic: never
     _tx_full(db, acc, "2026-02-26", "AGRITURISMO SAS ristorante", -40, "Food")               # keywords but not Travel
-    trip = mt.trips(mt.Filters())[0]
+    trip = mt.trips(_c(), mt.Filters())[0]
     got = {(c["description"], c["kind"]) for c in trip["travel_costs"]}
     assert got == {("RYANAIR LTD AIRLINE     DUBLIN", "volo"), ("HOTEL ON BOOKING.COM    AMSTERDAM", "alloggio"),
                    ("Hotel Oslo sentrum", "alloggio"), ("Easyjet in flight", "volo")}
@@ -613,30 +622,30 @@ def test_flights_and_lodging_are_matched_to_the_right_trip(imported, tmp_db):
 
 def test_destination_in_description_and_seat_cities(imported, tmp_db):
     from backend import database as db
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     _homes(mt)
     acc = _account(db)
     _tx_full(db, acc, "2025-12-01", "PAGO CON TARJETA EN HOTELES // HOTEL CENTRAL  OSLO  NO", -200, "Travel")  # names the city
-    trip = mt.trips(mt.Filters())[0]
+    trip = mt.trips(_c(), mt.Filters())[0]
     assert trip["travel_costs"][0]["reason"] == "la descrizione cita Oslo"
-    words = mt._destination_words({"cities": ["Amsterdam", "Oslo"], "countries": ["Norvegia"], "country_codes": ["NO"]})
+    words = mt_trips._destination_words({"cities": ["Amsterdam", "Oslo"], "countries": ["Norvegia"], "country_codes": ["NO"]})
     assert "amsterdam" not in words and {"oslo", "norvegia", "norway"} <= words
 
 
 def test_a_package_paid_on_a_return_day_goes_to_the_next_trip(tmp_db):
     from backend import database as db
     from backend import movement_import
-    from backend import movement_tools as mt
+    from backend.services import movements as mt
     segs = [visit("2026-04-01T00:00:00.000+02:00", "2026-04-09T23:00:00.000+02:00", MILANO, "HOME"),
             visit("2026-04-10T00:00:00.000+02:00", "2026-04-11T23:00:00.000+02:00", ROMA),
             visit("2026-04-12T00:00:00.000+02:00", "2026-04-19T23:00:00.000+02:00", MILANO, "HOME"),
             visit("2026-04-20T00:00:00.000+02:00", "2026-04-22T23:00:00.000+02:00", OSLO),
             visit("2026-04-23T00:00:00.000+02:00", "2026-04-30T23:00:00.000+02:00", MILANO, "HOME")]
     movement_import.import_timeline(io.StringIO(timeline(segs)))
-    mt.create_home("Milano", *MILANO, 20, None, None)
+    mt.create_home(_c(), "Milano", *MILANO, 20, None, None)
     acc = _account(db)
     _tx_full(db, acc, "2026-04-12", "TRANSFERENCIA // cassa comune weroad", -400, "Travel")
-    by_start = {t["start_date"]: t for t in mt.trips(mt.Filters())}
+    by_start = {t["start_date"]: t for t in mt.trips(_c(), mt.Filters())}
     assert by_start["2026-04-10"]["travel_costs"] == []
     assert by_start["2026-04-20"]["travel_costs"][0]["kind"] == "pacchetto"
 

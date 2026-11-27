@@ -1,17 +1,13 @@
 """Every assistant tool, declared once (see tools/registry.py)."""
 from __future__ import annotations
 
-from backend import movement_tools
+from backend.services.movements import tools as movement_tools
 from backend.tools import finance as finance_tools
 from backend.tools import writes as write_tools
 from backend.tools.registry import REQUIRED, Param, Tool
 
 _DATE = "YYYY-MM-DD"
 
-
-def _legacy(fn):
-    """Handlers not yet taking the Container (they use the database facade)."""
-    return lambda _c, inputs: fn(inputs)
 
 
 def _int(name, default, description=None, **kw):
@@ -122,7 +118,7 @@ TOOLS: tuple[Tool, ...] = (
          "Where the user went (Google Timeline import), aggregated by country, region or city: visits, "
          "time spent, km per transport mode, first/last date, spending linked to places by day, and long "
          "trips between cities. No coordinates are returned.",
-         _legacy(movement_tools.get_movement_summary),
+         movement_tools.get_movement_summary,
          (_str("level", default="country", enum=("country", "region", "city")),
           _str("date_from", _DATE), _str("date_to", _DATE),
           Param("modes", "array", "Transport modes, e.g. IN_PASSENGER_VEHICLE, FLYING, IN_TRAIN",
@@ -134,25 +130,25 @@ TOOLS: tuple[Tool, ...] = (
     Tool("get_trips",
          "Trips: runs of consecutive days spent away from the home active at the time, with countries, "
          "cities, km per mode and on-the-spot spending (food, groceries, transport, entertainment) during those days.",
-         _legacy(movement_tools.get_trips),
+         movement_tools.get_trips,
          (_str("date_from", _DATE), _str("date_to", _DATE), _int("limit", 20)),
          mcp_description="Trips away from home (home changes over time) with countries, km and total spending."),
     Tool("get_movement_highlights",
          "Headline travel facts for a period: countries/cities visited, km and Earth laps, days away and abroad, "
          "longest trip, farthest place, favourite city away from home, new countries, spending abroad.",
-         _legacy(movement_tools.get_movement_highlights),
+         movement_tools.get_movement_highlights,
          (_str("date_from", _DATE), _str("date_to", _DATE)),
          mcp_description="Headline travel facts for a period (countries, km, longest trip, farthest place, "
                          "spending abroad)."),
     Tool("get_fuel_report",
          "Monthly fuel reconciliation: car km from the Timeline vs fuel spending, estimated litres from the "
          "national average price, l/100 km, € per 100 km and months flagged 'check'.",
-         _legacy(movement_tools.get_fuel_report),
+         movement_tools.get_fuel_report,
          (_int("year", 0), _bool("exclude_flags", "Exclude trip flags (rental cars, taxis). Default true", True)),
          mcp_description="Monthly car km vs fuel spending, estimated litres, l/100 km and months to check."),
     Tool("get_trip_flag_suggestions",
          "Suggested date ranges abroad whose car km are probably not the user's own car, plus existing flags.",
-         _legacy(movement_tools.get_trip_flag_suggestions),
+         movement_tools.get_trip_flag_suggestions,
          mcp_description="Suggested not-my-car date ranges (abroad with car km) and existing trip flags."),
 )
 

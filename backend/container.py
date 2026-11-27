@@ -8,6 +8,7 @@ from backend.db.repositories.accounts import AccountRepository
 from backend.db.repositories.balances import BalanceRepository
 from backend.db.repositories.budgets import BudgetRepository
 from backend.db.repositories.categories import CategoryRepository
+from backend.db.repositories.movements import MovementRepository
 from backend.db.repositories.settings import FxRepository, SettingsRepository, SyncLogRepository
 from backend.db.repositories.transactions import TransactionRepository
 from backend.db.seed import seed
@@ -32,6 +33,7 @@ class Container:
         self.app_settings = SettingsRepository(db, self.secrets)
         self.fx = FxRepository(db, self.app_settings)
         self.sync_log = SyncLogRepository(db)
+        self.movements = MovementRepository(db)
 
         from backend.integrations.binance import BinanceIntegration
         from backend.integrations.enable_banking import BBVA, REVOLUT, EnableBankingClient, EnableBankingIntegration
