@@ -36,7 +36,7 @@
   --color-green-400: #6FA887;
   --color-green-200: #A6CE8B;
   --color-green-100: #B8DBA1;
-  --color-red-600: #BE4A33;
+  --color-red-600: #B03F29;
   --color-red-400: #D9745A;
   --color-red-200: #F1AE98;
   --color-umber-600: #6E5A3E;
@@ -44,16 +44,16 @@
   --color-umber-350: #756B58;
   --color-tan-500: #A88B5C;
   --color-clay-500: #C97B4A;
-  --font-display: 'Newsreader', Georgia, serif;
   --color-ember-600: #A94319;
   --color-ember-400: #ED976D;
   --color-ember-500: #E76A32;
+  --color-ember-550: #D45B24;
+  --color-tan-600: #8E7448;
+  --color-clay-600: #B5683A;
   --color-mist-100: #E7EADD;
   --color-chart-ember: #C45C2A;
   --color-sage-200: #B9CDB2;
   --color-sage-600: #63826A;
-  --font-body: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-data: var(--font-body);
   --text-xs: 12px;
   --text-sm: 13px;
   --text-base: 14px;
@@ -103,7 +103,7 @@
   --border-soft:  var(--color-paper-350);
 
   /* Accent — single signature pop */
-  --accent:       var(--color-ember-500);
+  --accent:       var(--color-ember-550);
 
   /* Semantic */
   --gain:         var(--color-green-600);
@@ -123,8 +123,8 @@
   --series-1: var(--color-chart-ember);
   --series-2: var(--color-green-600);
   --series-3: var(--color-umber-600);
-  --series-4: var(--color-tan-500);
-  --series-5: var(--color-clay-500);
+  --series-4: var(--color-tan-600);
+  --series-5: var(--color-clay-600);
 
   /* Legacy aliases used across the app */
   --text:         var(--ink-soft);
@@ -174,6 +174,12 @@
   --gain-on-ink:   var(--color-green-700);
   --gain-chip-bg:  rgba(111,168,135,0.22);
 
+  --series-1: var(--color-ember-400);
+  --series-2: var(--color-green-400);
+  --series-3: #C9A57A;
+  --series-4: var(--color-gold-300);
+  --series-5: var(--color-red-400);
+
   --text:         var(--ink-soft);
   --text-muted:   var(--ink-faint);
   --text-bright:  var(--ink);
@@ -186,6 +192,9 @@
 
 /* 3. Component tokens. Rebound in theme scopes so previews compose correctly. */
 :root, [data-theme] {
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-body: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-data: var(--font-body);
   --button-primary-bg: var(--ink);
   --button-primary-text: var(--bg-card);
   --button-secondary-bg: var(--bg-card);
@@ -213,6 +222,20 @@
   --flow-spending: var(--color-sage-200);
   --flow-saving: var(--color-ember-500);
   --flow-deficit: var(--color-clay-500);
+  /* Surface effects themes may swap (defaults keep the flat editorial look). */
+  --bg-image: none;
+  --card-shadow: none;
+  --card-border-width: 1px;
+  --card-backdrop: none;
+  --nav-active-bg: var(--ink);
+  --nav-active-text: var(--bg-card);
+  --scrollbar-thumb: var(--border);
+  --range-track: var(--border);
+  --overlay: rgba(20, 17, 12, 0.34);
+  --tint-accent: color-mix(in srgb, var(--accent) 12%, transparent);
+  --tint-gain: color-mix(in srgb, var(--gain) 12%, transparent);
+  --tint-loss: color-mix(in srgb, var(--loss) 11%, transparent);
+  --text-min: 12px;
 }
 
 [data-theme="dark"] {

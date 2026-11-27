@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { api, SECRET_MASK } from '../api/client'
 import LoadingSpinner from '../components/LoadingSpinner'
 import Alert from '../components/Alert'
-import { VISUAL_STYLES } from '../theme'
+import { Check, Monitor, Moon, Sun } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { VISUAL_STYLES, type ThemeMode, type VisualStyle } from '../theme'
 import { useTheme } from '../useTheme'
-import type { ThemeMode } from '../theme'
+import { setUsageEnabled } from '../usage/tracker'
 
 const MODEL_PRESETS = [
   {
@@ -59,26 +61,49 @@ const MODEL_PRESETS = [
   },
 ]
 
+const MODE_OPTIONS: { value: ThemeMode; label: string; desc: string; Icon: typeof Sun }[] = [
+  { value: 'light', label: 'Chiaro', desc: 'Sempre chiaro', Icon: Sun },
+  { value: 'dark', label: 'Scuro', desc: 'Sempre scuro', Icon: Moon },
+  { value: 'system', label: 'Sistema', desc: 'Segui il dispositivo', Icon: Monitor },
+]
+
+/** A miniature of the app drawn with the theme's own tokens: the wrapper's
+ *  data-ui-style/data-theme attributes rebind every CSS variable inside it. */
+function ThemePreview({ style, dark }: { style: VisualStyle; dark: boolean }) {
+  return <div className="theme-preview" data-ui-style={style} data-theme={dark ? 'dark' : 'light'} aria-hidden="true">
+    <div className="theme-preview-nav"><i /><i /><i /><i /></div>
+    <div className="theme-preview-body">
+      <div className="theme-preview-hero">€ 59.280<small>+ € 236</small></div>
+      <div className="theme-preview-card"><span className="gain">+ 2.650</span><span className="loss">− 1.970</span></div>
+      <div className="theme-preview-card theme-preview-bars">{[1, 2, 3, 4, 5].map(n => <i key={n} style={{ height: `${6 + n * 2.4}px`, background: `var(--series-${n})` }} />)}</div>
+    </div>
+  </div>
+}
+
 export default function Preferences({ embedded = false }: { embedded?: boolean }) {
   const Heading = embedded ? 'h2' : 'h1'
   const [loading, setLoading] = useState(true)
   const [model, setModel]     = useState('')
   const [apiKey, setApiKey]   = useState('')          // write-only: blank unless replacing
   const [apiKeySaved, setApiKeySaved] = useState(false) // a key is stored server-side
+  const [usageOn, setUsageOn] = useState(true)
   const [saving, setSaving]   = useState(false)
   const [msg, setMsg]         = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const { mode, setMode, visualStyle, setVisualStyle, isDark } = useTheme()
 
   useEffect(() => {
     api.settings.all().then(s => {
       setModel(s.llm_model || '')
       // Secrets come back masked; the input stays blank and typing replaces the stored key.
       setApiKeySaved(s.llm_api_key === SECRET_MASK)
+      setUsageOn(s.usage_tracking_enabled !== 'false')
     }).catch((e: unknown) => {
-      setMsg({ type: 'error', text: `Couldn't load settings: ${e instanceof Error ? e.message : String(e)}` })
+      setMsg({ type: 'error', text: `Impossibile caricare le impostazioni: ${e instanceof Error ? e.message : String(e)}` })
     }).finally(() => setLoading(false))
   }, [])
 
-  async function save() {
+  async function save(e: React.FormEvent) {
+    e.preventDefault()
     setSaving(true)
     setMsg(null)
     try {
@@ -87,7 +112,7 @@ export default function Preferences({ embedded = false }: { embedded?: boolean }
       if (apiKey.trim()) writes.push(api.settings.set('llm_api_key', apiKey.trim()))
       await Promise.all(writes)
       if (apiKey.trim()) { setApiKeySaved(true); setApiKey('') }
-      setMsg({ type: 'success', text: 'Settings saved.' })
+      setMsg({ type: 'success', text: 'Impostazioni salvate.' })
     } catch (e: unknown) {
       setMsg({ type: 'error', text: e instanceof Error ? e.message : String(e) })
     } finally {
@@ -95,117 +120,97 @@ export default function Preferences({ embedded = false }: { embedded?: boolean }
     }
   }
 
-  const { mode, setMode, visualStyle, setVisualStyle } = useTheme()
-
-  const THEME_OPTIONS: { value: ThemeMode; label: string; desc: string }[] = [
-    { value: 'light',  label: '☀️ Chiaro',  desc: 'Sempre chiaro' },
-    { value: 'dark',   label: '🌙 Scuro',   desc: 'Sempre scuro' },
-    { value: 'system', label: '💻 Sistema', desc: 'Segui il sistema' },
-  ]
+  async function toggleUsage() {
+    const next = !usageOn
+    setUsageOn(next)
+    setUsageEnabled(next)
+    try {
+      await api.settings.set('usage_tracking_enabled', next ? 'true' : 'false')
+    } catch (e: unknown) {
+      setUsageOn(!next); setUsageEnabled(!next)
+      setMsg({ type: 'error', text: `Impossibile salvare: ${e instanceof Error ? e.message : String(e)}` })
+    }
+  }
 
   if (loading) return <LoadingSpinner />
 
   return (
     <div>
-      <div className="page-header">
-        <div>
-          <Heading>Preferenze</Heading>
-          <p>Aspetto e configurazione dell’assistente</p>
-        </div>
-      </div>
+      {!embedded && <div className="page-header"><div><Heading>Preferenze</Heading><p>Aspetto, privacy e assistente</p></div></div>}
 
       {msg && <Alert type={msg.type} onClose={() => setMsg(null)}>{msg.text}</Alert>}
 
-      <div className="card" style={{ maxWidth: 560, marginBottom: '1.5rem' }}>
-        <div className="section-title" style={{ marginBottom: '1rem' }}>Aspetto</div>
-        <div className="form-group" style={{ margin: 0 }}>
-          <fieldset className="visual-style-picker"><legend>Stile interfaccia</legend><div>{VISUAL_STYLES.map(style => <button key={style.value} type="button" aria-pressed={visualStyle === style.value} onClick={() => setVisualStyle(style.value)}><strong>{style.label}</strong><span>{style.description}</span></button>)}</div></fieldset>
-          <label>Tema</label>
-          <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.4rem' }}>
-            {THEME_OPTIONS.map(opt => (
-              <button
-                key={opt.value}
-                className="btn btn-secondary"
-                onClick={() => setMode(opt.value)}
-                style={{
-                  flex: 1, flexDirection: 'column', gap: '0.2rem', padding: '0.6rem 0.5rem',
-                  background: mode === opt.value ? 'var(--ink)' : undefined,
-                  color: mode === opt.value ? 'var(--bg-card)' : undefined,
-                  borderColor: mode === opt.value ? 'var(--ink)' : undefined,
-                  fontSize: '0.82rem',
-                }}
-              >
-                <span>{opt.label}</span>
-                <span style={{ fontSize: '0.68rem', opacity: 0.75 }}>{opt.desc}</span>
-              </button>
-            ))}
+      <section className="card settings-card" aria-labelledby="appearance-title">
+        <h2 id="appearance-title">Aspetto</h2>
+        <p>I temi cambiano solo colori, caratteri e forme: dati e funzioni restano gli stessi. Tutti rispettano il contrasto WCAG AA.</p>
+        <fieldset>
+          <legend>Tema</legend>
+          <div className="theme-grid" role="radiogroup" aria-label="Tema">
+            {VISUAL_STYLES.map(style => <button key={style.value} type="button" role="radio" data-track="preferences.theme"
+              aria-checked={visualStyle === style.value} className="theme-option" onClick={() => setVisualStyle(style.value)}>
+              <ThemePreview style={style.value} dark={isDark} />
+              <span className="theme-option-name">{style.label}{visualStyle === style.value && <Check className="theme-check" size={18} aria-hidden="true" />}</span>
+              <span className="theme-option-desc">{style.description}</span>
+            </button>)}
           </div>
+        </fieldset>
+        <fieldset>
+          <legend>Luminosità</legend>
+          <div className="mode-options" role="radiogroup" aria-label="Luminosità">
+            {MODE_OPTIONS.map(({ value, label, desc, Icon }) => <button key={value} type="button" role="radio" data-track="preferences.mode"
+              aria-checked={mode === value} className="mode-option" onClick={() => setMode(value)}>
+              <Icon size={20} aria-hidden="true" /><span>{label}</span><small>{desc}</small>
+            </button>)}
+          </div>
+        </fieldset>
+      </section>
+
+      <section className="card settings-card" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Dati di utilizzo</h2>
+        <div className="toggle-row">
+          <div>
+            <strong id="usage-toggle-label">Registra come uso Fuoco</strong>
+            <p>Pagine visitate, tempo, azioni principali, moduli lasciati a metà ed errori. Restano in questo computer: nessun importo, descrizione, nome di conto o testo che scrivi. Cancellati dopo 180 giorni.</p>
+          </div>
+          <div className="switch-wrap"><button type="button" role="switch" className="switch" aria-labelledby="usage-toggle-label"
+            aria-checked={usageOn} data-track="usage.toggle" onClick={toggleUsage} /></div>
         </div>
-      </div>
+        <Link className="link-action" to="/settings/usage">Vedi o cancella i dati di utilizzo →</Link>
+      </section>
 
-      <div className="card" style={{ maxWidth: 560 }}>
-        <div className="section-title" style={{ marginBottom: '1rem' }}>Assistente</div>
-
-        <div className="form-group">
-          <label>Modelli suggeriti</label>
+      <form className="card settings-card" aria-labelledby="assistant-title" onSubmit={save} data-track-form="assistant-settings">
+        <h2 id="assistant-title">Assistente</h2>
+        <p>Il modello che risponde nella chat. La chiave resta sul server.</p>
+        <div className="model-presets">
           {MODEL_PRESETS.map(group => (
-            <div key={group.group} style={{ marginBottom: '0.6rem' }}>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: '0.3rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                {group.group}
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
-                {group.models.map(m => (
-                  <button
-                    key={m.value}
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setModel(m.value)}
-                    style={{
-                      fontSize: '0.75rem',
-                      padding: '0.2rem 0.55rem',
-                      background: model === m.value ? 'var(--ink)' : undefined,
-                      color: model === m.value ? 'var(--bg-card)' : undefined,
-                      borderColor: model === m.value ? 'var(--ink)' : undefined,
-                    }}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
+            <div key={group.group} role="group" aria-labelledby={`preset-${group.group}`}>
+              <h3 id={`preset-${group.group}`} style={{ width: '100%' }}>{group.group}</h3>
+              {group.models.map(m => (
+                <button key={m.value} type="button" className="btn btn-secondary btn-sm" aria-pressed={model === m.value} onClick={() => setModel(m.value)}>
+                  {m.label}
+                </button>
+              ))}
             </div>
           ))}
         </div>
 
         <div className="form-group">
-          <label>Nome del modello</label>
-          <input
-            value={model}
-            onChange={e => setModel(e.target.value)}
-            placeholder="e.g. gemini/gemini-2.5-flash"
-          />
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-            Scegli un modello suggerito o inserisci il nome completo del modello.
-          </p>
+          <label htmlFor="llm-model">Nome del modello</label>
+          <input id="llm-model" value={model} onChange={e => setModel(e.target.value)} placeholder="es. gemini/gemini-2.5-flash" aria-describedby="llm-model-hint" />
+          <p id="llm-model-hint" className="field-hint">Scegli un modello suggerito o scrivi il nome completo.</p>
         </div>
 
         <div className="form-group">
-          <label>API Key</label>
-          <input
-            type="password"
-            value={apiKey}
-            onChange={e => setApiKey(e.target.value)}
-            placeholder={apiKeySaved ? '•••••••• salvata — inserisci una nuova chiave per sostituirla' : "sk-… or your provider's key"}
-            autoComplete="new-password"
-          />
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-            La chiave è cifrata e conservata sul server; non viene restituita al browser.
-            Con Ollama lascia il campo vuoto.
-          </p>
+          <label htmlFor="llm-key">Chiave API</label>
+          <input id="llm-key" type="password" value={apiKey} onChange={e => setApiKey(e.target.value)} aria-describedby="llm-key-hint"
+            placeholder={apiKeySaved ? '•••••••• salvata — scrivine una nuova per sostituirla' : 'sk-… o la chiave del tuo provider'} autoComplete="new-password" />
+          <p id="llm-key-hint" className="field-hint">Cifrata e conservata sul server; non torna mai al browser. Con Ollama lascia il campo vuoto.</p>
         </div>
 
-        <button className="btn btn-primary" onClick={save} disabled={saving}>
+        <button className="btn btn-primary" type="submit" disabled={saving} data-track="preferences.save-assistant">
           {saving ? 'Salvataggio…' : 'Salva'}
         </button>
-      </div>
+      </form>
     </div>
   )
 }

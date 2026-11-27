@@ -11,7 +11,7 @@
  --font-display:'Silkscreen',monospace; --font-body:'IBM Plex Mono',monospace; --font-data:'IBM Plex Mono',monospace;
  --bg:#E4E9D9; --bg-card:#F4F5E8; --bg-inset:#E9EDDD; --bg-chip:#D7E0C9; --bg-secondary:#D7E0C9; --bg-active:#D3DFC0;
  --ink:#193E32; --ink-soft:#304E3D; --ink-muted:#50634C; --ink-faint:#53674E; --ink-ghost:#53674E;
- --border:#819777; --border-soft:#AFBCA0; --accent:#B24A22; --link:#A63F1E; --gain:#306B43; --loss:#B84232;
+ --border:#819777; --border-soft:#AFBCA0; --accent:#B24A22; --link:#A63F1E; --gain:#306B43; --loss:#A93A2B;
  --accent-green:var(--gain); --accent-amber:#865D19; --danger:var(--loss);
  --radius:0px; --radius-lg:0px; --radius-pill:0px; --radius-card:0px; --radius-hero:0px; --radius-tile:0px; --radius-input:0px; --radius-logo:0px;
  --hero-bg:#193E32; --hero-text:#E6EDC8; --hero-muted:#B9CBA6; --hero-gain:#C5E493; --hero-loss:#FFA48A; --hero-divider:#49654B;
