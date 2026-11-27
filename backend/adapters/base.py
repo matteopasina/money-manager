@@ -26,3 +26,17 @@ class BaseAdapter(ABC):
         Used for auto-suggestion in the import UI.
         """
         return False
+
+
+def parse_day_first(value) -> str | None:
+    """'YYYY-MM-DD' from an Excel date cell or a day-first string ('03/11/2026'),
+    None when it is not a date."""
+    from datetime import date, datetime
+
+    from dateutil import parser
+    if isinstance(value, (datetime, date)):
+        return value.strftime("%Y-%m-%d")
+    try:
+        return parser.parse(str(value).strip(), dayfirst=True).strftime("%Y-%m-%d")
+    except (ValueError, OverflowError):
+        return None

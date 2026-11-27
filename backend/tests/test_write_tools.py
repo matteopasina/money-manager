@@ -37,7 +37,7 @@ def test_update_transaction_category_validates_existing_category(tmp_db):
             "category": "Other",
         }
     ])
-    tx_id = int(db.get_transactions_df().iloc[0]["id"])
+    tx_id = db.container().transactions.rows()[0]["id"]
 
     missing = _data(write_tools.update_transaction_category(db.container(), {
         "transaction_id": tx_id,
@@ -101,7 +101,7 @@ def test_keyword_rule_reapply_requires_preview_then_confirm(tmp_db):
     assert "confirm=true" in blocked["error"]
     assert applied["ok"] is True
     assert applied["updated"] == 1
-    assert db.get_transactions_df().iloc[0]["category"] == "Test Entertainment"
+    assert db.container().transactions.rows()[0]["category"] == "Test Entertainment"
 
 
 def test_keyword_rule_preview_and_reapply_ignore_unmatched_transactions(tmp_db):
@@ -127,4 +127,4 @@ def test_keyword_rule_preview_and_reapply_ignore_unmatched_transactions(tmp_db):
 
     assert preview["total_changes"] == 0
     assert applied["updated"] == 0
-    assert db.get_transactions_df().iloc[0]["category"] == "Trade"
+    assert db.container().transactions.rows()[0]["category"] == "Trade"

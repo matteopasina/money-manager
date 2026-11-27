@@ -92,12 +92,6 @@ def update_account(account_id: int, name: str, currency: str, account_type: str,
     container().accounts.update(account_id, name, currency, account_type, active)
 
 
-def get_balances_df():
-    import pandas as pd
-    return pd.DataFrame(container().balances.rows(),
-                        columns=["id", "date", "amount_native", "amount_base", "account_id", "account", "currency", "account_type"])
-
-
 def upsert_balances(rows: list[tuple[int, str, float, float]]) -> int:
     return container().balances.upsert(rows)
 
@@ -108,15 +102,6 @@ def update_balance(balance_id: int, amount_native: float, amount_base: float) ->
 
 def delete_balance(balance_id: int) -> None:
     container().balances.delete(balance_id)
-
-
-_TX_COLUMNS = ["id", "date", "value_date", "description", "reference", "amount", "amount_base",
-               "balance", "notes", "category", "account", "account_id"]
-
-
-def get_transactions_df(account_id: Optional[int] = None, start: Optional[str] = None, end: Optional[str] = None):
-    import pandas as pd
-    return pd.DataFrame(container().transactions.rows(account_id, start, end), columns=_TX_COLUMNS)
 
 
 def insert_transactions(rows: list[dict]) -> tuple[int, int]:

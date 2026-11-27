@@ -12,15 +12,12 @@ function if auto-categorisation is desired.
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 from typing import Callable, Optional
-
-import pandas as pd
 
 logger = logging.getLogger(__name__)
 
-from backend.adapters.base import BaseAdapter
-from backend.domain import Transaction, Balance
+from backend.adapters.base import BaseAdapter, parse_day_first
+from backend.domain import Transaction
 
 
 class BBVAAdapter(BaseAdapter):
@@ -40,104 +37,89 @@ class BBVAAdapter(BaseAdapter):
         get_rate: Callable[[str], float],
         categorise: Optional[Callable[[str, str], str]] = None,
     ) -> list[Transaction]:
-        raw = pd.read_excel(filepath, header=None, engine="openpyxl")
-
-        # Locate header row
-        header_row = None
-        for i, row in raw.iterrows():
-            row_vals = {str(v).strip().lower() for v in row if pd.notna(v)}
-            if len(row_vals & self._HEADER_KEYWORDS) >= 2:
-                header_row = i
-                break
-
+        rows = _sheet_rows(filepath)
+        header_row = next((i for i, row in enumerate(rows) if len(_cells(row) & self._HEADER_KEYWORDS) >= 2), None)
         if header_row is None:
-            raise ValueError(
-                f"Could not find BBVA header row. First rows:\n{raw.head(6).to_string()}"
-            )
+            preview = "\n".join(str(r) for r in rows[:6])
+            raise ValueError(f"Could not find BBVA header row. First rows:\n{preview}")
 
-        df = pd.read_excel(filepath, header=header_row, engine="openpyxl")
-        df = df.dropna(how="all")
-
-        # Map columns
-        col_map = {}
-        for col in df.columns:
-            c = str(col).strip().lower()
-            if "data valuta" in c:
-                col_map[col] = "value_date"
-            elif c == "data":
-                col_map[col] = "date"
-            elif "parola chiave" in c:
-                col_map[col] = "description"
-            elif "movimento" in c:
-                col_map[col] = "reference"
-            elif "importo" in c:
-                col_map[col] = "amount"
-            elif "disponibile" in c:
-                col_map[col] = "balance"
-            elif "osservazioni" in c:
-                col_map[col] = "notes"
-
-        df = df.rename(columns=col_map)
-
-        required = {"date", "description", "amount"}
-        missing = required - set(df.columns)
+        # Map header cells to fields; the first matching rule wins per column.
+        columns: dict[str, int] = {}
+        for idx, cell in enumerate(rows[header_row]):
+            c = str(cell).strip().lower() if cell is not None else ""
+            field = ("value_date" if "data valuta" in c else "date" if c == "data" else
+                     "description" if "parola chiave" in c else "reference" if "movimento" in c else
+                     "amount" if "importo" in c else "balance" if "disponibile" in c else
+                     "notes" if "osservazioni" in c else None)
+            if field and field not in columns:
+                columns[field] = idx
+        missing = {"date", "description", "amount"} - set(columns)
         if missing:
-            raise ValueError(f"Required columns not found: {missing}. Got: {list(df.columns)}")
+            raise ValueError(f"Required columns not found: {missing}. Got: {list(rows[header_row])}")
 
-        df = df[df["date"].notna() & df["amount"].notna()].copy()
-
-        def _parse_date(val) -> str | None:
-            try:
-                return pd.to_datetime(val, dayfirst=True).strftime("%Y-%m-%d")
-            except Exception:
-                logger.warning("Could not parse date value %r — row will be skipped", val)
-                return None
-
-        df["date"] = df["date"].apply(_parse_date)
-        df = df[df["date"].notna()].copy()  # drop rows with unparseable dates
-        if "value_date" in df.columns:
-            df["value_date"] = df["value_date"].apply(lambda v: _parse_date(v) if pd.notna(v) else None)
-        else:
-            df["value_date"] = None
-
-        df["description"] = df["description"].fillna("").astype(str).str.strip()
-        df["reference"] = df.get("reference", pd.Series([""] * len(df))).fillna("").astype(str).str.strip()
-        df["notes"] = df.get("notes", pd.Series([None] * len(df))).where(
-            df.get("notes", pd.Series([None] * len(df))).notna(), None
-        )
-        df["amount"] = pd.to_numeric(df["amount"], errors="coerce")
-        df["balance"] = pd.to_numeric(df.get("balance", pd.Series([None] * len(df))), errors="coerce")
-        df = df[df["amount"].notna() & (df["description"] != "")]
+        def get(row, field):
+            idx = columns.get(field)
+            return row[idx] if idx is not None and idx < len(row) else None
 
         rate = get_rate(account_currency)
         transactions = []
-        for _, row in df.iterrows():
-            amount = float(row["amount"])
-            ref = row.get("reference") or None
-            category = categorise(row["description"], ref or "") if categorise else None
+        for row in rows[header_row + 1:]:
+            if get(row, "date") is None or get(row, "amount") is None:
+                continue
+            day = parse_day_first(get(row, "date"))
+            if day is None:
+                logger.warning("Could not parse date value %r — row will be skipped", get(row, "date"))
+                continue
+            amount = _number(get(row, "amount"))
+            description = str(get(row, "description") if get(row, "description") is not None else "").strip()
+            if amount is None or description == "":
+                continue
+            ref = str(get(row, "reference") or "").strip() or None
+            value_date = get(row, "value_date")
+            balance = _number(get(row, "balance"))
             transactions.append(Transaction(
                 account_id=account_id,
-                date=row["date"],
-                description=row["description"],
+                date=day,
+                description=description,
                 amount=amount,
                 amount_base=round(amount * rate, 4),
-                category=category,
-                value_date=row.get("value_date") or None,
+                category=categorise(description, ref or "") if categorise else None,
+                value_date=parse_day_first(value_date) if value_date is not None else None,
                 reference=ref,
-                balance=float(row["balance"]) if pd.notna(row.get("balance")) else None,
-                notes=row.get("notes") or None,
+                balance=balance,
+                notes=get(row, "notes") or None,
             ))
-
         return transactions
 
     def detect(self, filepath: str) -> bool:
         try:
-            raw = pd.read_excel(filepath, header=None, engine="openpyxl", nrows=10)
-            for _, row in raw.iterrows():
-                vals = {str(v).strip().lower() for v in row if pd.notna(v)}
-                if len(vals & self._HEADER_KEYWORDS) >= 3:
-                    return True
+            return any(len(_cells(row) & self._HEADER_KEYWORDS) >= 3 for row in _sheet_rows(filepath, limit=10))
         except Exception as e:
             import warnings
             warnings.warn(f"BBVAAdapter.detect failed for {filepath!r}: {e}")
         return False
+
+
+def _sheet_rows(filepath: str, limit: int | None = None) -> list[tuple]:
+    """Cell values of the first sheet, row by row (None for empty cells)."""
+    from openpyxl import load_workbook
+    wb = load_workbook(filepath, read_only=True, data_only=True)
+    try:
+        return [tuple(r) for r in wb.worksheets[0].iter_rows(max_row=limit, values_only=True)]
+    finally:
+        wb.close()
+
+
+def _cells(row) -> set[str]:
+    return {str(v).strip().lower() for v in row if v is not None}
+
+
+def _number(value) -> float | None:
+    """A numeric cell or numeric text; None otherwise (pandas' to_numeric(coerce))."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return None if number != number else number
