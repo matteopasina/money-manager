@@ -3,15 +3,15 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend import database as db
 from backend.config import Settings
 from backend.container import Container
-from backend import scheduler
 from backend import usage_tools
-from backend.routers import accounts, balances, budgets, transactions, categories, import_, settings, analytics, chat, assistant, ib, binance, bbva, revolut, sync
+from backend.errors import IntegrationError
+from backend.routers import accounts, balances, budgets, transactions, categories, import_, settings, analytics, chat, assistant, ib, binance, enable_banking, sync
 from backend.routers import stock_positions, movements, usage
 
 
@@ -53,25 +53,30 @@ app.include_router(chat.router)
 app.include_router(assistant.router)
 app.include_router(ib.router)
 app.include_router(binance.router)
-app.include_router(bbva.router)
-app.include_router(revolut.router)
+for bank_router in enable_banking.routers:
+    app.include_router(bank_router)
 app.include_router(sync.router)
 app.include_router(budgets.router)
 app.include_router(stock_positions.router)
 app.include_router(movements.router)
 app.include_router(usage.router)
 
-# Initialise DB on startup
+@app.exception_handler(IntegrationError)
+def integration_error(_request, exc: IntegrationError):
+    return JSONResponse({"detail": str(exc)}, status_code=exc.status_code)
+
+
 @app.on_event("startup")
 def startup():
-    db.init_db()
+    container = app.state.container
+    container.init_db()
     usage_tools.purge_old()
-    scheduler.init_scheduler()
+    container.sync_scheduler.start()
 
 
 @app.on_event("shutdown")
 def shutdown():
-    scheduler.shutdown_scheduler()
+    app.state.container.sync_scheduler.stop()
 
 
 # Serve React SPA in production (after `npm run build`)

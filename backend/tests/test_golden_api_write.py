@@ -304,10 +304,11 @@ def test_startup_initialises_db_purges_usage_and_starts_scheduler(tmp_db, frozen
     import sqlite3
     from fastapi.testclient import TestClient
     from backend import main
-    from backend import scheduler
+    from backend import database as db
     calls = []
-    monkeypatch.setattr(scheduler, "init_scheduler", lambda: calls.append("init"))
-    monkeypatch.setattr(scheduler, "shutdown_scheduler", lambda: calls.append("shutdown"))
+    scheduler = db.container().sync_scheduler
+    monkeypatch.setattr(scheduler, "start", lambda: calls.append("init"))
+    monkeypatch.setattr(scheduler, "stop", lambda: calls.append("shutdown"))
     conn = sqlite3.connect(tmp_db)
     conn.execute("INSERT INTO ui_events (ts, kind, page) VALUES ('2026-01-01T00:00:00+00:00', 'page_view', '/old')")
     conn.execute("INSERT INTO ui_events (ts, kind, page) VALUES ('2026-11-01T00:00:00+00:00', 'page_view', '/new')")

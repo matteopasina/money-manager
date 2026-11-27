@@ -23,7 +23,7 @@ def _ms_to_date(ts) -> str:
     return datetime.utcfromtimestamp(int(ts) / 1000).strftime("%Y-%m-%d")
 
 
-def _map_deposits(
+def map_deposits(
     rows: list,
     account_id: int,
     get_rate: Callable[[str], float],
@@ -51,7 +51,7 @@ def _map_deposits(
     return txns
 
 
-def _map_withdrawals(
+def map_withdrawals(
     rows: list,
     account_id: int,
     get_rate: Callable[[str], float],
@@ -79,7 +79,7 @@ def _map_withdrawals(
     return txns
 
 
-def _map_converts(
+def map_converts(
     rows: list,
     account_id: int,
     get_rate: Callable[[str], float],
@@ -108,7 +108,7 @@ def _map_converts(
     return txns
 
 
-def _map_rewards(
+def map_rewards(
     rows: list,
     account_id: int,
     get_rate: Callable[[str], float],
@@ -145,10 +145,10 @@ class BinanceTransactionsAdapter(BaseAdapter):
         with open(filepath) as f:
             data = json.load(f)
         return (
-            _map_deposits(data.get("deposits", []), account_id, get_rate, categorise) +
-            _map_withdrawals(data.get("withdrawals", []), account_id, get_rate, categorise) +
-            _map_converts(data.get("converts", []), account_id, get_rate, categorise) +
-            _map_rewards(data.get("rewards", []), account_id, get_rate, categorise)
+            map_deposits(data.get("deposits", []), account_id, get_rate, categorise) +
+            map_withdrawals(data.get("withdrawals", []), account_id, get_rate, categorise) +
+            map_converts(data.get("converts", []), account_id, get_rate, categorise) +
+            map_rewards(data.get("rewards", []), account_id, get_rate, categorise)
         )
 
     def detect(self, filepath: str) -> bool:

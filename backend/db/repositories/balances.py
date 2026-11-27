@@ -29,6 +29,11 @@ class BalanceRepository:
         with self.db.connect() as conn:
             return conn.executemany(_UPSERT, rows).rowcount if rows else 0
 
+    @staticmethod
+    def upsert_statement(rows: list[tuple[int, str, float, float]]) -> tuple[str, list]:
+        """The upsert as a batch statement, to write it atomically with others."""
+        return _UPSERT, rows
+
     def update(self, balance_id: int, amount_native: float, amount_base: float) -> None:
         with self.db.connect() as conn:
             conn.execute("UPDATE balances SET amount_native = ?, amount_base = ? WHERE id = ?",

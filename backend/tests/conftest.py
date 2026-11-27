@@ -268,11 +268,9 @@ def fake_web(monkeypatch):
     import time as _time
     import urllib.request
     import httpx
-    from backend import stock_positions
     web = FakeWeb()
     monkeypatch.setattr(httpx, "get", web.httpx_call("GET"))
     monkeypatch.setattr(httpx, "post", web.httpx_call("POST"))
     monkeypatch.setattr(urllib.request, "urlopen", web.urlopen)
-    monkeypatch.setattr(stock_positions, "urlopen", web.urlopen)
     monkeypatch.setattr(_time, "sleep", lambda _s: None)
     return web

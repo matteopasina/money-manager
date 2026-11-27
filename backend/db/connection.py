@@ -20,3 +20,9 @@ class Database:
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA query_only = ON")
         return conn
+
+    def batch(self, statements: list[tuple[str, list]]) -> None:
+        """Run [(sql, [params, ...]), ...] in one transaction (D1: batch())."""
+        with self.connect() as conn:
+            for sql, rows in statements:
+                conn.executemany(sql, rows)

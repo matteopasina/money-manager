@@ -5,6 +5,9 @@ from backend.db.connection import Database
 from backend.security.secrets import SECRET_SETTINGS, SecretStore
 
 
+_SET = "INSERT INTO app_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+
+
 class SettingsRepository:
     def __init__(self, db: Database, secrets: SecretStore):
         self.db = db
@@ -18,11 +21,12 @@ class SettingsRepository:
         return self.secrets.decrypt(row["value"]) if key in SECRET_SETTINGS else row["value"]
 
     def set(self, key: str, value: str) -> None:
+        self.db.batch([self.set_statement(key, value)])
+
+    def set_statement(self, key: str, value: str) -> tuple[str, list]:
         if key in SECRET_SETTINGS and value:
             value = self.secrets.encrypt(value)
-        with self.db.connect() as conn:
-            conn.execute("INSERT INTO app_settings (key, value) VALUES (?, ?) "
-                         "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, value))
+        return _SET, [(key, value)]
 
     def stored(self) -> dict[str, str]:
         """Raw stored values (secrets still encrypted) — callers must mask them."""

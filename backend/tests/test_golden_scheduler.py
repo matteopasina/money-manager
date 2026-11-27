@@ -64,37 +64,38 @@ def test_run_now_isolates_failures_and_logs_each_integration(api, demo_db, fake_
 
 
 def test_due_logic_interval_and_disabled(api, demo_db, fake_web, fake_binance, test_private_key, frozen, snapshot):
-    from backend import scheduler
+    from backend import database as db
+    sync = db.container().sync
     configure_everything(api, test_private_key)
     steps = {}
     answer_everything(fake_web)
-    steps["first_run_all_due"] = scheduler.run_all_syncs()
-    steps["immediately_after_up_to_date"] = scheduler.run_all_syncs()
+    steps["first_run_all_due"] = sync.run_all()
+    steps["immediately_after_up_to_date"] = sync.run_all()
     frozen.tick(timedelta(hours=23, minutes=59))
     steps["status_before_interval"] = api.get("/api/sync/status").json()
     frozen.tick(timedelta(minutes=1))
     steps["status_at_interval"] = api.get("/api/sync/status").json()
     api.put("/api/sync/settings", json={"enabled": False, "interval_hours": 24})
-    steps["disabled_skips_due"] = scheduler.run_all_syncs()
-    steps["disabled_but_forced"] = scheduler.run_all_syncs(force=True)
+    steps["disabled_skips_due"] = sync.run_all()
+    steps["disabled_but_forced"] = sync.run_all(force=True)
     api.put("/api/settings/auto_sync_enabled", json={"value": "true"})
     for raw in ["abc", "0.25", "2"]:
         api.put("/api/settings/auto_sync_interval_hours", json={"value": raw})
         frozen.tick(timedelta(hours=1, minutes=30))
-        steps[f"interval_{raw}"] = [r["result"] for r in scheduler.run_all_syncs()]
+        steps[f"interval_{raw}"] = [r["result"] for r in sync.run_all()]
     api.put("/api/settings/ib_account_id", json={"value": "x4"})
     api.put("/api/settings/revolut_eb_account_uid", json={"value": "  "})
     api.patch("/api/accounts/4", json={"active": False})
-    steps["partly_unconfigured"] = scheduler.run_all_syncs(force=True)
+    steps["partly_unconfigured"] = sync.run_all(force=True)
     steps["sync_log"] = sync_log(demo_db)
     snapshot.check("due_logic", steps)
 
 
-def test_scheduler_thread_lifecycle(monkeypatch):
-    """init starts one daemon thread (idempotent); its loop runs a tick after the
-    startup delay, survives a failing tick, and stops on shutdown."""
+def test_scheduler_thread_lifecycle():
+    """start() runs one daemon thread (idempotent); the loop runs a tick after
+    the startup delay, survives a failing tick, and stops on stop()."""
     import threading
-    from backend import scheduler
+    from backend.infra import ThreadSyncScheduler
     ran = threading.Event()
     ticks = []
 
@@ -103,28 +104,23 @@ def test_scheduler_thread_lifecycle(monkeypatch):
         if len(ticks) == 1:
             raise RuntimeError("first tick fails")
         ran.set()
-    monkeypatch.setattr(scheduler, "run_all_syncs", fake_run)
-    monkeypatch.setattr(scheduler, "_STARTUP_DELAY_SECONDS", 0)
-    monkeypatch.setattr(scheduler, "_TICK_SECONDS", 0.01)
-    monkeypatch.setattr(scheduler, "_thread", None)
-    scheduler.init_scheduler()
+    scheduler = ThreadSyncScheduler(fake_run, startup_delay=0, tick_seconds=0.01)
+    scheduler.start()
     first = scheduler._thread
-    scheduler.init_scheduler()
+    scheduler.start()
     assert scheduler._thread is first and first.daemon and first.name == "auto-sync"
     assert ran.wait(5)
-    scheduler.shutdown_scheduler()
+    scheduler.stop()
     first.join(5)
     assert not first.is_alive()
     assert len(ticks) >= 2
 
 
-def test_scheduler_stops_during_startup_delay(monkeypatch):
-    from backend import scheduler
-    monkeypatch.setattr(scheduler, "_thread", None)
-    monkeypatch.setattr(scheduler, "_STARTUP_DELAY_SECONDS", 30)
+def test_scheduler_stops_during_startup_delay():
+    from backend.infra import ThreadSyncScheduler
     called = []
-    monkeypatch.setattr(scheduler, "run_all_syncs", lambda: called.append(1))
-    scheduler.init_scheduler()
-    scheduler.shutdown_scheduler()
+    scheduler = ThreadSyncScheduler(lambda: called.append(1), startup_delay=30)
+    scheduler.start()
+    scheduler.stop()
     scheduler._thread.join(5)
     assert not scheduler._thread.is_alive() and called == []
