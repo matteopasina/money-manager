@@ -105,7 +105,7 @@ def test_projection_averages_use_same_completed_months_and_base_currency(client)
 
 
 def test_returns_use_external_funding_and_time_weights_not_trade_cash(client):
-    from backend.routers.analytics import _compute_cagr_data
+    from backend.services.analytics import account_returns_data
     acc = db.add_account('Broker', 'EUR', 'stocks').id
     db.upsert_balances([(acc, '2025-01-01', 10000, 10000), (acc, '2026-01-01', 18000, 18000)])
     add_tx(acc, '2025-01-01', 10000, 'Transfer', description='Opening deposit already in snapshot')
@@ -114,7 +114,7 @@ def test_returns_use_external_funding_and_time_weights_not_trade_cash(client):
     add_tx(acc, '2025-10-01', 2000, 'Trade', description='Sale')
     add_tx(acc, '2025-10-02', 50, 'Dividends', description='Dividend')
     add_tx(acc, '2025-10-02', -5, 'Dividends', description='Tax')
-    result = _compute_cagr_data(db.get_balances_df(), db.get_transactions_df())
+    result = account_returns_data(db.container(), db.container().balances.rows(), db.container().transactions.rows())
     assert result['accounts'][0]['annual_return_pct'] == pytest.approx(24.0, abs=0.1)
 
 
