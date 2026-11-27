@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Sparkles, Send, Trash2 } from 'lucide-react'
 import { api, type AssistantCleanup, type AssistantReview, type ChatMessage } from '../api/client'
-import { fmtAmount } from '../utils/money'
+import { fmt, fmtAmount } from '../utils/money'
+import { formatMonthLabel } from '../utils/date'
 import { renderMessageMarkdown } from '../utils/messageMarkdown'
 
 async function fetchPageContext(pathname: string): Promise<string> {
@@ -140,7 +141,8 @@ export default function FinancialHelper() {
 
   const empty = messages.length === 0 && !loading
 
-  const money = (value: number) => `${review?.currency ?? cleanup?.currency ?? 'EUR'} ${Math.round(value).toLocaleString('en-US')}`
+  // Same money format as the rest of the app (was 'EUR 2,650' here only).
+  const money = (value: number) => fmt(value, review?.currency ?? cleanup?.currency ?? 'EUR')
 
   return (
     <div>
@@ -149,12 +151,12 @@ export default function FinancialHelper() {
           <h1>Assistente</h1>
           <p>Fai chiarezza sulle spese, controlla i dati ed esplora i tuoi piani.</p>
         </div>
-        <button className="btn btn-secondary" onClick={clear} disabled={!messages.length && !apiHistory.length}>
-          <Trash2 size={15} /> Svuota
-        </button>
+        {tab === 'chat' && <button className="btn btn-secondary" data-track="assistant.clear" onClick={clear} disabled={!messages.length && !apiHistory.length}>
+          <Trash2 size={15} aria-hidden="true" /> Svuota chat
+        </button>}
       </div>
 
-      <div className="helper-tabs">
+      <div className="helper-tabs" role="group" aria-label="Sezioni dell’assistente">
         {[
           ['review', 'Riepilogo'],
           ['cleanup', 'Riordina movimenti'],
@@ -162,7 +164,10 @@ export default function FinancialHelper() {
         ].map(([value, label]) => (
           <button
             key={value}
+            type="button"
             className={tab === value ? 'active' : ''}
+            aria-pressed={tab === value}
+            data-track="assistant.tab"
             onClick={() => setTab(value as typeof tab)}
           >
             {label}
@@ -229,7 +234,7 @@ export default function FinancialHelper() {
                   <div className="helper-analysis-header">
                     <div>
                       <div className="helper-kicker">Riepilogo mensile</div>
-                      <h2>{review.period}</h2>
+                      <h2>{/^\d{4}-\d{2}$/.test(review.period) ? formatMonthLabel(review.period, { withYear: true }) : review.period}</h2>
                     </div>
                     <span>{review.guardrail}</span>
                   </div>
@@ -238,7 +243,7 @@ export default function FinancialHelper() {
                     <div><span>Entrate</span><strong>{money(review.summary.income)}</strong></div>
                     <div><span>Spese</span><strong>{money(review.summary.spending)}</strong></div>
                     <div><span>Saldo dei movimenti</span><strong>{money(review.summary.net_cash_flow)}</strong></div>
-                    <div><span>Tasso di risparmio</span><strong>{review.summary.savings_rate === null ? 'n/a' : `${review.summary.savings_rate}%`}</strong></div>
+                    <div><span>Tasso di risparmio</span><strong>{review.summary.savings_rate === null ? '—' : `${review.summary.savings_rate}%`}</strong></div>
                   </div>
 
                   <div className="helper-section-grid">
@@ -376,18 +381,19 @@ export default function FinancialHelper() {
             <div ref={bottomRef} />
           </div>
 
-          <div className="helper-composer">
+          <form className="helper-composer" data-track-form="assistant-chat" onSubmit={e => { e.preventDefault(); void sendQuestion(input) }}>
+            <label htmlFor="assistant-input" className="sr-only">Domanda per l’assistente</label>
             <input
+              id="assistant-input"
               value={input}
               onChange={e => setInput(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && !e.shiftKey && sendQuestion(input)}
               placeholder={model ? 'Chiedi qualcosa sui tuoi soldi…' : 'Configura prima un modello nelle Preferenze'}
               disabled={loading || !model}
             />
-            <button className="btn btn-primary" onClick={() => sendQuestion(input)} disabled={loading || !model || !input.trim()}>
-              <Send size={15} /> Invia
+            <button className="btn btn-primary" type="submit" data-track="assistant.send" disabled={loading || !model || !input.trim()}>
+              <Send size={15} aria-hidden="true" /> Invia
             </button>
-          </div>
+          </form>
         </section>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { Plane } from 'lucide-react'
 import { useState } from 'react'
 import type { MovementTrip, MovementTripDetail } from '../../api/client'
 import Alert from '../../components/Alert'
@@ -26,7 +27,7 @@ export function TripList({ trips, txFirst, selected, onSelect }: {
         {shown.map(t => (
           <li key={t.id}>
             <button type="button" className={`spost-trip${selected === t.id ? ' active' : ''}`} onClick={() => onSelect(t)}>
-              <span className="spost-trip-name">{t.abroad ? '✈︎ ' : ''}{t.name}</span>
+              <span className="spost-trip-name">{t.abroad && <><Plane size={14} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 4 }} /><span className="sr-only">All’estero: </span></>}{t.name}</span>
               <span className="spost-trip-when">{range(t.start_date, t.end_date)} · {t.days} {t.days === 1 ? 'giorno' : 'giorni'}</span>
               <span className="spost-trip-nums"><strong>{spendLabel(t, txFirst)}</strong><span>{formatKm(t.km)}</span></span>
               {t.spend_travel > 0 && <span className="spost-trip-when">di cui {formatEur(t.spend_travel)} voli e alloggi</span>}

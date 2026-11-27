@@ -35,7 +35,7 @@ export default function ImportTab({ onImported }: { onImported: () => void }) {
       <form onSubmit={upload} className="import-form">
         <input type="file" accept=".json,application/json" aria-label="File della Timeline"
           onChange={e => { setFile(e.target.files?.[0] ?? null); setResult(null) }} />
-        <button type="submit" className="btn btn-primary btn-sm" disabled={!file || busy}>{busy ? 'Importazione…' : 'Importa'}</button>
+        <button type="submit" className="btn btn-primary btn-sm" data-track="movements.import" disabled={!file || busy}>{busy ? 'Importazione…' : 'Importa'}</button>
       </form>
       {busy && <LoadingSpinner />}
       {error && <Alert type="error" onClose={() => setError(null)}>{error}</Alert>}

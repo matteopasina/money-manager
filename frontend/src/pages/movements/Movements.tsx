@@ -244,7 +244,7 @@ export default function Movements() {
         {hasData && (
           <div className="tab-tray spost-periods" role="group" aria-label="Periodo">
             {periods.map(p => (
-              <button key={p.id} type="button" className={`tab-btn${p.id === periodId ? ' active' : ''}`} aria-pressed={p.id === periodId}
+              <button key={p.id} type="button" data-track="movements.period" className={`tab-btn${p.id === periodId ? ' active' : ''}`} aria-pressed={p.id === periodId}
                 onClick={() => { setPeriodId(p.id); setPicked(null); setTrip(null) }}>{p.label}</button>
             ))}
           </div>

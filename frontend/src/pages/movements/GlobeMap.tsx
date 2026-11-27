@@ -304,7 +304,8 @@ export default function GlobeMap(props: Props) {
   useEffect(() => {
     const map = mapRef.current
     if (!map || !props.fly) return
-    map.flyTo({ center: [props.fly.lon, props.fly.lat], zoom: props.fly.zoom, speed: 1.2, essential: true })
+    // Non-essential: MapLibre jumps instead of flying when the user prefers reduced motion.
+    map.flyTo({ center: [props.fly.lon, props.fly.lat], zoom: props.fly.zoom, speed: 1.2, essential: false })
   }, [props.fly])
 
   // ── box / lasso selection ──

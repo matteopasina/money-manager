@@ -113,7 +113,7 @@ def find_uncategorized_transactions(limit: int = 80) -> dict[str, Any]:
         if suggested_category and len(descriptions) == 1 and _specific_description(sample):
             actions.append({
                 "type": "create_keyword_rule",
-                "label": f"Create rule: {merchant} -> {suggested_category}",
+                "label": f"Crea regola: {merchant} → {suggested_category}",
                 "payload": {
                     "keyword": keyword,
                     "category_name": suggested_category,
@@ -154,6 +154,19 @@ def suggest_keyword_rules(limit: int = 12) -> dict[str, Any]:
     return {"currency": cleanup["currency"], "suggestions": suggestions}
 
 
+_MONTHS_IT = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
+              "agosto", "settembre", "ottobre", "novembre", "dicembre"]
+
+
+def _month_it(month: str) -> str:
+    """'2026-10' → 'ottobre 2026' for user-facing copy."""
+    try:
+        year, number = month.split("-")
+        return f"{_MONTHS_IT[int(number) - 1]} {year}"
+    except (ValueError, IndexError):
+        return month
+
+
 def budget_risk_report(month: str | None = None) -> dict[str, Any]:
     month = month or date.today().strftime("%Y-%m")
     currency = db.get_base_currency()
@@ -177,7 +190,7 @@ def budget_risk_report(month: str | None = None) -> dict[str, Any]:
                 "severity": "over" if pct >= 100 else "high" if pct >= 85 else "watch",
                 "action": {
                     "type": "review_budget",
-                    "label": f"Review {budget.category_name} transactions",
+                    "label": f"Rivedi i movimenti {budget.category_name}",
                     "payload": {"category_name": budget.category_name, "month": month},
                 },
             })
@@ -252,36 +265,36 @@ def monthly_review(month: str | None = None) -> dict[str, Any]:
     sections = []
     if top_categories:
         sections.append({
-            "title": "Top spending categories",
-            "body": f"{top_categories[0]['category']} is the largest category this month.",
+            "title": "Dove spendi di più",
+            "body": f"{top_categories[0]['category']} è la categoria più grande del mese.",
             "severity": "info",
             "evidence": top_categories,
             "actions": [{
                 "type": "drilldown_category",
-                "label": f"Show {top_categories[0]['category']} transactions",
+                "label": f"Mostra i movimenti {top_categories[0]['category']}",
                 "payload": {"category_name": top_categories[0]["category"], "month": month},
             }],
         })
     if category_changes and category_changes[0]["change"] > 0:
         sections.append({
-            "title": "Spending increase to review",
-            "body": f"{category_changes[0]['category']} is up by {currency} {category_changes[0]['change']:,.0f} versus {prev_month}.",
+            "title": "Spesa in aumento",
+            "body": f"{category_changes[0]['category']} è salita di {category_changes[0]['change']:,.0f} {currency} rispetto a {_month_it(prev_month)}.",
             "severity": "warning" if category_changes[0]["change"] > 200 else "info",
             "evidence": category_changes[:3],
             "actions": [],
         })
     if budget_risks["risks"]:
         sections.append({
-            "title": "Budget pressure",
-            "body": f"{len(budget_risks['risks'])} budget category needs attention.",
+            "title": "Budget sotto pressione",
+            "body": "1 budget richiede attenzione." if len(budget_risks["risks"]) == 1 else f"{len(budget_risks['risks'])} budget richiedono attenzione.",
             "severity": "warning",
             "evidence": budget_risks["risks"][:3],
             "actions": [r["action"] for r in budget_risks["risks"][:3]],
         })
     if cleanup["total"]:
         sections.append({
-            "title": "Cleanup queue",
-            "body": f"{cleanup['total']} transactions are uncategorized or marked Other.",
+            "title": "Da riordinare",
+            "body": f"{cleanup['total']} movimenti sono senza categoria o in Other.",
             "severity": "warning" if cleanup["total"] >= 10 else "info",
             "evidence": cleanup["groups"][:3],
             "actions": [a for g in cleanup["groups"][:3] for a in g["actions"][:1]],
@@ -302,5 +315,5 @@ def monthly_review(month: str | None = None) -> dict[str, Any]:
         "budget_risks": budget_risks["risks"],
         "cleanup": {"total": cleanup["total"], "groups": cleanup["groups"][:5]},
         "sections": sections,
-        "guardrail": "Educational analysis only, not investment advice.",
+        "guardrail": "Analisi a scopo informativo, non è una consulenza sugli investimenti.",
     }
