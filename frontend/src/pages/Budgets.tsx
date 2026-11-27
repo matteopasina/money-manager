@@ -248,7 +248,7 @@ export default function Budgets() {
               {form.category_name && suggestionFor(form.category_name) && (
                 <button
                   type="button" className="btn-link"
-                  style={{ fontSize: '0.75rem', marginTop: 4 }}
+                  style={{ fontSize: '12.5px', marginTop: 4 }}
                   onClick={() => setForm(f => ({ ...f, monthly_amount: String(Math.ceil(suggestionFor(f.category_name)!.avg_monthly_spend)) }))}
                 >
                   Media ultimi 6 mesi: {fmt(suggestionFor(form.category_name)!.avg_monthly_spend, status.currency)} · {suggestionFor(form.category_name)!.months_with_data} mesi di dati — usa questo importo

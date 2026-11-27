@@ -23,7 +23,7 @@ export default function SyncStatusCard({ syncStatus, syncingNow, onUpdateSetting
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 4 }}>
         <div style={{ flex: 1, minWidth: 180 }}>
           <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--ink)' }}>Sincronizzazione automatica</div>
-          <div style={{ fontSize: '11.5px', color: 'var(--ink-faint)' }}>
+          <div style={{ fontSize: '12.5px', color: 'var(--ink-faint)' }}>
             I conti collegati vengono sincronizzati all’avvio e poi all’intervallo scelto.
             I conti aggiornati di recente attendono il prossimo intervallo.
           </div>

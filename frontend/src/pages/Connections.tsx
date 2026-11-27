@@ -235,9 +235,9 @@ export default function Connections({ embedded = false }: { embedded?: boolean }
           <div style={{ width: 34, height: 34, borderRadius: 8, background: 'var(--border)', flexShrink: 0 }} />
           <div>
             <div style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--ink)' }}>Crypto.com</div>
-            <div style={{ fontSize: '11.5px', color: 'var(--ink-faint)' }}>Importa i movimenti dall’app Crypto.com.</div>
+            <div style={{ fontSize: '12.5px', color: 'var(--ink-faint)' }}>Importa i movimenti dall’app Crypto.com.</div>
           </div>
-          <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'var(--ink-faint)' }}>In arrivo</span>
+          <span style={{ marginLeft: 'auto', fontSize: '12.5px', color: 'var(--ink-faint)' }}>In arrivo</span>
         </div>
       </div>
     </div>

@@ -97,6 +97,13 @@ describe.each(cases)('%s / %s', (style, mode) => {
     expect(contrast(color(name), color('--hero-bg'))).toBeGreaterThanOrEqual(4.5)
   })
 
+  it('text on ink-coloured cards (card-dark, goal hero) ≥ 4.5', () => {
+    const inkCard = surface('--ink')
+    for (const name of ['--on-ink', '--on-ink-muted', '--gain-on-ink']) {
+      expect(contrast(color(name), inkCard), name).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
   it('buttons and the active nav item keep 4.5', () => {
     const primaryBg = surface('--button-primary-bg')
     expect(contrast(over(color('--button-primary-text'), primaryBg), primaryBg)).toBeGreaterThanOrEqual(4.5)

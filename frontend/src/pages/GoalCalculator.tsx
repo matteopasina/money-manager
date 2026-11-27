@@ -84,7 +84,7 @@ export default function GoalCalculator() {
           {autoKey && touched[autoKey] && (
             <button
               type="button" className="btn-link" data-track="goals.reset"
-              style={{ fontSize: '0.75rem', marginLeft: 8 }}
+              style={{ fontSize: '12.5px', marginLeft: 8 }}
               onClick={() => setTouched(t => ({ ...t, [autoKey]: false }))}
             >
               Ripristina dai dati

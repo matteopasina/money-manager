@@ -23,7 +23,7 @@ export default function BudgetsWidget({ budgets, totalBudget, widgetRows }: Prop
         <div style={{ marginBottom: 14, paddingBottom: 14, borderBottom: '1px solid var(--border-soft)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 5 }}>
             <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--ink)' }}>All spending</span>
-            <span style={{ fontSize: '11.5px', color: 'var(--ink-faint)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+            <span style={{ fontSize: '12.5px', color: 'var(--ink-faint)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
               {fmt(totalBudget.spent, budgets.currency)} / {fmt(totalBudget.effective, budgets.currency)}
             </span>
           </div>
@@ -39,7 +39,7 @@ export default function BudgetsWidget({ budgets, totalBudget, widgetRows }: Prop
               <span style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--ink-soft)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {b.category_name}
               </span>
-              <span style={{ fontSize: '11.5px', color: 'var(--ink-faint)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: '12.5px', color: 'var(--ink-faint)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                 {fmt(b.spent, budgets.currency)} / {fmt(b.effective, budgets.currency)}
               </span>
             </div>
@@ -49,7 +49,7 @@ export default function BudgetsWidget({ budgets, totalBudget, widgetRows }: Prop
           </div>
         ))}
       </div>
-      <div style={{ fontSize: '11.5px', color: 'var(--ink-faint)', marginTop: 12 }}>
+      <div style={{ fontSize: '12.5px', color: 'var(--ink-faint)', marginTop: 12 }}>
         {(() => {
           const activeCount = budgets.budgets.filter(b => b.active && !b.orphaned && b.category_name !== TOTAL_BUDGET).length
           // budgets.totals excludes the "All spending" cap — fall back to it

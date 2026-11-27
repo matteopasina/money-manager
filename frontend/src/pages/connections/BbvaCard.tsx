@@ -122,7 +122,7 @@ export default function BbvaCard({
       <div className="form-group">
         <label>Enable Banking Application ID
         <input value={ebAppId} onChange={e => setEbAppId(e.target.value)} placeholder="Your Enable Banking Application ID" /></label>
-        <p style={{ fontSize: '0.75rem', color: 'var(--ink-faint)', marginTop: '0.25rem' }}>
+        <p style={{ fontSize: '12.5px', color: 'var(--ink-faint)', marginTop: '0.25rem' }}>
           Shared with Revolut — one Enable Banking application connects to both banks.
         </p>
       </div>
@@ -136,10 +136,10 @@ export default function BbvaCard({
             ? '•••••••• salvata (cifrata) — incolla una nuova chiave per sostituirla'
             : '-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----'}
           rows={ebKeySaved ? 2 : 4}
-          style={{ fontFamily: 'monospace', fontSize: '11.5px' }}
+          style={{ fontFamily: 'monospace', fontSize: '12.5px' }}
           autoComplete="off"
         />
-        <p style={{ fontSize: '0.75rem', color: 'var(--ink-faint)', marginTop: '0.25rem' }}>
+        <p style={{ fontSize: '12.5px', color: 'var(--ink-faint)', marginTop: '0.25rem' }}>
           Cifrata e conservata solo sul server: non viene mai inviata al browser.
         </p>
       </div>
@@ -158,7 +158,7 @@ export default function BbvaCard({
           </button>
         </div>
         {aspspOptions.length > 0 && (
-          <div style={{ marginTop: '0.5rem', fontSize: '0.8rem', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
+          <div style={{ marginTop: '0.5rem', fontSize: '13px', border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden' }}>
             {aspspOptions.map(opt => (
               <button
                 type="button"
@@ -172,7 +172,7 @@ export default function BbvaCard({
           </div>
         )}
         {aspspName && (
-          <p style={{ fontSize: '0.78rem', color: 'var(--ink-faint)', marginTop: '0.4rem' }}>
+          <p style={{ fontSize: '12.5px', color: 'var(--ink-faint)', marginTop: '0.4rem' }}>
             Selected: <strong>{aspspName}</strong> ({aspspCountry})
           </p>
         )}
@@ -199,7 +199,7 @@ export default function BbvaCard({
       {connected && (
         <div style={{ marginTop: '1rem' }}>
           {ebAccounts.length > 0 && (
-            <p style={{ fontSize: '0.8rem', color: 'var(--ink-faint)', marginBottom: '0.75rem' }}>
+            <p style={{ fontSize: '13px', color: 'var(--ink-faint)', marginBottom: '0.75rem' }}>
               Accounts: {ebAccounts.map(a => `${a.name} (${a.currency})`).join(', ')}
             </p>
           )}

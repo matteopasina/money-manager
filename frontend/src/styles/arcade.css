@@ -12,7 +12,7 @@
  --bg:#E4E9D9; --bg-card:#F4F5E8; --bg-inset:#E9EDDD; --bg-chip:#D7E0C9; --bg-secondary:#D7E0C9; --bg-active:#D3DFC0;
  --ink:#193E32; --ink-soft:#304E3D; --ink-muted:#50634C; --ink-faint:#53674E; --ink-ghost:#53674E;
  --border:#819777; --border-soft:#AFBCA0; --accent:#B24A22; --link:#A63F1E; --gain:#306B43; --loss:#A93A2B;
- --accent-green:var(--gain); --accent-amber:#865D19; --danger:var(--loss);
+ --accent-green:var(--gain); --accent-amber:#865D19; --danger:var(--loss); --on-ink-muted:#C2CBA8;
  --radius:0px; --radius-lg:0px; --radius-pill:0px; --radius-card:0px; --radius-hero:0px; --radius-tile:0px; --radius-input:0px; --radius-logo:0px;
  --hero-bg:#193E32; --hero-text:#E6EDC8; --hero-muted:#B9CBA6; --hero-gain:#C5E493; --hero-loss:#FFA48A; --hero-divider:#49654B;
  --shadow-hero:4px 4px 0 #A7B497; --flow-source:#D7E0C9; --flow-spending:#93AE7A; --flow-income-ink:#47774D; --flow-saving:#C16B37; --flow-deficit:#C16B37;
@@ -20,7 +20,7 @@
 [data-ui-style="arcade"][data-theme="dark"] {
  --bg:#102B27; --bg-card:#1A3831; --bg-inset:#16312B; --bg-chip:#29493A; --bg-secondary:#29493A; --bg-active:#35523A;
  --ink:#DFEBC5; --ink-soft:#CCDCB7; --ink-muted:#ADBF9F; --ink-faint:#A5BA98; --ink-ghost:#A5BA98; --border:#718B60; --border-soft:#456348;
- --accent:#F3B75A; --link:#F3B75A; --gain:#A7D47D; --loss:#FA9A81; --accent-amber:#F3B75A; --shadow-hero:4px 4px 0 #091D19;
+ --accent:#F3B75A; --link:#F3B75A; --gain:#A7D47D; --loss:#FA9A81; --accent-amber:#F3B75A; --shadow-hero:4px 4px 0 #091D19; --on-ink-muted:#3F5640;
  --hero-bg:#203F30; --flow-source:#35543D; --flow-spending:#8CAC70; --flow-income-ink:#A7D47D;
 }
 [data-ui-style="arcade"] body { font-family:var(--font-body); }

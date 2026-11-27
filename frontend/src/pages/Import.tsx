@@ -127,7 +127,7 @@ export default function Import() {
         </div>
 
         {selectedAdapter && (
-          <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+          <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
             Contenuto: <strong>{selectedAdapter.imports}</strong> · Formati: {selectedAdapter.file_types.join(', ')}
           </p>
         )}
@@ -196,7 +196,7 @@ export default function Import() {
                     <tr key={i}>
                       <td style={{ whiteSpace: 'nowrap' }}>{r.date}</td>
                       <td>{r.description}</td>
-                      <td style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>{r.reference}</td>
+                      <td style={{ color: 'var(--text-muted)', fontSize: '12.5px' }}>{r.reference}</td>
                       <td style={{ textAlign: 'right', color: r.amount < 0 ? 'var(--danger)' : 'var(--accent-green)', fontVariantNumeric: 'tabular-nums' }}>
                         {fmtAmount(r.amount)}
                       </td>

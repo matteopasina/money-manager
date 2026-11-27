@@ -228,7 +228,7 @@ export default function Balances({ embedded = false, accountsVersion = 0, onBala
                   onChange={e => setAddForm(f => ({ ...f, amount_base: e.target.value }))}
                 />
                 {missingRate && (
-                  <p style={{ fontSize: '0.75rem', color: 'var(--loss)', marginTop: 4 }}>
+                  <p style={{ fontSize: '12.5px', color: 'var(--loss)', marginTop: 4 }}>
                     Nessun cambio registrato per {selectedAddAccount!.currency}. <a href="/settings/currencies" onClick={e => { e.preventDefault(); navigate('/settings/currencies') }}>Impostalo in Valute e cambi</a>, oppure inserisci {baseCurrency} qui sopra.
                   </p>
                 )}

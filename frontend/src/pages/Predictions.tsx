@@ -129,7 +129,7 @@ export default function Predictions() {
                 <div className="metric-label">Rendimento storico stimato</div>
                 <div className="metric-value" style={{ marginTop: '8px' }}>
                   {returns.weighted_annual_return_pct >= 0 ? '+' : ''}{returns.weighted_annual_return_pct.toFixed(1)}%
-                  <span style={{ fontSize: 15, color: 'var(--on-ink-faint)', fontWeight: 600 }}>/anno</span>
+                  <span style={{ fontSize: 15, color: 'var(--on-ink-muted)', fontWeight: 600 }}>/anno</span>
                 </div>
               </div>
             )}
@@ -203,7 +203,7 @@ export default function Predictions() {
                           <td style={{ textAlign: 'right', color: returnColor(monthlyPct) }}>
                             {monthlyPct >= 0 ? '+' : ''}{monthlyPct.toFixed(2)}%
                           </td>
-                          <td style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                          <td style={{ fontSize: '12.5px', color: 'var(--ink-muted)' }}>
                             {accsOfType.map(a => a.account).join(', ')}
                           </td>
                         </tr>

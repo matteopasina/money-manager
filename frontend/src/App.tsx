@@ -38,7 +38,7 @@ const DesignSystem = lazy(() => import('./pages/DesignSystem'))
 /** Live text instead of a PNG: follows the theme's display font and colours (the PNG
  *  carried a cream background that showed as a box in dark mode). */
 function Wordmark({ className }: { className: string }) {
-  return <span className={`brand-wordmark ${className}`}>FUOC<span className="brand-wordmark-o">O</span></span>
+  return <span className={`brand-wordmark ${className}`} role="img" aria-label="FUOCO">FUOC<span className="brand-wordmark-o" aria-hidden="true">O</span></span>
 }
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
