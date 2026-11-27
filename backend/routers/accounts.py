@@ -2,7 +2,7 @@ import sqlite3
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, field_validator
-import database as db
+from backend import database as db
 
 router = APIRouter(prefix="/api/accounts", tags=["accounts"])
 

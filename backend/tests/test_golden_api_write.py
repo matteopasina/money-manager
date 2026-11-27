@@ -303,8 +303,8 @@ def test_startup_initialises_db_purges_usage_and_starts_scheduler(tmp_db, frozen
     """App lifecycle: startup runs init_db + usage purge + scheduler; shutdown stops it."""
     import sqlite3
     from fastapi.testclient import TestClient
-    import main
-    import scheduler
+    from backend import main
+    from backend import scheduler
     calls = []
     monkeypatch.setattr(scheduler, "init_scheduler", lambda: calls.append("init"))
     monkeypatch.setattr(scheduler, "shutdown_scheduler", lambda: calls.append("shutdown"))

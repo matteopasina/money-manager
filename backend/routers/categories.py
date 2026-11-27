@@ -2,9 +2,9 @@ import sqlite3
 from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, StringConstraints
-import database as db
-from categoriser import recategorise_all
-from domain import Category, KeywordRule
+from backend import database as db
+from backend.categoriser import recategorise_all
+from backend.domain import Category, KeywordRule
 
 router = APIRouter(prefix="/api/categories", tags=["categories"])
 

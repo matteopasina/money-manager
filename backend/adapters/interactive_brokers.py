@@ -3,8 +3,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 from typing import Callable, Optional
 
-from adapters.base import BaseAdapter
-from domain import Balance, Transaction
+from backend.adapters.base import BaseAdapter
+from backend.domain import Balance, Transaction
 
 logger = logging.getLogger(__name__)
 

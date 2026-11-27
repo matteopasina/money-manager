@@ -9,15 +9,10 @@ specific finances.db file.
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-# Match backend/main.py: allow running from the project root.
-sys.path.insert(0, str(Path(__file__).parent))
-
-import finance_tools
-import movement_tools
-import write_tools
+from backend import finance_tools
+from backend import movement_tools
+from backend import write_tools
 from mcp.server.fastmcp import FastMCP
 
 mcp = FastMCP("money-manager")

@@ -9,9 +9,9 @@ from dateutil.relativedelta import relativedelta
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-import database as db
-import assistant_tools
-import finance_tools
+from backend import database as db
+from backend import assistant_tools
+from backend import finance_tools
 
 router = APIRouter(prefix="/api/assistant", tags=["assistant"])
 

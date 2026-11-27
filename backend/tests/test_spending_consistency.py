@@ -10,7 +10,7 @@ import pytest
 
 @pytest.fixture
 def mixed_spending(client):
-    import database as db
+    from backend import database as db
 
     db.upsert_fx_rate("USDT", 0.92)
     eur = db.add_account("Checking", "EUR", "liquid").id
@@ -37,7 +37,7 @@ def mixed_spending(client):
 
 
 def test_finance_tools_spending_excludes_transfers(client, mixed_spending):
-    import finance_tools
+    from backend import finance_tools
     out = json.loads(finance_tools.get_spending_by_category({"months": 1}))
     assert out["total"] == pytest.approx(mixed_spending["expected_spend"])
     categories = {c["category"] for c in out["categories"]}
@@ -45,7 +45,7 @@ def test_finance_tools_spending_excludes_transfers(client, mixed_spending):
 
 
 def test_assistant_monthly_review_matches(client, mixed_spending):
-    import assistant_tools
+    from backend import assistant_tools
     out = assistant_tools.monthly_review()
     assert out["summary"]["spending"] == pytest.approx(mixed_spending["expected_spend"])
 
@@ -63,8 +63,8 @@ def test_budgets_page_matches(client, mixed_spending):
 
 
 def test_all_three_surfaces_agree(client, mixed_spending):
-    import finance_tools
-    import assistant_tools
+    from backend import finance_tools
+    from backend import assistant_tools
 
     chat_total = json.loads(finance_tools.get_spending_by_category({"months": 1}))["total"]
     helper_total = assistant_tools.monthly_review()["summary"]["spending"]

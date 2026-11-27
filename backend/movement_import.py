@@ -16,8 +16,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import IO, Iterator
 
-import database as db
-import geo
+from backend import database as db
+from backend import geo
 
 _KEY_RE = re.compile(r'"semanticSegments"\s*:\s*\[')
 _WS = " \t\r\n"

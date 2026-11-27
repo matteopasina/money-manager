@@ -1,9 +1,9 @@
 import os
 import tempfile
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
-import database as db
-from adapters import REGISTRY
-from categoriser import categorise
+from backend import database as db
+from backend.adapters import REGISTRY
+from backend.categoriser import categorise
 
 router = APIRouter(prefix="/api/import", tags=["import"])
 

@@ -19,8 +19,8 @@ import pandas as pd
 
 logger = logging.getLogger(__name__)
 
-from adapters.base import BaseAdapter
-from domain import Transaction, Balance
+from backend.adapters.base import BaseAdapter
+from backend.domain import Transaction, Balance
 
 
 class BBVAAdapter(BaseAdapter):

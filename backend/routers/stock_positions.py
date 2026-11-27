@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-import database as db
-import stock_positions as stocks
+from backend import database as db
+from backend import stock_positions as stocks
 
 router = APIRouter(prefix='/api/stock-positions', tags=['stock-positions'])
 

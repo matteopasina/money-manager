@@ -12,7 +12,7 @@ import inspect
 import pkgutil
 from pathlib import Path
 
-from adapters.base import BaseAdapter
+from backend.adapters.base import BaseAdapter
 
 REGISTRY: dict[str, type[BaseAdapter]] = {}
 
@@ -25,7 +25,7 @@ def _discover() -> dict[str, type[BaseAdapter]]:
         if module_name in ("__init__", "base"):
             continue
         try:
-            mod = importlib.import_module(f"adapters.{module_name}")
+            mod = importlib.import_module(f"backend.adapters.{module_name}")
             for _, cls in inspect.getmembers(mod, inspect.isclass):
                 if issubclass(cls, BaseAdapter) and cls is not BaseAdapter and hasattr(cls, "NAME"):
                     registry[cls.NAME] = cls

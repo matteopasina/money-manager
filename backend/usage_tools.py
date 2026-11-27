@@ -23,7 +23,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable
 
-import database as db
+from backend import database as db
 
 RETENTION_DAYS = 180
 MAX_BATCH = 100

@@ -1,20 +1,16 @@
 import logging
-import sys
 from pathlib import Path
-
-# Ensure backend/ is on the Python path when run from project root
-sys.path.insert(0, str(Path(__file__).parent))
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-import database as db
-import scheduler
-import usage_tools
-from routers import accounts, balances, budgets, transactions, categories, import_, settings, analytics, chat, assistant, ib, binance, bbva, revolut, sync
-from routers import stock_positions, movements, usage
+from backend import database as db
+from backend import scheduler
+from backend import usage_tools
+from backend.routers import accounts, balances, budgets, transactions, categories, import_, settings, analytics, chat, assistant, ib, binance, bbva, revolut, sync
+from backend.routers import stock_positions, movements, usage
 
 
 class _RedactMovementQueries(logging.Filter):

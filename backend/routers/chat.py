@@ -7,10 +7,10 @@ import json
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from datetime import datetime
-import database as db
-import finance_tools
-import movement_tools
-import write_tools
+from backend import database as db
+from backend import finance_tools
+from backend import movement_tools
+from backend import write_tools
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 

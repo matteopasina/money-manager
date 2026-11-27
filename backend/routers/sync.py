@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 from pydantic import BaseModel, field_validator
 
-import database as db
-import scheduler
+from backend import database as db
+from backend import scheduler
 
 router = APIRouter(prefix="/api/sync", tags=["sync"])
 

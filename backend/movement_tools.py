@@ -20,8 +20,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterable
 
-import database as db
-import geo
+from backend import database as db
+from backend import geo
 
 LEVELS = ("country", "region", "city", "place")
 CAR = "IN_PASSENGER_VEHICLE"

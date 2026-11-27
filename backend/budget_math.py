@@ -1,5 +1,5 @@
 """Shared month arithmetic and derived budget rollover calculations."""
-from domain import Budget
+from backend.domain import Budget
 
 
 def shift_month(month: str, offset: int) -> str:

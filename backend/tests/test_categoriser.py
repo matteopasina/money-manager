@@ -1,6 +1,6 @@
 import pytest
-from domain import KeywordRule
-from categoriser import categorise, matching_category, recategorise_all
+from backend.domain import KeywordRule
+from backend.categoriser import categorise, matching_category, recategorise_all
 
 
 def _rule(id, keyword, category, field="any", priority=10):
@@ -43,7 +43,7 @@ def test_categorise_priority_wins():
 
 
 def test_recategorise_all_updates_transactions(tmp_db):
-    import database as db
+    from backend import database as db
     acc = db.add_account("Test", "EUR", "liquid")
     db.insert_transactions([{
         "account_id": acc.id, "date": "2024-01-01", "description": "amazon purchase",
@@ -58,7 +58,7 @@ def test_recategorise_all_updates_transactions(tmp_db):
 
 
 def test_recategorise_all_preserves_unmatched_adapter_and_manual_categories(tmp_db):
-    import database as db
+    from backend import database as db
     acc = db.add_account("Test", "EUR", "liquid")
     db.insert_transactions([
         {
@@ -76,7 +76,7 @@ def test_recategorise_all_preserves_unmatched_adapter_and_manual_categories(tmp_
 
 
 def test_recategorise_all_counts_only_rows_that_change(tmp_db):
-    import database as db
+    from backend import database as db
     acc = db.add_account("Test", "EUR", "liquid")
     db.insert_transactions([
         {

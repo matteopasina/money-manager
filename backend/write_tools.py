@@ -11,9 +11,9 @@ import sqlite3
 from datetime import date
 from typing import Any
 
-import database as db
-from categoriser import matching_category, recategorise_all
-from domain import Budget, Category, KeywordRule
+from backend import database as db
+from backend.categoriser import matching_category, recategorise_all
+from backend.domain import Budget, Category, KeywordRule
 
 TOTAL_BUDGET = "__total__"
 _HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")

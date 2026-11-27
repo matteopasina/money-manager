@@ -17,10 +17,10 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "backend"))
+sys.path.insert(0, str(ROOT))
 
-import database as db  # noqa: E402
-import usage_tools  # noqa: E402
+from backend import database as db  # noqa: E402
+from backend import usage_tools  # noqa: E402
 
 
 def main() -> None:

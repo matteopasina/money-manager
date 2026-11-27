@@ -109,7 +109,7 @@ def test_import_preview_confirm_and_reimport(api, demo_db, snapshot, adapter):
 
 def test_import_errors(api, demo_db, snapshot):
     from fastapi.testclient import TestClient
-    from main import app
+    from backend.main import app
     raw = TestClient(app, raise_server_exceptions=False)
     out = {}
     cases = {
@@ -130,9 +130,7 @@ def test_import_errors(api, demo_db, snapshot):
 
 def test_adapter_detection(tmp_path, snapshot):
     """detect() of every adapter against every sample file."""
-    import sys
-    sys.path.insert(0, str(__import__("pathlib").Path(__file__).parent.parent))
-    from adapters import REGISTRY
+    from backend.adapters import REGISTRY
     paths = {}
     for name in FILES:
         filename, data = _content(name)

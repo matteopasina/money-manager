@@ -25,9 +25,9 @@ from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "backend"))
+sys.path.insert(0, str(ROOT))
 
-import database as db  # noqa: E402
+from backend import database as db  # noqa: E402
 
 TODAY = date.fromisoformat(os.environ.get("DEMO_TODAY", date.today().isoformat()))
 rng = random.Random(42)
@@ -117,7 +117,7 @@ def _ll(p):
 
 
 def seed_movements() -> dict:
-    import movement_import
+    from backend import movement_import
     segs = []
     home = CITIES["Milano"]
     d = TODAY - timedelta(days=150)
@@ -183,7 +183,7 @@ def seed_large_finance(conn, n_transactions: int = 50_000, years: int = 5) -> No
 
 
 def seed_large_movements(n_segments: int = 20_000, years: int = 5) -> dict:
-    import movement_import
+    from backend import movement_import
     big = random.Random(11)
     names = list(CITIES)
     start = TODAY - timedelta(days=365 * years)

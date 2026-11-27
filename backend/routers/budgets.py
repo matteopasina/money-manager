@@ -15,9 +15,9 @@ from datetime import date
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
-import database as db
-from domain import Budget
-from budget_math import shift_month as _shift_month, budget_status as _budget_status
+from backend import database as db
+from backend.domain import Budget
+from backend.budget_math import shift_month as _shift_month, budget_status as _budget_status
 
 router = APIRouter(prefix="/api/budgets", tags=["budgets"])
 

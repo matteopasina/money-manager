@@ -5,7 +5,7 @@ from typing import Optional
 
 from cryptography.fernet import Fernet, InvalidToken
 
-from domain import Account, Balance, Budget, Transaction, Category, KeywordRule
+from backend.domain import Account, Balance, Budget, Transaction, Category, KeywordRule
 
 DB_PATH = os.environ.get("DB_PATH", "finances.db")
 
@@ -380,7 +380,7 @@ def _migrate(conn: sqlite3.Connection) -> None:
 
 
 def _seed(conn: sqlite3.Connection) -> None:
-    from fuel_prices_seed import FUEL_PRICES
+    from backend.fuel_prices_seed import FUEL_PRICES
     conn.executemany("INSERT OR IGNORE INTO fuel_prices (month, eur_per_litre) VALUES (?, ?)", FUEL_PRICES)
     for name, color, is_income, is_transfer in DEFAULT_CATEGORIES:
         conn.execute(

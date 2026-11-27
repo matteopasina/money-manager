@@ -1,4 +1,4 @@
-from domain import KeywordRule
+from backend.domain import KeywordRule
 
 
 def matching_category(
@@ -49,7 +49,7 @@ def recategorise_all(rules: list[KeywordRule]) -> int:
     Rules should already be sorted by priority desc (as returned by database.get_keyword_rules()).
     Returns the number of transactions updated.
     """
-    import database as db
+    from backend import database as db
 
     with db.get_connection() as conn:
         rows = conn.execute(

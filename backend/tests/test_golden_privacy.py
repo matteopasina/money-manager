@@ -60,7 +60,7 @@ def test_no_coordinates_in_chat_tool_output(api, fake_llm, demo_db):  # noqa: F8
 
 
 def test_no_coordinates_in_mcp_output(demo_db, frozen):
-    import mcp_server
+    from backend import mcp_server
     coords = _demo_coordinates(demo_db)
     for name, args in CASES:
         if name not in MOVEMENT_TOOLS:
@@ -98,7 +98,7 @@ def test_secrets_never_returned_and_encrypted_at_rest(api, demo_db):
 
 
 def test_secret_lost_key_reads_as_unset(api, demo_db, monkeypatch):
-    import database as db
+    from backend import database as db
     api.put("/api/settings/llm_api_key", json={"value": "test-llm-key-value"})
     from cryptography.fernet import Fernet
     monkeypatch.setattr(db, "_fernet", Fernet(Fernet.generate_key()))
@@ -106,7 +106,7 @@ def test_secret_lost_key_reads_as_unset(api, demo_db, monkeypatch):
 
 
 def test_plaintext_secrets_are_encrypted_on_startup(tmp_db):
-    import database as db
+    from backend import database as db
     conn = sqlite3.connect(tmp_db)
     conn.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES ('ib_token', 'test-legacy-plain')")
     conn.commit()
@@ -122,7 +122,7 @@ def test_plaintext_secrets_are_encrypted_on_startup(tmp_db):
     ("/api/budgets?month=2026-11", "/api/budgets?month=2026-11"),
 ])
 def test_movement_query_strings_redacted_from_access_log(path, expected):
-    import main  # noqa: F401  (installs the filter)
+    from backend import main  # noqa: F401  (installs the filter)
     logger = logging.getLogger("uvicorn.access")
     record = logging.LogRecord("uvicorn.access", logging.INFO, __file__, 1,
                                '%s - "%s %s HTTP/%s" %d', ("127.0.0.1:1", "GET", path, "1.1", 200), None)

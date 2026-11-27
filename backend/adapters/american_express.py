@@ -10,8 +10,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Callable
 
-from adapters.base import BaseAdapter
-from domain import Transaction
+from backend.adapters.base import BaseAdapter
+from backend.domain import Transaction
 
 
 class AmericanExpressAdapter(BaseAdapter):

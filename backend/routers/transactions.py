@@ -3,7 +3,7 @@ from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from typing import Optional
-import database as db
+from backend import database as db
 
 router = APIRouter(prefix="/api/transactions", tags=["transactions"])
 

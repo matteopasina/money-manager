@@ -7,8 +7,8 @@ import sqlite3
 from datetime import datetime
 from typing import Any
 
-import database as db
-import domain
+from backend import database as db
+from backend import domain
 
 # app_settings holds credentials; movement tables hold location history, which
 # must not reach the LLM provider raw (movement_tools exposes aggregates instead);

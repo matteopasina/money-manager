@@ -3,13 +3,13 @@ import json
 
 
 def _run(query: str) -> dict:
-    import finance_tools
+    from backend import finance_tools
     return json.loads(finance_tools.run_sql({"query": query}))
 
 
 def _seed(client):
     """A couple of accounts + transactions so SELECTs return rows."""
-    import database as db
+    from backend import database as db
     acc = db.add_account("Checking", "EUR", "liquid").id
     db.insert_transactions([
         {"account_id": acc, "date": "2026-06-01", "description": "Rent", "amount": -800, "amount_base": -800, "category": "Housing"},
@@ -62,7 +62,7 @@ def test_pragma_and_attach_rejected(client):
 
 
 def test_row_cap(client):
-    import database as db
+    from backend import database as db
     acc = db.add_account("Bulk", "EUR", "liquid").id
     db.insert_transactions([
         {"account_id": acc, "date": "2026-06-01", "description": f"tx{i}", "amount": -float(i + 1), "amount_base": -float(i + 1), "category": "Food"}
@@ -74,7 +74,7 @@ def test_row_cap(client):
 
 
 def test_get_schema_excludes_secrets(client):
-    import finance_tools
+    from backend import finance_tools
     out = json.loads(finance_tools.get_schema({}))
     names = {t["name"] for t in out["tables"]}
     assert "transactions" in names and "budgets" in names

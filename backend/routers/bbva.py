@@ -20,9 +20,9 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, HTTPException, Query
 
-import database as db
-import enablebanking as eb
-from categoriser import categorise
+from backend import database as db
+from backend import enablebanking as eb
+from backend.categoriser import categorise
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/bbva", tags=["bbva"])

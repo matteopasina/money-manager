@@ -7,9 +7,9 @@ import xml.etree.ElementTree as ET
 
 from fastapi import APIRouter, HTTPException, Query
 
-import database as db
-from adapters.interactive_brokers import IBTransactionsAdapter, IBBalancesAdapter
-from categoriser import categorise
+from backend import database as db
+from backend.adapters.interactive_brokers import IBTransactionsAdapter, IBBalancesAdapter
+from backend.categoriser import categorise
 
 router = APIRouter(prefix="/api/ib", tags=["ib"])
 

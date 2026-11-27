@@ -7,7 +7,7 @@ from datetime import date
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, field_validator
 
-import database as db
+from backend import database as db
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
 

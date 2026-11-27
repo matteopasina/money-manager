@@ -1,6 +1,6 @@
 import json
 
-from domain import Category, KeywordRule
+from backend.domain import Category, KeywordRule
 
 
 def _data(payload: str):
@@ -8,8 +8,8 @@ def _data(payload: str):
 
 
 def test_create_category_is_duplicate_safe(tmp_db):
-    import database as db
-    import write_tools
+    from backend import database as db
+    from backend import write_tools
 
     first = _data(write_tools.create_category({"name": "Subscriptions", "color": "#C97B4A"}))
     second = _data(write_tools.create_category({"name": "subscriptions", "color": "#3F7A55"}))
@@ -22,8 +22,8 @@ def test_create_category_is_duplicate_safe(tmp_db):
 
 
 def test_update_transaction_category_validates_existing_category(tmp_db):
-    import database as db
-    import write_tools
+    from backend import database as db
+    from backend import write_tools
 
     category = db.upsert_category(Category(name="Test Groceries", color="#3F7A55"))
     account = db.add_account("Checking", "EUR", "liquid")
@@ -56,8 +56,8 @@ def test_update_transaction_category_validates_existing_category(tmp_db):
 
 
 def test_create_budget_rejects_income_category(tmp_db):
-    import database as db
-    import write_tools
+    from backend import database as db
+    from backend import write_tools
 
     db.upsert_category(Category(name="Test Salary", color="#3F7A55", is_income=True))
     db.upsert_category(Category(name="Test Groceries", color="#B8842B"))
@@ -73,8 +73,8 @@ def test_create_budget_rejects_income_category(tmp_db):
 
 
 def test_keyword_rule_reapply_requires_preview_then_confirm(tmp_db):
-    import database as db
-    import write_tools
+    from backend import database as db
+    from backend import write_tools
 
     db.upsert_category(Category(name="Test Entertainment", color="#C97B4A"))
     db.upsert_keyword_rule(KeywordRule(keyword="spotify", category_name="Test Entertainment"))
@@ -105,8 +105,8 @@ def test_keyword_rule_reapply_requires_preview_then_confirm(tmp_db):
 
 
 def test_keyword_rule_preview_and_reapply_ignore_unmatched_transactions(tmp_db):
-    import database as db
-    import write_tools
+    from backend import database as db
+    from backend import write_tools
 
     db.upsert_category(Category(name="Test Shopping", color="#C97B4A"))
     db.upsert_keyword_rule(KeywordRule(keyword="amazon", category_name="Test Shopping"))

@@ -55,7 +55,7 @@ from datetime import date as _date
 
 from dateutil.relativedelta import relativedelta
 
-import database as db
+from backend import database as db
 
 
 def _tx(account, day, amount, category=None):
@@ -121,7 +121,7 @@ def test_fire_detects_payroll_contributions_into_accounts_without_transactions(c
 
 
 def test_detected_return_ignores_unfunded_history_and_untracked_accounts(client):
-    from routers.analytics import _compute_cagr_data
+    from backend.routers.analytics import _compute_cagr_data
     broker = db.add_account('Broker', 'EUR', 'stocks').id
     espp = db.add_account('ESPP', 'EUR', 'stocks').id
     # Broker: balance history starts before the transaction history; the
@@ -141,7 +141,7 @@ def test_detected_return_ignores_unfunded_history_and_untracked_accounts(client)
 
 
 def test_detected_return_skips_periods_under_a_year(client):
-    from routers.analytics import _compute_cagr_data
+    from backend.routers.analytics import _compute_cagr_data
     broker = db.add_account('Broker', 'EUR', 'stocks').id
     db.upsert_balances([(broker, '2025-01-01', 1000, 1000), (broker, '2025-02-01', 1030, 1030)])
     _tx(broker, '2025-01-01', 1000, 'Transfer')

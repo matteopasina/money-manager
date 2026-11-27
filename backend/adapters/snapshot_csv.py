@@ -18,8 +18,8 @@ from typing import Callable
 
 import pandas as pd
 
-from adapters.base import BaseAdapter
-from domain import Balance
+from backend.adapters.base import BaseAdapter
+from backend.domain import Balance
 
 # Row names to skip (section headers / totals rows)
 _SKIP_NAMES = {"Totale", "Date", "", "Total", "Cambi", "Liquidi", "Stocks", "Crypto"}

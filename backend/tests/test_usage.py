@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-import finance_tools
-import usage_tools
+from backend import finance_tools
+from backend import usage_tools
 
 FRONTEND_SRC = Path(__file__).resolve().parents[2] / "frontend" / "src"
 
@@ -18,7 +18,7 @@ def ev(**kw):
 
 
 def rows(tmp_db):
-    import database as db
+    from backend import database as db
     with db.get_connection() as conn:
         return [dict(r) for r in conn.execute("SELECT * FROM ui_events ORDER BY id")]
 
@@ -74,7 +74,7 @@ def test_errors_keep_only_kind_source_and_status(tmp_db):
 
 
 def test_retention_deletes_events_older_than_180_days(tmp_db):
-    import database as db
+    from backend import database as db
     with db.get_connection() as conn:
         conn.execute("INSERT INTO ui_events (ts, kind, page) VALUES ('2000-01-01T00:00:00+00:00', 'page_view', '/budgets')")
     usage_tools.record_events([ev()])

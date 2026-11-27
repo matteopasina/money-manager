@@ -5,10 +5,10 @@ from unittest.mock import patch
 import pytest
 from dateutil.relativedelta import relativedelta
 
-import database as db
-import assistant_tools
-import finance_tools
-from domain import KeywordRule
+from backend import database as db
+from backend import assistant_tools
+from backend import finance_tools
+from backend.domain import KeywordRule
 
 
 def add_tx(account, day, amount, category=None, base=None, description='Example', reference=''):
@@ -18,8 +18,8 @@ def add_tx(account, day, amount, category=None, base=None, description='Example'
 
 
 def test_card_statement_breakdown_does_not_duplicate_bank_payment(client):
-    from categoriser import recategorise_all
-    from domain import spending_frame
+    from backend.categoriser import recategorise_all
+    from backend.domain import spending_frame
 
     bank = db.add_account('Synthetic bank', 'EUR', 'liquid').id
     card = db.add_account('Synthetic card', 'EUR', 'credit_card').id
@@ -78,7 +78,7 @@ def test_all_spending_surfaces_agree_with_funding_trades_taxes_uncategorized_and
     assert per_category['Dividends'][today[:7]] == 3
     assert sum(row['total'] for row in chat['categories']) == expected_spend
     assert monthly['income'] == review['summary']['income'] == 2050
-    from routers.assistant import _fallback_insights
+    from backend.routers.assistant import _fallback_insights
     assert any('spending is €813' in row.body for row in _fallback_insights())
 
 
@@ -105,7 +105,7 @@ def test_projection_averages_use_same_completed_months_and_base_currency(client)
 
 
 def test_returns_use_external_funding_and_time_weights_not_trade_cash(client):
-    from routers.analytics import _compute_cagr_data
+    from backend.routers.analytics import _compute_cagr_data
     acc = db.add_account('Broker', 'EUR', 'stocks').id
     db.upsert_balances([(acc, '2025-01-01', 10000, 10000), (acc, '2026-01-01', 18000, 18000)])
     add_tx(acc, '2025-01-01', 10000, 'Transfer', description='Opening deposit already in snapshot')
@@ -178,8 +178,8 @@ def test_duplicate_category_returns_conflict(client):
 
 
 def test_merchant_rules_cannot_reclassify_structural_trades(client, tmp_path):
-    from adapters.interactive_brokers import IBTransactionsAdapter
-    from categoriser import recategorise_all
+    from backend.adapters.interactive_brokers import IBTransactionsAdapter
+    from backend.categoriser import recategorise_all
     report = tmp_path / 'report.xml'
     report.write_text('<FlexQueryResponse><Trade netCash="-100" currency="EUR" symbol="SHOP" quantity="1" tradePrice="100" buySell="BUY" tradeDate="20250101"/></FlexQueryResponse>')
     result = IBTransactionsAdapter().parse(str(report), 1, 'EUR', 'EUR', lambda _: 1, lambda *_: 'Shopping')
@@ -190,7 +190,7 @@ def test_merchant_rules_cannot_reclassify_structural_trades(client, tmp_path):
 
 
 def test_rollover_budget_risks_use_same_effective_budget_as_page(client):
-    from domain import Budget
+    from backend.domain import Budget
     acc = db.add_account('Bank', 'EUR', 'liquid').id
     month = date.today().strftime('%Y-%m')
     previous = str(date.today().replace(day=1) - relativedelta(months=1))

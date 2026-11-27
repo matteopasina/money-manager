@@ -20,7 +20,7 @@ import logging
 import threading
 from datetime import datetime, timedelta, timezone
 
-import database as db
+from backend import database as db
 
 logger = logging.getLogger(__name__)
 
@@ -49,7 +49,7 @@ def _ib_configured() -> bool:
 
 
 def _run_ib() -> str:
-    from routers import ib
+    from backend.routers import ib
     acc = _int_setting("ib_account_id")
     return _run_steps((
         ("Transactions", lambda: ib.sync_transactions(account_id=acc)),
@@ -66,7 +66,7 @@ def _binance_configured() -> bool:
 
 
 def _run_binance() -> str:
-    from routers import binance
+    from backend.routers import binance
     acc = _int_setting("binance_account_id")
     t = binance.sync_transactions(account_id=acc)
     p = binance.sync_portfolio(account_id=acc)
@@ -87,7 +87,7 @@ def _revolut_configured() -> bool:
 
 
 def _run_revolut() -> str:
-    from routers import revolut
+    from backend.routers import revolut
     acc = _int_setting("revolut_account_id")
     # days must be passed explicitly: direct calls skip FastAPI's Query-default resolution
     return _run_bank(revolut, acc)
@@ -100,7 +100,7 @@ def _bbva_configured() -> bool:
 
 
 def _run_bbva() -> str:
-    from routers import bbva
+    from backend.routers import bbva
     acc = _int_setting("bbva_account_id")
     return _run_bank(bbva, acc)
 
@@ -128,12 +128,12 @@ def _run_steps(steps) -> str:
 
 
 def _msft_configured():
-    import stock_positions
+    from backend import stock_positions
     return stock_positions.configured()
 
 
 def _run_msft():
-    import stock_positions
+    from backend import stock_positions
     return stock_positions.sync()
 
 

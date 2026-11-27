@@ -10,10 +10,10 @@ from collections import Counter, defaultdict
 from datetime import date
 from typing import Any
 
-import database as db
-import domain
-from categoriser import matching_category
-from budget_math import shift_month as _month_shift, budget_status
+from backend import database as db
+from backend import domain
+from backend.categoriser import matching_category
+from backend.budget_math import shift_month as _month_shift, budget_status
 
 TOTAL_BUDGET = "__total__"
 UNCATEGORIZED = {None, "", "Other"}

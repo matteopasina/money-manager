@@ -64,7 +64,7 @@ def test_run_now_isolates_failures_and_logs_each_integration(api, demo_db, fake_
 
 
 def test_due_logic_interval_and_disabled(api, demo_db, fake_web, fake_binance, test_private_key, frozen, snapshot):
-    import scheduler
+    from backend import scheduler
     configure_everything(api, test_private_key)
     steps = {}
     answer_everything(fake_web)
@@ -94,7 +94,7 @@ def test_scheduler_thread_lifecycle(monkeypatch):
     """init starts one daemon thread (idempotent); its loop runs a tick after the
     startup delay, survives a failing tick, and stops on shutdown."""
     import threading
-    import scheduler
+    from backend import scheduler
     ran = threading.Event()
     ticks = []
 
@@ -119,7 +119,7 @@ def test_scheduler_thread_lifecycle(monkeypatch):
 
 
 def test_scheduler_stops_during_startup_delay(monkeypatch):
-    import scheduler
+    from backend import scheduler
     monkeypatch.setattr(scheduler, "_thread", None)
     monkeypatch.setattr(scheduler, "_STARTUP_DELAY_SECONDS", 30)
     called = []

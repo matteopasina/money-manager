@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-import database as db
+from backend import database as db
 
 KEY = 'msft_positions'
 LOCK = threading.RLock()

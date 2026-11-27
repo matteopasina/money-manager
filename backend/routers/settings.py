@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
-import database as db
+from backend import database as db
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 

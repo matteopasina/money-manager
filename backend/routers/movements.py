@@ -8,8 +8,8 @@ import io
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field, field_validator
 
-import movement_import
-import movement_tools as mt
+from backend import movement_import
+from backend import movement_tools as mt
 
 router = APIRouter(prefix="/api/movements", tags=["movements"])
 
@@ -51,7 +51,7 @@ def trip(start: str, end: str):
 @router.get("/geo/cities")
 def search_cities(q: str = Query(..., min_length=2, max_length=60)):
     """Public city list (GeoNames) to pick a home centre without external geocoding."""
-    import geo
+    from backend import geo
     return geo.search_cities(q)
 
 
@@ -123,7 +123,7 @@ def selection(body: SelectionIn):
 @router.get("/geo/countries")
 def countries():
     """Local country borders for the 'no background' mode (no external requests)."""
-    import geo
+    from backend import geo
     return geo.countries_geojson()
 
 

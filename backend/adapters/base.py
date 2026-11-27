@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import Callable, Literal, Union
-from domain import Transaction, Balance
+from backend.domain import Transaction, Balance
 
 
 class BaseAdapter(ABC):

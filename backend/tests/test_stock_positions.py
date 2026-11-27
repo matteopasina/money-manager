@@ -1,8 +1,8 @@
 import math
 import pytest
 from datetime import datetime, timezone
-import database as db
-import stock_positions as stocks
+from backend import database as db
+from backend import stock_positions as stocks
 
 
 def test_valuation_preserves_history_and_converts_native_and_base(client, monkeypatch):

@@ -7,10 +7,10 @@ import httpx
 import pytest
 from fastapi import HTTPException
 
-import database as db
-import enablebanking as eb
-import scheduler
-from routers import bbva, revolut
+from backend import database as db
+from backend import enablebanking as eb
+from backend import scheduler
+from backend.routers import bbva, revolut
 
 
 @pytest.mark.parametrize('bank', [bbva, revolut])
@@ -120,7 +120,7 @@ def test_single_use_code_exchange_is_never_retried(monkeypatch):
 
 
 def test_ib_retries_report_generation_errors_but_not_expired_tokens(monkeypatch):
-    from routers import ib
+    from backend.routers import ib
     monkeypatch.setattr(ib.time, 'sleep', lambda _: None)
     fetch = Mock(side_effect=[HTTPException(503, 'temporary'), '<FlexQueryResponse/>'])
     monkeypatch.setattr(ib, '_fetch_flex_xml_once', fetch)
@@ -136,7 +136,7 @@ def test_ib_retries_report_generation_errors_but_not_expired_tokens(monkeypatch)
 @pytest.mark.parametrize('code,expected', [('1001', 503), ('1009', 503), ('1012', 400), ('1015', 400)])
 def test_ib_error_classification(code, expected):
     import xml.etree.ElementTree as ET
-    from routers import ib
+    from backend.routers import ib
     with pytest.raises(HTTPException) as error:
         ib._raise_flex_error(ET.fromstring(f'<Response><ErrorCode>{code}</ErrorCode></Response>'))
     assert error.value.status_code == expected
@@ -146,7 +146,7 @@ def test_ib_error_classification(code, expected):
 
 def test_ib_uses_documented_endpoints_and_accepts_lowercase_url(monkeypatch):
     import io
-    from routers import ib
+    from backend.routers import ib
     monkeypatch.setattr(ib.time, 'sleep', lambda _: None)
     open_url = Mock(side_effect=[
         io.BytesIO(b'<Response><Status>Success</Status><ReferenceCode>ref</ReferenceCode>'
@@ -161,7 +161,7 @@ def test_ib_uses_documented_endpoints_and_accepts_lowercase_url(monkeypatch):
 
 def test_ib_read_timeout_retries_same_poll_reference(monkeypatch):
     import io
-    from routers import ib
+    from backend.routers import ib
     monkeypatch.setattr(ib.time, 'sleep', lambda _: None)
     send = io.BytesIO(b'<Response><Status>Success</Status><ReferenceCode>ref</ReferenceCode>'
                       b'<Url>https://example.test/GetStatement</Url></Response>')
@@ -183,7 +183,7 @@ def test_ib_read_timeout_retries_same_poll_reference(monkeypatch):
     urllib.error.HTTPError('https://example.test', 503, 'Unavailable', {}, None),
 ])
 def test_ib_transport_retries_are_bounded_and_redacted(monkeypatch, failure):
-    from routers import ib
+    from backend.routers import ib
     monkeypatch.setattr(ib.time, 'sleep', lambda _: None)
     open_url = Mock(side_effect=failure)
     monkeypatch.setattr(ib.urllib.request, 'urlopen', open_url)
@@ -196,7 +196,7 @@ def test_ib_transport_retries_are_bounded_and_redacted(monkeypatch, failure):
 
 def test_ib_permanent_http_error_is_not_retried(monkeypatch):
     import urllib.error
-    from routers import ib
+    from backend.routers import ib
     open_url = Mock(side_effect=urllib.error.HTTPError('https://example.test', 403, 'Forbidden', {}, None))
     monkeypatch.setattr(ib.urllib.request, 'urlopen', open_url)
     with pytest.raises(HTTPException):
@@ -205,7 +205,7 @@ def test_ib_permanent_http_error_is_not_retried(monkeypatch):
 
 
 def test_ib_nav_still_updates_after_transactions_failure(monkeypatch):
-    from routers import ib
+    from backend.routers import ib
     monkeypatch.setattr(scheduler, '_int_setting', lambda _: 1)
     monkeypatch.setattr(ib, 'sync_transactions', Mock(side_effect=HTTPException(502, 'temporary timeout')))
     nav = Mock(return_value={'inserted': 1})

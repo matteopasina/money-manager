@@ -19,7 +19,7 @@ import httpx
 import jwt
 from fastapi import HTTPException
 
-import database as db
+from backend import database as db
 
 BASE = "https://api.enablebanking.com"
 
