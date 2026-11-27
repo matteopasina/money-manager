@@ -87,6 +87,7 @@ DEFAULT_SETTINGS = {
     "llm_model": "gpt-6-luna",
     "auto_sync_enabled": "true",
     "auto_sync_interval_hours": "24",
+    "usage_tracking_enabled": "true",
 }
 
 
@@ -259,6 +260,24 @@ def init_db() -> None:
                 start_date TEXT,                  -- NULL = since always
                 end_date   TEXT                   -- NULL = still home
             );
+
+            -- Local usage monitoring (usage_tools.py). Never holds amounts, names,
+            -- free text or coordinates; hidden from run_sql/get_schema like movement_*.
+            CREATE TABLE IF NOT EXISTS ui_events (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                ts          TEXT NOT NULL,        -- UTC, seconds
+                session     TEXT,                 -- random per browser tab
+                kind        TEXT NOT NULL,
+                page        TEXT NOT NULL,        -- route path, no query string
+                target      TEXT,                 -- action/form/error slug
+                ref         TEXT,                 -- previous page or error source
+                duration_ms INTEGER,
+                vw          INTEGER,
+                vh          INTEGER,
+                theme       TEXT,
+                status      INTEGER
+            );
+            CREATE INDEX IF NOT EXISTS idx_ui_events_ts ON ui_events(ts);
 
             CREATE TABLE IF NOT EXISTS fuel_prices (
                 month         TEXT PRIMARY KEY,  -- YYYY-MM

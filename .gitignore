@@ -80,3 +80,6 @@ location-history*.json
 Location History/
 Semantic Location History/
 Records.json
+
+# Local usage summaries (aggregated, but personal usage patterns)
+/usage-reports/

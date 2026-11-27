@@ -1,4 +1,5 @@
 import type { FeatureCollection } from 'geojson'
+import { track } from '../usage/tracker'
 const BASE = '/api'
 
 // Placeholder the backend returns for saved secrets (API keys, tokens, private
@@ -31,6 +32,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   })
   if (!res.ok) {
+    // Only the status code is recorded, never the path's query or the error text.
+    track({ kind: 'error', page: window.location.pathname, target: 'http', source: 'api', status: res.status })
     const text = await res.text()
     throw new Error(`${res.status}: ${extractErrorMessage(text)}`)
   }
@@ -127,6 +130,12 @@ export const api = {
   },
 
   // Settings
+  usage: {
+    summary: (days = 90) => request<UsageSummary>(`/usage/summary?days=${days}`),
+    markdownUrl: (days = 90) => `${BASE}/usage/summary.md?days=${days}`,
+    clear: () => request<{ deleted: number }>('/usage/events', { method: 'DELETE' }),
+  },
+
   settings: {
     all: () => request<Record<string, string>>('/settings'),
     set: (key: string, value: string) =>
@@ -931,4 +940,23 @@ export const movementsApi = {
   fuel: (excludeFlags: boolean) => request<FuelReport>(`/movements/fuel?exclude_flags=${excludeFlags}`),
   setFuelPrice: (month: string, eurPerLitre: number) =>
     request<{ month: string; eur_per_litre: number }>(`/movements/fuel/prices/${month}`, { method: 'PUT', body: JSON.stringify({ eur_per_litre: eurPerLitre }) }),
+}
+
+export interface UsageSummary {
+  days: number
+  enabled: boolean
+  events: number
+  sessions: number
+  first_event: string | null
+  pages: { page: string; label: string; views: number; total_seconds: number; avg_seconds: number | null }[]
+  never_visited: string[]
+  actions: { action: string; label: string; count: number }[]
+  never_used_actions: string[]
+  forms: { form: string; label: string; started: number; submitted: number; abandoned: number }[]
+  transitions: { from: string; to: string; count: number }[]
+  paths: { steps: string[]; count: number }[]
+  errors: { source: string; kind: string; status: number | null; count: number }[]
+  error_total: number
+  viewports: { bucket: string; count: number }[]
+  themes: { theme: string; count: number }[]
 }

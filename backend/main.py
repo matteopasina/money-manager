@@ -12,8 +12,9 @@ from fastapi.staticfiles import StaticFiles
 
 import database as db
 import scheduler
+import usage_tools
 from routers import accounts, balances, budgets, transactions, categories, import_, settings, analytics, chat, assistant, ib, binance, bbva, revolut, sync
-from routers import stock_positions, movements
+from routers import stock_positions, movements, usage
 
 
 class _RedactMovementQueries(logging.Filter):
@@ -58,11 +59,13 @@ app.include_router(sync.router)
 app.include_router(budgets.router)
 app.include_router(stock_positions.router)
 app.include_router(movements.router)
+app.include_router(usage.router)
 
 # Initialise DB on startup
 @app.on_event("startup")
 def startup():
     db.init_db()
+    usage_tools.purge_old()
     scheduler.init_scheduler()
 
 

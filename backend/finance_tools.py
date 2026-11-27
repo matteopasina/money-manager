@@ -11,8 +11,9 @@ import database as db
 import domain
 
 # app_settings holds credentials; movement tables hold location history, which
-# must not reach the LLM provider raw (movement_tools exposes aggregates instead).
-_SQL_BLOCKED_TABLES = {"app_settings", "movement_segments", "movement_visits", "movement_days", "movement_places", "movement_homes"}
+# must not reach the LLM provider raw (movement_tools exposes aggregates instead);
+# ui_events is the private local usage log (Impostazioni → Utilizzo).
+_SQL_BLOCKED_TABLES = {"app_settings", "movement_segments", "movement_visits", "movement_days", "movement_places", "movement_homes", "ui_events"}
 _SQL_MAX_ROWS = 200
 
 

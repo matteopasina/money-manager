@@ -75,7 +75,18 @@ cd frontend && npx tsc -b
 - `movement_segments` / `movement_visits` — Google Timeline import (activities with type/distance/start-end coords; visits with semantic type), each tagged offline with country/region/city
 - `movement_days` — derived on import: the ~100 m place where most of each local day was spent; spending is linked to places through it (per day, not per shop)
 - `trip_flags` — date ranges whose car km aren't the user's own car (rental, taxi); `movement_places` — user labels (Casa, Ufficio…) on places rounded to 3 decimals; `fuel_prices` — monthly national €/l (seeded from `fuel_prices_seed.py`, user-editable)
+- `ui_events` — local usage monitoring (page views, tracked actions, forms, error kinds, viewport/theme); private like `movement_*`, 180-day retention — see `docs/usage-monitoring.md`
 - `budgets` — per-category monthly spending caps (expense categories only, linked by name); optional rollover carry is derived on read from `start_month`, never stored
+
+## Usage data and UX reviews
+
+The app records how it is used, locally (`backend/usage_tools.py`, `ui_events`, `frontend/src/usage/`). Start every UX review from the aggregated summary instead of guessing:
+
+```bash
+.venv/bin/python scripts/usage_report.py   # writes usage-reports/usage-summary-YYYY-MM-DD.md (gitignored)
+```
+
+It is also downloadable from Impostazioni → Utilizzo (`GET /api/usage/summary.md`). Previous reviews live in `docs/ux-review/`. Never record amounts, names, free text, query strings or coordinates; new primary actions get a `data-track` id registered in `usage_tools.ACTIONS` (the backend test checks this). For screenshots and browser testing use a synthetic DB: `DB_PATH=/tmp/fuoco-demo.db .venv/bin/python scripts/seed_demo_db.py`, then run a backend on that DB_PATH (e.g. port 8010) and the `frontend-demo` launch config.
 
 ## Adapters
 
