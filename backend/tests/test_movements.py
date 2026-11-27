@@ -76,8 +76,8 @@ BASE = [
 
 @pytest.fixture
 def imported(tmp_db):
-    from backend import movement_import
-    stats = movement_import.import_timeline(io.StringIO(timeline(BASE)))
+    from backend.services.movements import importer as movement_import
+    stats = movement_import.import_timeline(_c(), io.StringIO(timeline(BASE)))
     return stats
 
 
@@ -93,7 +93,7 @@ def _tx(db, account, date, desc, amount, category):
 # ── Parser / importer ─────────────────────────────────────────────────────────
 
 def test_parse_latlng_formats():
-    from backend import movement_import as mi
+    from backend.services.movements import importer as mi
     # Invented points. One-decimal values keep the gitleaks location rules quiet without exceptions.
     assert mi.parse_latlng("12.3°, 45.6°") == (12.3, 45.6)
     assert mi.parse_latlng("geo:12.3,45.6") == (12.3, 45.6)
@@ -102,7 +102,7 @@ def test_parse_latlng_formats():
 
 
 def test_streaming_parser_handles_tiny_chunks_and_stops_before_raw_signals():
-    from backend import movement_import as mi
+    from backend.services.movements import importer as mi
     text = timeline(BASE) + "GARBAGE AFTER THE ARRAY IS NEVER READ"
 
     class Reader(io.StringIO):
@@ -119,21 +119,21 @@ def test_streaming_parser_handles_tiny_chunks_and_stops_before_raw_signals():
 
 
 def test_streaming_parser_rejects_other_files():
-    from backend import movement_import as mi
+    from backend.services.movements import importer as mi
     with pytest.raises(mi.TimelineFormatError):
         list(mi.iter_semantic_segments(io.StringIO('{"foo": []}')))
 
 
 def test_import_counts_and_idempotence(imported, tmp_db):
     from backend import database as db
-    from backend import movement_import
+    from backend.services.movements import importer as movement_import
     assert imported["read"] == len(BASE)
     assert imported["imported_segments"] == 4
     assert imported["imported_visits"] == 4
     assert imported["discarded"] == 2          # timelinePath + nested sub-visit
     assert imported["discarded_reasons"] == {"visita annidata": 1, "timelinePath / altro": 1}
 
-    again = movement_import.import_timeline(io.StringIO(timeline(BASE)))
+    again = movement_import.import_timeline(_c(), io.StringIO(timeline(BASE)))
     assert again["imported"] == 0 and again["duplicates"] == 8
     with db.get_connection() as conn:
         assert conn.execute("SELECT COUNT(*) FROM movement_segments").fetchone()[0] == 4
@@ -312,11 +312,11 @@ def test_fuel_report_reconciliation_and_flags(imported, tmp_db):
 
 def test_fuel_check_labels(tmp_db):
     from backend import database as db
-    from backend import movement_import
+    from backend.services.movements import importer as movement_import
     from backend.services import movements as mt
     segs = [activity("2026-04-02T08:00:00.000+02:00", "2026-04-02T10:00:00.000+02:00", MILANO, ROMA, "IN_PASSENGER_VEHICLE", 100_000),
             activity("2026-05-02T08:00:00.000+02:00", "2026-05-02T10:00:00.000+02:00", MILANO, ROMA, "IN_PASSENGER_VEHICLE", 300_000)]
-    movement_import.import_timeline(io.StringIO(timeline(segs)))
+    movement_import.import_timeline(_c(), io.StringIO(timeline(segs)))
     acc = _account(db)
     _tx(db, acc, "2026-04-05", "ENI 1", -40, "Transport")   # 40 € / 2 €/l = 20 l on 100 km → 20 l/100
     _tx(db, acc, "2026-06-01", "ENI 1", -40, "Transport")   # June: fuel but no km
@@ -470,22 +470,23 @@ def test_highlights_headline_facts(imported, tmp_db):
 
 def test_impossible_distances_are_replaced(tmp_db):
     from backend import database as db
-    from backend import movement_import
+    from backend.services.movements import importer as movement_import
     segs = [activity("2016-01-19T10:00:00.000+01:00", "2016-01-19T10:25:00.000+01:00", MILANO, MILANO_B, "IN_PASSENGER_VEHICLE", 5_140_000),
             activity("2016-01-20T10:00:00.000+01:00", "2016-01-20T16:00:00.000+01:00", MILANO, ROMA, "IN_PASSENGER_VEHICLE", 575_000)]
-    stats = movement_import.import_timeline(io.StringIO(timeline(segs)))
+    stats = movement_import.import_timeline(_c(), io.StringIO(timeline(segs)))
     assert stats["corrected_distances"] == 1
     with db.get_connection() as conn:
         km = [r[0] / 1000 for r in conn.execute("SELECT distance_m FROM movement_segments ORDER BY start_time")]
         assert km[0] < 10            # ~2 km straight line × road factor, not 5,140 km
         assert km[1] == 575          # plausible trips are untouched
         conn.execute("UPDATE movement_segments SET distance_m = 5140000 WHERE start_date = '2016-01-19'")
-        assert movement_import.sanitize_distances(conn) == 1     # repairs rows imported earlier
-        assert movement_import.sanitize_distances(conn) == 0     # idempotent
+    with _c().movements.importing() as writer:
+        assert movement_import.sanitize_distances(writer) == 1     # repairs rows imported earlier
+        assert movement_import.sanitize_distances(writer) == 0     # idempotent
 
 
 def test_long_flights_are_plausible():
-    from backend import movement_import as mi
+    from backend.services.movements import importer as mi
     assert mi.plausible_distance_m("FLYING", 2_000_000, 1_950_000, 3 * 3600) == 2_000_000
     assert mi.plausible_distance_m("WALKING", 50_000, 1_000, 1800) == pytest.approx(1300)
     assert mi.plausible_distance_m("IN_PASSENGER_VEHICLE", 80_000, 0, 7200) == 80_000   # loop: start == end
@@ -634,14 +635,14 @@ def test_destination_in_description_and_seat_cities(imported, tmp_db):
 
 def test_a_package_paid_on_a_return_day_goes_to_the_next_trip(tmp_db):
     from backend import database as db
-    from backend import movement_import
+    from backend.services.movements import importer as movement_import
     from backend.services import movements as mt
     segs = [visit("2026-04-01T00:00:00.000+02:00", "2026-04-09T23:00:00.000+02:00", MILANO, "HOME"),
             visit("2026-04-10T00:00:00.000+02:00", "2026-04-11T23:00:00.000+02:00", ROMA),
             visit("2026-04-12T00:00:00.000+02:00", "2026-04-19T23:00:00.000+02:00", MILANO, "HOME"),
             visit("2026-04-20T00:00:00.000+02:00", "2026-04-22T23:00:00.000+02:00", OSLO),
             visit("2026-04-23T00:00:00.000+02:00", "2026-04-30T23:00:00.000+02:00", MILANO, "HOME")]
-    movement_import.import_timeline(io.StringIO(timeline(segs)))
+    movement_import.import_timeline(_c(), io.StringIO(timeline(segs)))
     mt.create_home(_c(), "Milano", *MILANO, 20, None, None)
     acc = _account(db)
     _tx_full(db, acc, "2026-04-12", "TRANSFERENCIA // cassa comune weroad", -400, "Travel")

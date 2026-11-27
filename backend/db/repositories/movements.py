@@ -4,6 +4,8 @@ Rows from here carry raw coordinates: they must never leave the movement
 services unaggregated (see services/movements/)."""
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 from backend.db.connection import Database
 
 # The day a purchase happened. Banks book card payments days later (BBVA's
@@ -182,3 +184,53 @@ class MovementRepository:
 
     def delete_home(self, home_id: int) -> bool:
         return self._write("DELETE FROM movement_homes WHERE id = ?", (home_id,)).rowcount > 0
+
+    @contextmanager
+    def importing(self):
+        """A TimelineWriter on one connection, committed when the block ends."""
+        with self.db.connect() as conn:
+            yield TimelineWriter(conn)
+
+
+_SEGMENT_INSERT = """INSERT OR IGNORE INTO movement_segments
+    (start_time, end_time, start_date, duration_s, type, distance_m,
+     start_lat, start_lon, end_lat, end_lon,
+     start_country, start_region, start_city, end_country, end_region, end_city)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+_VISIT_INSERT = """INSERT OR IGNORE INTO movement_visits
+    (start_time, end_time, start_date, duration_s, lat, lon, semantic_type, country, region, city)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
+
+
+class TimelineWriter:
+    """One import as a single transaction: everything or nothing is stored."""
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def _insert(self, sql: str, rows: list[tuple]) -> int:
+        before = self.conn.total_changes
+        self.conn.executemany(sql, rows)
+        return self.conn.total_changes - before
+
+    def add_segments(self, rows: list[tuple]) -> int:
+        """Returns how many were new (re-imports are ignored on natural keys)."""
+        return self._insert(_SEGMENT_INSERT, rows)
+
+    def add_visits(self, rows: list[tuple]) -> int:
+        return self._insert(_VISIT_INSERT, rows)
+
+    def segment_geometry(self) -> list:
+        return self.conn.execute(
+            "SELECT id, type, distance_m, duration_s, start_lat, start_lon, end_lat, end_lon FROM movement_segments").fetchall()
+
+    def set_distances(self, changed: list[tuple[float, int]]) -> None:
+        self.conn.executemany("UPDATE movement_segments SET distance_m = ? WHERE id = ?", changed)
+
+    def visit_spans(self) -> list:
+        return self.conn.execute("SELECT start_time, end_time, lat, lon, country, region, city FROM movement_visits").fetchall()
+
+    def replace_days(self, rows: list[tuple]) -> None:
+        self.conn.execute("DELETE FROM movement_days")
+        self.conn.executemany(
+            "INSERT INTO movement_days (date, lat, lon, country, region, city, seconds) VALUES (?, ?, ?, ?, ?, ?, ?)", rows)

@@ -8,9 +8,9 @@ import io
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field, field_validator
 
-from backend import movement_import
 from backend.routers.deps import Ctr
 from backend.services import movements as mt
+from backend.services.movements import importer
 
 router = APIRouter(prefix="/api/movements", tags=["movements"])
 
@@ -131,11 +131,11 @@ def countries():
 # ── Import ────────────────────────────────────────────────────────────────────
 
 @router.post("/import")
-def import_timeline(file: UploadFile = File(...)):
+def import_timeline(c: Ctr, file: UploadFile = File(...)):
     text = io.TextIOWrapper(file.file, encoding="utf-8", errors="replace")
     try:
-        return movement_import.import_timeline(text)
-    except movement_import.TimelineFormatError as e:
+        return importer.import_timeline(c, text)
+    except importer.TimelineFormatError as e:
         raise HTTPException(400, str(e))
     finally:
         text.detach()

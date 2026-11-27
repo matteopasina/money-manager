@@ -119,7 +119,7 @@ def _ll(p):
 
 
 def seed_movements() -> dict:
-    from backend import movement_import
+    from backend.services.movements import importer
     segs = []
     home = CITIES["Milano"]
     d = TODAY - timedelta(days=150)
@@ -147,7 +147,7 @@ def seed_movements() -> dict:
                          "activity": {"start": {"latLng": _ll(home)}, "end": {"latLng": _ll((45.48, 9.21))},
                                       "distanceMeters": 3200, "topCandidate": {"type": "IN_BUS", "probability": 0.9}}})
     payload = {"semanticSegments": segs}
-    return movement_import.import_timeline(io.StringIO(json.dumps(payload)))
+    return importer.import_timeline(db.container(), io.StringIO(json.dumps(payload)))
 
 
 LARGE_MERCHANTS = [(cat, desc, lo, hi) for cat, ms in MERCHANTS.items() for desc, lo, hi in ms if cat != "Housing"]
@@ -185,7 +185,7 @@ def seed_large_finance(conn, n_transactions: int = 50_000, years: int = 5) -> No
 
 
 def seed_large_movements(n_segments: int = 20_000, years: int = 5) -> dict:
-    from backend import movement_import
+    from backend.services.movements import importer
     big = random.Random(11)
     names = list(CITIES)
     start = TODAY - timedelta(days=365 * years)
@@ -206,7 +206,7 @@ def seed_large_movements(n_segments: int = 20_000, years: int = 5) -> dict:
                          "activity": {"start": {"latLng": _ll(a)}, "end": {"latLng": _ll(b)},
                                       "distanceMeters": big.randint(300, 9000),
                                       "topCandidate": {"type": mode, "probability": 0.9}}})
-    return movement_import.import_timeline(io.StringIO(json.dumps({"semanticSegments": segs})))
+    return importer.import_timeline(db.container(), io.StringIO(json.dumps({"semanticSegments": segs})))
 
 
 def build(path: str, size: str = "small") -> None:

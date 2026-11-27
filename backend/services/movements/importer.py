@@ -14,10 +14,13 @@ import json
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import IO, Iterator
+from typing import IO, TYPE_CHECKING, Iterator
 
-from backend import database as db
 from backend import geo
+
+if TYPE_CHECKING:
+    from backend.container import Container
+    from backend.db.repositories.movements import TimelineWriter
 
 _KEY_RE = re.compile(r'"semanticSegments"\s*:\s*\[')
 _WS = " \t\r\n"
@@ -149,15 +152,15 @@ def plausible_distance_m(mode: str, reported_m: float, straight_m: float, durati
     return min(estimate, max_kmh * hours * 1000)
 
 
-def sanitize_distances(conn) -> int:
+def sanitize_distances(writer: TimelineWriter) -> int:
     """Fix implausible distances already stored (idempotent). Returns rows changed."""
     changed = []
-    for r in conn.execute("SELECT id, type, distance_m, duration_s, start_lat, start_lon, end_lat, end_lon FROM movement_segments"):
+    for r in writer.segment_geometry():
         straight = geo.haversine_km(r["start_lat"], r["start_lon"], r["end_lat"], r["end_lon"]) * 1000
         fixed = plausible_distance_m(r["type"], r["distance_m"], straight, r["duration_s"])
         if abs(fixed - r["distance_m"]) > 1:
             changed.append((fixed, r["id"]))
-    conn.executemany("UPDATE movement_segments SET distance_m = ? WHERE id = ?", changed)
+    writer.set_distances(changed)
     return len(changed)
 
 
@@ -207,30 +210,19 @@ def _segment_row(seg: dict, stats: ImportStats):
     return None
 
 
-_SEG_SQL = """INSERT OR IGNORE INTO movement_segments
-    (start_time, end_time, start_date, duration_s, type, distance_m,
-     start_lat, start_lon, end_lat, end_lon,
-     start_country, start_region, start_city, end_country, end_region, end_city)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
-_VISIT_SQL = """INSERT OR IGNORE INTO movement_visits
-    (start_time, end_time, start_date, duration_s, lat, lon, semantic_type, country, region, city)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"""
-
-
-def import_timeline(fh: IO[str], batch_size: int = 2000) -> dict:
+def import_timeline(c: Container, fh: IO[str], batch_size: int = 2000) -> dict:
     """Stream-import a Timeline export. Returns read/imported/discarded counts."""
     stats = ImportStats()
     segs: list[tuple] = []
     visits: list[tuple] = []
 
-    with db.get_connection() as conn:
+    with c.movements.importing() as writer:
         def flush():
-            for sql, rows, attr in ((_SEG_SQL, segs, "imported_segments"), (_VISIT_SQL, visits, "imported_visits")):
+            for add, rows, attr in ((writer.add_segments, segs, "imported_segments"),
+                                    (writer.add_visits, visits, "imported_visits")):
                 if not rows:
                     continue
-                before = conn.total_changes
-                conn.executemany(sql, rows)
-                inserted = conn.total_changes - before
+                inserted = add(rows)
                 setattr(stats, attr, getattr(stats, attr) + inserted)
                 stats.duplicates += len(rows) - inserted
                 rows.clear()
@@ -247,8 +239,8 @@ def import_timeline(fh: IO[str], batch_size: int = 2000) -> dict:
             if len(segs) + len(visits) >= batch_size:
                 flush()
         flush()
-        sanitize_distances(conn)   # also repairs rows imported before this check existed
-        rebuild_days(conn)
+        sanitize_distances(writer)   # also repairs rows imported before this check existed
+        rebuild_days(writer)
     return stats.as_dict()
 
 
@@ -262,12 +254,12 @@ def _split_by_day(start: datetime, end: datetime) -> Iterator[tuple[str, float]]
         cur = nxt
 
 
-def rebuild_days(conn) -> None:
+def rebuild_days(writer: TimelineWriter) -> None:
     """Recompute `movement_days`: for each local date, the place (≈100 m
     cluster) where most time was spent. Spending is linked to places through
     this table because transactions only carry a date."""
     per_day: dict[str, dict[tuple[float, float], list]] = {}
-    for r in conn.execute("SELECT start_time, end_time, lat, lon, country, region, city FROM movement_visits"):
+    for r in writer.visit_spans():
         key = (round(r["lat"], 3), round(r["lon"], 3))
         for day, secs in _split_by_day(_dt(r["start_time"]), _dt(r["end_time"])):
             slot = per_day.setdefault(day, {}).setdefault(key, [0.0, r["country"], r["region"], r["city"]])
@@ -276,8 +268,4 @@ def rebuild_days(conn) -> None:
     for day, places in per_day.items():
         (lat, lon), (secs, country, region, city) = max(places.items(), key=lambda kv: kv[1][0])
         rows.append((day, lat, lon, country, region, city, int(secs)))
-    conn.execute("DELETE FROM movement_days")
-    conn.executemany(
-        "INSERT INTO movement_days (date, lat, lon, country, region, city, seconds) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        rows,
-    )
+    writer.replace_days(rows)
