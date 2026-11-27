@@ -3,11 +3,13 @@ import { api, type Category, type CategoryIn, type KeywordRule, type KeywordRule
 import LoadingSpinner from '../components/LoadingSpinner'
 import Alert from '../components/Alert'
 import { useApi } from '../hooks/useApi'
+import CategoryChip from '../components/CategoryChip'
 
 // Matches the warm "Meridian" palette used throughout the app's charts
 // (MoneyChart.tsx's ACCOUNT_PALETTE) and the backend's DEFAULT_CATEGORIES.
 const COLORS = ['#B8842B','#3F7A55','#6E5A3E','#A88B5C','#C97B4A','#8C9A6B','#9A6B4A','#7A8C6B','#B0915C','#5C7A6E','#D4A24C','#4A6741','#8B6F47','#B0745C']
 const FIELDS = ['any', 'description', 'reference']
+const FIELD_LABELS: Record<string, string> = { any: 'Qualsiasi campo', description: 'Descrizione', reference: 'Riferimento' }
 
 const EMPTY_CAT: CategoryIn = { name: '', color: '#B0745C', is_income: false, is_transfer: false }
 const EMPTY_RULE: KeywordRuleIn = { keyword: '', category_name: '', match_field: 'any', priority: 0 }
@@ -60,7 +62,7 @@ export default function Categories({ embedded = false }: { embedded?: boolean })
   }
 
   async function deleteCategory(id: number) {
-    if (!confirm('Delete this category? Transactions assigned to it will have no category.')) return
+    if (!confirm('Eliminare questa categoria? I movimenti che la usano resteranno senza categoria.')) return
     try {
       await api.categories.delete(id)
       flash('success', 'Categoria eliminata.')
@@ -94,6 +96,7 @@ export default function Categories({ embedded = false }: { embedded?: boolean })
   }
 
   async function deleteRule(id: number) {
+    if (!confirm('Eliminare questa regola? I movimenti già classificati non cambiano.')) return
     try {
       await api.categories.rules.delete(id)
       flash('success', 'Regola eliminata.')
@@ -110,7 +113,7 @@ export default function Categories({ embedded = false }: { embedded?: boolean })
     setReapplying(true)
     try {
       const res = await api.categories.rules.reapply()
-      flash('success', `Applied matching rules: ${res.updated} transactions changed. Unmatched categories were preserved.`)
+      flash('success', `Regole applicate: ${res.updated} movimenti aggiornati. Le categorie senza corrispondenza restano invariate.`)
     } catch (e: unknown) { flash('error', e instanceof Error ? e.message : String(e)) }
     finally { setReapplying(false) }
   }
@@ -119,22 +122,25 @@ export default function Categories({ embedded = false }: { embedded?: boolean })
     setSeeding(true)
     try {
       const res = await api.categories.rules.seedDefaults()
-      flash('success', `Smart defaults added: ${res.inserted} new rules (${res.skipped} already existed).`)
+      flash('success', `Regole suggerite aggiunte: ${res.inserted} nuove (${res.skipped} esistevano già).`)
       reload()
     } catch (e: unknown) { flash('error', e instanceof Error ? e.message : String(e)) }
     finally { setSeeding(false) }
   }
 
   async function resetColors() {
-    if (!confirm('Reset built-in categories (Groceries, Food, Income, etc.) to the app\'s default colours? Custom categories are left alone.')) return
+    if (!confirm('Ripristinare i colori predefiniti delle categorie incluse (Groceries, Food, Income…)? Le categorie create da te restano invariate.')) return
     try {
       const res = await api.categories.resetColors()
-      flash('success', `Reset ${res.updated} categor${res.updated === 1 ? 'y' : 'ies'} to the default palette.`)
+      flash('success', res.updated === 1 ? '1 categoria riportata ai colori predefiniti.' : `${res.updated} categorie riportate ai colori predefiniti.`)
       reload()
     } catch (e: unknown) { flash('error', e instanceof Error ? e.message : String(e)) }
   }
 
   if (loading) return <LoadingSpinner />
+
+  const submitCategory = (e: React.FormEvent) => { e.preventDefault(); void saveCategory() }
+  const submitRule = (e: React.FormEvent) => { e.preventDefault(); void saveRule() }
 
   return (
     <div>
@@ -145,34 +151,25 @@ export default function Categories({ embedded = false }: { embedded?: boolean })
 
       {/* ── Category list + form ── */}
       <div className="category-workspace">
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-            <div className="section-title" style={{ margin: 0 }}>Categorie</div>
+        <section aria-labelledby="categories-title">
+          <div className="category-rule-toolbar" style={{ marginTop: 0 }}>
+            <h2 id="categories-title" className="section-title" style={{ margin: 0 }}>Categorie</h2>
             <button className="btn btn-secondary btn-sm" onClick={resetColors}>Ripristina colori</button>
           </div>
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Nome</th><th>Tipo</th><th></th></tr>
+                <tr><th scope="col">Nome</th><th scope="col">Tipo</th><th scope="col"><span className="sr-only">Azioni</span></th></tr>
               </thead>
               <tbody>
                 {categories.map(c => (
                   <tr key={c.id}>
+                    <td><CategoryChip name={c.name} color={c.color} /></td>
+                    <td className="tx-account">{c.is_income ? 'Entrata' : c.is_transfer ? 'Trasferimento' : 'Spesa'}</td>
                     <td>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ width: 10, height: 10, borderRadius: '50%', background: c.color, display: 'inline-block', flexShrink: 0 }} />
-                        {c.name}
-                      </span>
-                    </td>
-                    <td>
-                      {c.is_income && <span className="badge" style={{ background: 'rgba(16,217,142,0.15)', color: '#10d98e', marginRight: 4 }}>Entrata</span>}
-                      {c.is_transfer && <span className="badge" style={{ background: 'rgba(148,163,184,0.15)', color: '#94a3b8' }}>Trasferimento</span>}
-                      {!c.is_income && !c.is_transfer && <span style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>Spesa</span>}
-                    </td>
-                    <td>
-                      <div style={{ display: 'flex', gap: 4 }}>
-                        <button className="btn btn-secondary btn-sm" onClick={() => startEditCat(c)}>Modifica</button>
-                        <button className="btn btn-danger btn-sm" onClick={() => deleteCategory(c.id)}>Elimina</button>
+                      <div className="budget-row-actions">
+                        <button className="btn btn-secondary btn-sm" onClick={() => startEditCat(c)} aria-label={`Modifica ${c.name}`}>Modifica</button>
+                        <button className="btn btn-quiet-danger btn-sm" data-track="categories.delete" onClick={() => deleteCategory(c.id)} aria-label={`Elimina ${c.name}`}>Elimina</button>
                       </div>
                     </td>
                   </tr>
@@ -180,142 +177,132 @@ export default function Categories({ embedded = false }: { embedded?: boolean })
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
 
-        <div className="card" style={{ alignSelf: 'start' }}>
-          <div className="section-title" style={{ marginBottom: '0.75rem' }}>
+        <form className="card" style={{ alignSelf: 'start' }} onSubmit={submitCategory} data-track-form="new-category" aria-labelledby="category-form-title">
+          <h3 id="category-form-title" className="section-title" style={{ marginBottom: '0.75rem' }}>
             {editCat ? 'Modifica categoria' : 'Nuova categoria'}
-          </div>
+          </h3>
           <div className="form-group">
-            <label>Nome</label>
-            <input value={catForm.name} onChange={e => setCatForm(f => ({ ...f, name: e.target.value }))} />
+            <label htmlFor="category-name">Nome</label>
+            <input id="category-name" required value={catForm.name} onChange={e => setCatForm(f => ({ ...f, name: e.target.value }))} />
           </div>
-          <div className="form-group">
-            <label>Colore</label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {COLORS.map(col => (
+          <fieldset className="form-group" style={{ border: 0, padding: 0 }}>
+            <legend style={{ fontSize: '0.8rem', color: 'var(--ink-faint)', fontWeight: 500, marginBottom: '0.3rem' }}>Colore</legend>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {COLORS.map((col, i) => (
                 <button
                   key={col}
-                  aria-label={`Colore ${col}`}
+                  type="button"
+                  aria-label={`Colore ${i + 1} di ${COLORS.length}`}
                   aria-pressed={catForm.color === col}
                   onClick={() => setCatForm(f => ({ ...f, color: col }))}
                   style={{
-                    width: 24, height: 24, borderRadius: '50%', background: col, border: 'none', cursor: 'pointer',
-                    outline: catForm.color === col ? '2px solid var(--ink)' : undefined,
+                    width: 32, height: 32, borderRadius: '50%', background: col, border: 'none', cursor: 'pointer',
+                    outline: catForm.color === col ? '3px solid var(--ink)' : undefined,
                     outlineOffset: 2,
                   }}
                 />
               ))}
             </div>
-          </div>
-          <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-              <input type="checkbox" checked={catForm.is_income} onChange={e => setCatForm(f => ({ ...f, is_income: e.target.checked }))} style={{ width: 'auto' }} />
-              Income
+          </fieldset>
+          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
+            <label className="check-row">
+              <input type="checkbox" checked={catForm.is_income} onChange={e => setCatForm(f => ({ ...f, is_income: e.target.checked }))} />
+              È un’entrata
             </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-              <input type="checkbox" checked={catForm.is_transfer} onChange={e => setCatForm(f => ({ ...f, is_transfer: e.target.checked }))} style={{ width: 'auto' }} />
-              Transfer
+            <label className="check-row">
+              <input type="checkbox" checked={catForm.is_transfer} onChange={e => setCatForm(f => ({ ...f, is_transfer: e.target.checked }))} />
+              È un trasferimento
             </label>
           </div>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <button className="btn btn-primary btn-sm" onClick={saveCategory} disabled={saving}>
-              {editCat ? 'Aggiorna' : 'Crea'}
+            <button className="btn btn-primary btn-sm" type="submit" disabled={saving || !catForm.name.trim()} data-track="categories.create">
+              {editCat ? 'Aggiorna' : 'Crea categoria'}
             </button>
-            {editCat && <button className="btn btn-secondary btn-sm" onClick={() => { setEditCat(null); setCatForm(EMPTY_CAT) }}>Annulla</button>}
+            {editCat && <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setEditCat(null); setCatForm(EMPTY_CAT) }}>Annulla</button>}
           </div>
-        </div>
+        </form>
       </div>
 
       {/* ── Regole di classificazione ── */}
       <div className="category-rule-toolbar">
-        <div className="section-title" style={{ margin: 0 }}>Regole di classificazione</div>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <h2 className="section-title" style={{ margin: 0 }}>Regole di classificazione</h2>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button className="btn btn-secondary btn-sm" onClick={seedDefaults} disabled={seeding}>
-            {seeding ? 'Aggiunta…' : '✦ Aggiungi regole suggerite'}
+            {seeding ? 'Aggiunta…' : 'Aggiungi regole suggerite'}
           </button>
           <button className="btn btn-secondary btn-sm" onClick={reapply} disabled={reapplying}>
-            {reapplying ? 'Applicazione…' : '↺ Applica ai movimenti'}
+            {reapplying ? 'Applicazione…' : 'Applica ai movimenti'}
           </button>
         </div>
       </div>
-      <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
-        Se la descrizione o il riferimento contiene la parola chiave, il movimento viene assegnato alla categoria. Maiuscole e minuscole non fanno differenza.
-        Le regole con priorità maggiore prevalgono. Gli altri movimenti mantengono la categoria attuale.
+      <p className="field-hint" style={{ marginBottom: '1rem', maxWidth: 760 }}>
+        Se la descrizione o il riferimento contiene la parola chiave, il movimento va in quella categoria (maiuscole e minuscole non contano).
+        Vince la regola con priorità più alta. Gli altri movimenti mantengono la categoria attuale.
       </p>
 
       <div className="category-workspace">
-        <div className="table-wrap">
+        <div className="table-wrap scroll-x">
           <table>
             <thead>
-              <tr><th>Parola chiave</th><th>Categoria</th><th>Campo</th><th>Priorità</th><th></th></tr>
+              <tr><th scope="col">Parola chiave</th><th scope="col">Categoria</th><th scope="col">Campo</th><th scope="col">Priorità</th><th scope="col"><span className="sr-only">Azioni</span></th></tr>
             </thead>
             <tbody>
               {rules.map(r => (
                 <tr key={r.id}>
-                  <td><code style={{ fontSize: '0.8rem' }}>{r.keyword}</code></td>
+                  <td><code>{r.keyword}</code></td>
+                  <td><CategoryChip name={r.category_name} color={categories.find(c => c.name === r.category_name)?.color} /></td>
+                  <td className="tx-account">{FIELD_LABELS[r.match_field] ?? r.match_field}</td>
+                  <td className="tx-account">{r.priority}</td>
                   <td>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <span style={{ width: 8, height: 8, borderRadius: '50%', background: categories.find(c => c.name === r.category_name)?.color ?? '#6b7280', display: 'inline-block' }} />
-                      {r.category_name}
-                    </span>
-                  </td>
-                  <td style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>{r.match_field}</td>
-                  <td style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>{r.priority}</td>
-                  <td>
-                    <div style={{ display: 'flex', gap: 4 }}>
-                      <button className="btn btn-secondary btn-sm" onClick={() => startEditRule(r)}>Modifica</button>
-                      <button className="btn btn-danger btn-sm" onClick={() => deleteRule(r.id)}>Elimina</button>
+                    <div className="budget-row-actions">
+                      <button className="btn btn-secondary btn-sm" onClick={() => startEditRule(r)} aria-label={`Modifica regola ${r.keyword}`}>Modifica</button>
+                      <button className="btn btn-quiet-danger btn-sm" onClick={() => deleteRule(r.id)} aria-label={`Elimina regola ${r.keyword}`}>Elimina</button>
                     </div>
                   </td>
                 </tr>
               ))}
               {!rules.length && (
-                <tr><td colSpan={5} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '1.5rem' }}>Nessuna regola</td></tr>
+                <tr><td colSpan={5} style={{ textAlign: 'center', color: 'var(--ink-faint)', padding: '1.5rem' }}>Nessuna regola. Aggiungi quelle suggerite per iniziare.</td></tr>
               )}
             </tbody>
           </table>
         </div>
 
-        <div className="card" style={{ alignSelf: 'start' }}>
-          <div className="section-title" style={{ marginBottom: '0.75rem' }}>
+        <form className="card" style={{ alignSelf: 'start' }} onSubmit={submitRule} data-track-form="new-rule" aria-labelledby="rule-form-title">
+          <h3 id="rule-form-title" className="section-title" style={{ marginBottom: '0.75rem' }}>
             {editRule ? 'Modifica regola' : 'Nuova regola'}
+          </h3>
+          <div className="form-group">
+            <label htmlFor="rule-keyword">Parola chiave</label>
+            <input id="rule-keyword" required value={ruleForm.keyword} onChange={e => setRuleForm(f => ({ ...f, keyword: e.target.value }))} placeholder="es. amazon" />
           </div>
           <div className="form-group">
-            <label>Parola chiave</label>
-            <input
-              value={ruleForm.keyword}
-              onChange={e => setRuleForm(f => ({ ...f, keyword: e.target.value }))}
-              placeholder="Es. amazon"
-            />
-          </div>
-          <div className="form-group">
-            <label>Categoria</label>
-            <select value={ruleForm.category_name} onChange={e => setRuleForm(f => ({ ...f, category_name: e.target.value }))}>
+            <label htmlFor="rule-category">Categoria</label>
+            <select id="rule-category" value={ruleForm.category_name} onChange={e => setRuleForm(f => ({ ...f, category_name: e.target.value }))}>
               {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
             </select>
           </div>
           <div className="form-group">
-            <label>Match Field</label>
-            <select value={ruleForm.match_field} onChange={e => setRuleForm(f => ({ ...f, match_field: e.target.value }))}>
-              {FIELDS.map(f => <option key={f} value={f}>{f}</option>)}
+            <label htmlFor="rule-field">Dove cercare</label>
+            <select id="rule-field" value={ruleForm.match_field} onChange={e => setRuleForm(f => ({ ...f, match_field: e.target.value }))}>
+              {FIELDS.map(f => <option key={f} value={f}>{FIELD_LABELS[f]}</option>)}
             </select>
           </div>
           <div className="form-group">
-            <label>Priority (higher = wins)</label>
-            <input
-              type="number" min={0}
-              value={ruleForm.priority}
-              onChange={e => setRuleForm(f => ({ ...f, priority: Number(e.target.value) }))}
-            />
+            <label htmlFor="rule-priority">Priorità</label>
+            <input id="rule-priority" type="number" min={0} inputMode="numeric" aria-describedby="rule-priority-hint"
+              value={ruleForm.priority} onChange={e => setRuleForm(f => ({ ...f, priority: Number(e.target.value) }))} />
+            <p id="rule-priority-hint" className="field-hint">Più alta vince quando due regole corrispondono.</p>
           </div>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <button className="btn btn-primary btn-sm" onClick={saveRule} disabled={saving}>
-              {editRule ? 'Aggiorna' : 'Crea'}
+            <button className="btn btn-primary btn-sm" type="submit" disabled={saving || !ruleForm.keyword.trim()} data-track="rules.create">
+              {editRule ? 'Aggiorna' : 'Crea regola'}
             </button>
-            {editRule && <button className="btn btn-secondary btn-sm" onClick={() => { setEditRule(null); setRuleForm(EMPTY_RULE) }}>Annulla</button>}
+            {editRule && <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setEditRule(null); setRuleForm(EMPTY_RULE) }}>Annulla</button>}
           </div>
-        </div>
+        </form>
       </div>
     </div>
   )
