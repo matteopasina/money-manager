@@ -14,6 +14,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
 
+from backend.infra import FileResourceLoader
+from backend.ports import ResourceLoader
+
 GEODATA = Path(__file__).parent / "geodata"
 CITY_MAX_KM = 40.0          # beyond this a point is "outside" any listed city
 _CELL = 1.0                 # degrees per spatial-index cell
@@ -45,28 +48,37 @@ def _cell(lat: float, lon: float) -> tuple[int, int]:
     return int(math.floor(lat / _CELL)), int(math.floor(lon / _CELL))
 
 
+_resources: ResourceLoader = FileResourceLoader(GEODATA)
+
+
+def use_resources(loader: ResourceLoader) -> None:
+    """Swap where the dataset is read from (e.g. bundled assets on Workers)."""
+    global _resources
+    _resources = loader
+    for cached in (_cities, countries_geojson, _country_polys):
+        cached.cache_clear()
+
+
 @lru_cache(maxsize=1)
 def _cities() -> dict[tuple[int, int], list[_City]]:
-    path = GEODATA / "cities15000.tsv.gz"
+    data = _resources.read_bytes("cities15000.tsv.gz")
     index: dict[tuple[int, int], list[_City]] = {}
-    if not path.exists():
+    if data is None:
         return index
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        next(fh)
-        for line in fh:
-            name, lat, lon, cc, region, pop = line.rstrip("\n").split("\t")
-            city = _City(name, float(lat), float(lon), cc, region, int(pop or 0))
-            index.setdefault(_cell(city.lat, city.lon), []).append(city)
+    lines = gzip.decompress(data).decode("utf-8").splitlines()
+    for line in lines[1:]:
+        name, lat, lon, cc, region, pop = line.split("\t")
+        city = _City(name, float(lat), float(lon), cc, region, int(pop or 0))
+        index.setdefault(_cell(city.lat, city.lon), []).append(city)
     return index
 
 
 @lru_cache(maxsize=1)
 def countries_geojson() -> dict:
-    path = GEODATA / "countries.geojson"
-    if not path.exists():
+    data = _resources.read_bytes("countries.geojson")
+    if data is None:
         return {"type": "FeatureCollection", "features": []}
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
+    return json.loads(data.decode("utf-8"))
 
 
 @lru_cache(maxsize=1)

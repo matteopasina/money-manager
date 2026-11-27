@@ -1,6 +1,6 @@
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Callable, Optional
 
 from backend.adapters.base import BaseAdapter
@@ -20,7 +20,7 @@ def _ms_to_date(ts) -> str:
             except ValueError:
                 continue
         ts = int(ts)  # numeric string like "1637112797000"
-    return datetime.utcfromtimestamp(int(ts) / 1000).strftime("%Y-%m-%d")
+    return datetime.fromtimestamp(int(ts) / 1000, timezone.utc).strftime("%Y-%m-%d")
 
 
 def map_deposits(
@@ -169,7 +169,7 @@ class BinancePortfolioAdapter(BaseAdapter):
         with open(filepath) as f:
             data = json.load(f)
         total_usdt = float(data.get("total_usdt", 0))
-        date = data.get("date", datetime.utcnow().strftime("%Y-%m-%d"))
+        date = data.get("date", datetime.now(timezone.utc).strftime("%Y-%m-%d"))
         rate = get_rate("USDT")
         return [Balance(
             account_id=account_id,

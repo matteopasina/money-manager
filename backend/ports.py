@@ -61,3 +61,11 @@ class SyncScheduler(Protocol):
     def start(self) -> None: ...
 
     def stop(self) -> None: ...
+
+
+class ResourceLoader(Protocol):
+    """Static data files (backend/geodata/): files today, bundled assets or KV later."""
+
+    def read_bytes(self, name: str) -> bytes | None:
+        """The file's content, or None when it is not available."""
+        ...

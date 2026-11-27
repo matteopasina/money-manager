@@ -82,3 +82,12 @@ class ThreadSyncScheduler:
                 logger.exception("Auto-sync tick failed")
             if self._stop.wait(self.tick_seconds):
                 return
+
+
+class FileResourceLoader:
+    def __init__(self, base_dir):
+        self.base_dir = base_dir
+
+    def read_bytes(self, name: str) -> bytes | None:
+        path = self.base_dir / name
+        return path.read_bytes() if path.exists() else None
