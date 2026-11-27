@@ -1,0 +1,320 @@
+{
+ "ai": {
+  "ai_enabled": true,
+  "generated_at": "2026-11-15T12:00:00",
+  "insights": [
+   {
+    "action_label": "Approfondisci",
+    "action_prompt": "Spiega la mia spesa",
+    "body": "Nessuna variazione rilevante.",
+    "severity": "good",
+    "title": "Spesa stabile"
+   },
+   {
+    "action_label": null,
+    "action_prompt": null,
+    "body": "Corpo",
+    "severity": "info",
+    "title": "Solo titolo"
+   },
+   {
+    "action_label": null,
+    "action_prompt": null,
+    "body": "x",
+    "severity": "info",
+    "title": "Extra 0"
+   },
+   {
+    "action_label": null,
+    "action_prompt": null,
+    "body": "x",
+    "severity": "info",
+    "title": "Extra 1"
+   },
+   {
+    "action_label": null,
+    "action_prompt": null,
+    "body": "x",
+    "severity": "info",
+    "title": "Extra 2"
+   }
+  ]
+ },
+ "bad_json_falls_back": {
+  "ai_enabled": true,
+  "generated_at": "2026-11-15T12:00:00",
+  "insights": [
+   {
+    "action_label": "Ask about liquidity",
+    "action_prompt": "Review my cash buffer and explain whether my liquid allocation looks reasonable.",
+    "body": "Liquid accounts hold €22,312, about 38% of your latest net worth.",
+    "severity": "good",
+    "title": "Cash buffer looks healthy"
+   },
+   {
+    "action_label": "Drill into spending",
+    "action_prompt": "Show me what drove Housing spending over the last 90 days.",
+    "body": "Over the last 90 days, Housing accounts for €2,550 of spending.",
+    "severity": "info",
+    "title": "Housing leads recent spending"
+   },
+   {
+    "action_label": "Plan cleanup",
+    "action_prompt": "Find my uncategorized and Other transactions and suggest how to categorize them.",
+    "body": "13 transactions are uncategorized or marked Other. Cleaning them up will improve budgets and cash-flow analysis.",
+    "severity": "warning",
+    "title": "Categorization needs a pass"
+   }
+  ]
+ },
+ "invalid_severity_falls_back": "Cash buffer looks healthy",
+ "no_model": {
+  "ai_enabled": false,
+  "generated_at": "2026-11-15T12:00:00",
+  "insights": [
+   {
+    "action_label": "Ask about liquidity",
+    "action_prompt": "Review my cash buffer and explain whether my liquid allocation looks reasonable.",
+    "body": "Liquid accounts hold €22,312, about 38% of your latest net worth.",
+    "severity": "good",
+    "title": "Cash buffer looks healthy"
+   },
+   {
+    "action_label": "Drill into spending",
+    "action_prompt": "Show me what drove Housing spending over the last 90 days.",
+    "body": "Over the last 90 days, Housing accounts for €2,550 of spending.",
+    "severity": "info",
+    "title": "Housing leads recent spending"
+   },
+   {
+    "action_label": "Plan cleanup",
+    "action_prompt": "Find my uncategorized and Other transactions and suggest how to categorize them.",
+    "body": "13 transactions are uncategorized or marked Other. Cleaning them up will improve budgets and cash-flow analysis.",
+    "severity": "warning",
+    "title": "Categorization needs a pass"
+   }
+  ]
+ },
+ "request": {
+  "context": {
+   "balances": {
+    "accounts": [
+     {
+      "account": "Broker Demo",
+      "amount_base": 24848.53,
+      "as_of": "2026-11-07",
+      "currency": "EUR",
+      "type": "stocks"
+     },
+     {
+      "account": "Risparmio Demo",
+      "amount_base": 15317.83,
+      "as_of": "2026-10-06",
+      "currency": "EUR",
+      "type": "liquid"
+     },
+     {
+      "account": "Pensione Demo",
+      "amount_base": 9251.09,
+      "as_of": "2026-08-12",
+      "currency": "EUR",
+      "type": "pension"
+     },
+     {
+      "account": "Conto Demo",
+      "amount_base": 6994.4,
+      "as_of": "2026-11-12",
+      "currency": "EUR",
+      "type": "liquid"
+     },
+     {
+      "account": "Wallet Demo",
+      "amount_base": 3104.0,
+      "as_of": "2026-09-15",
+      "currency": "USD",
+      "type": "crypto"
+     },
+     {
+      "account": "Carta Demo",
+      "amount_base": -235.58,
+      "as_of": "2026-11-09",
+      "currency": "EUR",
+      "type": "credit_card"
+     }
+    ],
+    "currency": "EUR"
+   },
+   "cash_flow": {
+    "currency": "EUR",
+    "months": [
+     {
+      "expenses": 778.79,
+      "income": 2650.0,
+      "month": "2026-07",
+      "net": 1871.21
+     },
+     {
+      "expenses": 1941.95,
+      "income": 2650.0,
+      "month": "2026-08",
+      "net": 708.05
+     },
+     {
+      "expenses": 2381.82,
+      "income": 2650.0,
+      "month": "2026-09",
+      "net": 268.18
+     },
+     {
+      "expenses": 2117.04,
+      "income": 2650.0,
+      "month": "2026-10",
+      "net": 532.96
+     },
+     {
+      "expenses": 1607.4,
+      "income": 0.0,
+      "month": "2026-11",
+      "net": -1607.4
+     }
+    ]
+   },
+   "fallback_insights": [
+    {
+     "action_label": "Ask about liquidity",
+     "action_prompt": "Review my cash buffer and explain whether my liquid allocation looks reasonable.",
+     "body": "Liquid accounts hold €22,312, about 38% of your latest net worth.",
+     "severity": "good",
+     "title": "Cash buffer looks healthy"
+    },
+    {
+     "action_label": "Drill into spending",
+     "action_prompt": "Show me what drove Housing spending over the last 90 days.",
+     "body": "Over the last 90 days, Housing accounts for €2,550 of spending.",
+     "severity": "info",
+     "title": "Housing leads recent spending"
+    },
+    {
+     "action_label": "Plan cleanup",
+     "action_prompt": "Find my uncategorized and Other transactions and suggest how to categorize them.",
+     "body": "13 transactions are uncategorized or marked Other. Cleaning them up will improve budgets and cash-flow analysis.",
+     "severity": "warning",
+     "title": "Categorization needs a pass"
+    }
+   ],
+   "net_worth": {
+    "by_type": {
+     "credit_card": -235.58,
+     "crypto": 3104.0,
+     "liquid": 22312.23,
+     "pension": 9251.09,
+     "stocks": 24848.53
+    },
+    "change_1_month": 699.28,
+    "change_1_year": 11941.92,
+    "currency": "EUR",
+    "total": 59280.27
+   },
+   "spending": {
+    "categories": [
+     {
+      "category": "Housing",
+      "pct": 37.7,
+      "total": 2550.0
+     },
+     {
+      "category": "Groceries",
+      "pct": 14.3,
+      "total": 965.15
+     },
+     {
+      "category": "Shopping",
+      "pct": 13.5,
+      "total": 913.24
+     },
+     {
+      "category": "Food",
+      "pct": 8.7,
+      "total": 587.81
+     },
+     {
+      "category": "Bills",
+      "pct": 7.5,
+      "total": 509.11
+     },
+     {
+      "category": "Travel",
+      "pct": 4.8,
+      "total": 326.09
+     },
+     {
+      "category": "Health",
+      "pct": 3.9,
+      "total": 264.94
+     },
+     {
+      "category": "Entertainment",
+      "pct": 3.6,
+      "total": 241.14
+     },
+     {
+      "category": "Transport",
+      "pct": 2.8,
+      "total": 188.84
+     },
+     {
+      "category": "Sport",
+      "pct": 2.0,
+      "total": 135.0
+     },
+     {
+      "category": "Uncategorized",
+      "pct": 1.1,
+      "total": 73.67
+     }
+    ],
+    "currency": "EUR",
+    "period_months": 3,
+    "total": 6754.99
+   },
+   "trend": {
+    "currency": "EUR",
+    "trend": [
+     {
+      "month": "2026-05",
+      "net_worth": 55078.48
+     },
+     {
+      "month": "2026-06",
+      "net_worth": 55845.33
+     },
+     {
+      "month": "2026-07",
+      "net_worth": 56445.87
+     },
+     {
+      "month": "2026-08",
+      "net_worth": 57493.0
+     },
+     {
+      "month": "2026-09",
+      "net_worth": 58445.64
+     },
+     {
+      "month": "2026-10",
+      "net_worth": 59044.72
+     },
+     {
+      "month": "2026-11",
+      "net_worth": 59280.27
+     }
+    ]
+   }
+  },
+  "model": "gpt-6-luna",
+  "response_format": {
+   "type": "json_object"
+  },
+  "system": "You are a concise personal finance helper. Return only JSON with an 'insights' array. Create 3-5 practical insights from the provided finance data. Each insight needs title, body, severity ('info', 'good', or 'warning'), action_label, and action_prompt. Do not invent numbers. Format every amount as a currency symbol immediately before the number with thousands separators and no decimals, e.g. €181,622 or $4,887 — never 'EUR 181,622.00' or 'EUR 181622'."
+ }
+}
