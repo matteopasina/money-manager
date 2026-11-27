@@ -361,7 +361,8 @@ def fallback_insights(c: Container) -> list[Insight]:
         if figures["uncategorized"] >= 5:
             insights.append(Insight(
                 title="Categorization needs a pass",
-                body=f"{figures['uncategorized']} transactions are uncategorized or marked Other. Cleaning them up will improve budgets and cash-flow analysis.",
+                body=(f"{figures['uncategorized']} transactions are uncategorized or marked Other. "
+                      "Cleaning them up will improve budgets and cash-flow analysis."),
                 severity="warning",
                 action_label="Plan cleanup",
                 action_prompt="Find my uncategorized and Other transactions and suggest how to categorize them.",
