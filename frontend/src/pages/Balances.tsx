@@ -3,8 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 import LoadingSpinner from '../components/LoadingSpinner'
 import Alert from '../components/Alert'
+
 import { fmtAmount } from '../utils/money'
-import { todayLocal } from '../utils/date'
+import { formatDateLabel, todayLocal } from '../utils/date'
 import { useApi } from '../hooks/useApi'
 
 type SortKey = 'date' | 'account' | 'amount_native' | 'amount_base'
@@ -123,7 +124,7 @@ export default function Balances({ embedded = false, accountsVersion = 0, onBala
   }
 
   async function deleteRow(id: number) {
-    if (!confirm('Delete this balance entry?')) return
+    if (!confirm('Eliminare questo saldo? Non si può annullare.')) return
     setSaving(true)
     try {
       await api.balances.delete(id)
@@ -175,8 +176,8 @@ export default function Balances({ embedded = false, accountsVersion = 0, onBala
           <p>Aggiungi e controlla i saldi dei tuoi conti</p>
         </div>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button className="btn btn-secondary" onClick={() => navigate('/import?type=balances')}>↥ Importa saldi</button>
-          <button className="btn btn-primary" onClick={() => setShowAddForm(s => !s)}>
+          <button className="btn btn-secondary" data-track="wealth.import-balances" onClick={() => navigate('/import?type=balances')}>Importa saldi</button>
+          <button className="btn btn-primary" data-track="wealth.add-balance" aria-expanded={showAddForm} onClick={() => setShowAddForm(s => !s)}>
             {showAddForm ? 'Annulla' : '+ Aggiungi saldo'}
           </button>
         </div>
@@ -187,7 +188,7 @@ export default function Balances({ embedded = false, accountsVersion = 0, onBala
       {showAddForm && (
         <div className="card" ref={addFormRef} style={{ marginBottom: '1.25rem' }}>
           <div className="section-title" style={{ fontSize: '1rem', marginBottom: '1rem' }}>Registra un saldo</div>
-          <form onSubmit={submitAdd}>
+          <form onSubmit={submitAdd} data-track-form="add-balance">
             <div className="balance-form-grid">
               <div className="form-group" style={{ margin: 0 }}>
                 <label htmlFor="balance-account">Conto</label>
@@ -213,16 +214,16 @@ export default function Balances({ embedded = false, accountsVersion = 0, onBala
 
             {isAddNonBase && (
               <div className="form-group" style={{ maxWidth: 340, marginTop: '0.9rem' }}>
-                <label>
+                <label htmlFor="balance-base">
                   Importo nella valuta di riferimento ({baseCurrency})
                   {!missingRate && (
                     <span style={{ color: 'var(--ink-faint)', fontWeight: 400, marginLeft: 8 }}>
-                      · rate 1 {selectedAddAccount!.currency} = {getRate(selectedAddAccount!.currency)} {baseCurrency}
+                      · cambio 1 {selectedAddAccount!.currency} = {getRate(selectedAddAccount!.currency)} {baseCurrency}
                     </span>
                   )}
                 </label>
                 <input
-                  type="number" step="0.01" placeholder="0.00"
+                  id="balance-base" type="number" step="0.01" placeholder="0,00" inputMode="decimal"
                   value={addForm.amount_base}
                   onChange={e => setAddForm(f => ({ ...f, amount_base: e.target.value }))}
                 />
@@ -242,14 +243,14 @@ export default function Balances({ embedded = false, accountsVersion = 0, onBala
       )}
 
       <div style={{ marginBottom: '1rem', maxWidth: 300 }}>
-        <label className="metric-label" style={{ marginBottom: '0.25rem', display: 'block' }}>Filtra per conto</label>
-        <select value={filterAccount} onChange={e => setFilterAccount(e.target.value)}>
+        <label htmlFor="balance-filter">Filtra per conto</label>
+        <select id="balance-filter" value={filterAccount} onChange={e => setFilterAccount(e.target.value)}>
           <option value="">Tutti i conti</option>
           {accounts.map(a => <option key={a.id} value={String(a.id)}>{a.name}</option>)}
         </select>
       </div>
 
-      <div className="table-wrap">
+      <div className="table-wrap scroll-x">
         <table>
           <thead>
             <tr>
@@ -262,27 +263,30 @@ export default function Balances({ embedded = false, accountsVersion = 0, onBala
               ] as [SortKey | null, string, string][]).map(([key, label, align]) => (
                 <th
                   key={label}
-                  style={{ textAlign: align as 'left' | 'right', cursor: key ? 'pointer' : undefined, userSelect: 'none', whiteSpace: 'nowrap' }}
-                  onClick={() => key && toggleSort(key)}
+                  scope="col"
+                  style={{ textAlign: align as 'left' | 'right', whiteSpace: 'nowrap' }}
+                  aria-sort={key && sortKey === key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
                 >
-                  {label}{key && sortKey === key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}
+                  {key ? <button type="button" className="th-sort" onClick={() => toggleSort(key)}>
+                    {label}<span aria-hidden="true">{sortKey === key ? (sortDir === 'asc' ? ' ▲' : ' ▼') : ''}</span>
+                  </button> : label}
                 </th>
               ))}
-              <th></th>
+              <th scope="col"><span className="sr-only">Azioni</span></th>
             </tr>
           </thead>
           <tbody>
             {visible.map(r => (
               <tr key={r.id}>
-                <td style={{ whiteSpace: 'nowrap', fontSize: '0.78rem' }}>{r.date}</td>
+                <td className="tx-date"><time dateTime={r.date}>{formatDateLabel(r.date, { withYear: true })}</time></td>
                 <td>{r.account}</td>
-                <td><span className="badge" style={{ background: 'rgba(61,142,248,0.15)', color: '#3d8ef8' }}>{r.currency}</span></td>
+                <td className="tx-account">{r.currency}</td>
 
                 {editingId === r.id ? (
                   <>
                     <td>
                       <input
-                        type="number" step="0.01"
+                        type="number" step="0.01" aria-label={`Importo originale (${r.currency})`}
                         value={editVals.amount_native}
                         onChange={e => setEditVals(v => ({ ...v, amount_native: e.target.value }))}
                         style={{ width: 120, textAlign: 'right' }}
@@ -290,7 +294,7 @@ export default function Balances({ embedded = false, accountsVersion = 0, onBala
                     </td>
                     <td>
                       <input
-                        type="number" step="0.01"
+                        type="number" step="0.01" aria-label="Importo convertito"
                         value={editVals.amount_base}
                         onChange={e => setEditVals(v => ({ ...v, amount_base: e.target.value }))}
                         style={{ width: 120, textAlign: 'right' }}
@@ -298,8 +302,8 @@ export default function Balances({ embedded = false, accountsVersion = 0, onBala
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: 4 }}>
-                        <button className="btn btn-primary btn-sm" onClick={() => saveEdit(r.id)} disabled={saving}>✓</button>
-                        <button className="btn btn-secondary btn-sm" onClick={() => setEditingId(null)}>✕</button>
+                        <button className="btn btn-primary btn-sm" onClick={() => saveEdit(r.id)} disabled={saving}>Salva</button>
+                        <button className="btn btn-secondary btn-sm" onClick={() => setEditingId(null)}>Annulla</button>
                       </div>
                     </td>
                   </>
@@ -313,9 +317,9 @@ export default function Balances({ embedded = false, accountsVersion = 0, onBala
                           className="btn btn-secondary btn-sm"
                           onClick={() => { setEditingId(r.id); setEditVals({ amount_native: String(r.amount_native), amount_base: String(r.amount_base) }) }}
                         >
-                          Edit
+                          Modifica
                         </button>
-                        <button className="btn btn-danger btn-sm" onClick={() => deleteRow(r.id)} disabled={saving}>Elimina</button>
+                        <button className="btn btn-quiet-danger btn-sm" onClick={() => deleteRow(r.id)} disabled={saving}>Elimina</button>
                       </div>
                     </td>
                   </>
@@ -323,7 +327,7 @@ export default function Balances({ embedded = false, accountsVersion = 0, onBala
               </tr>
             ))}
             {!visible.length && (
-              <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--ink-faint)', padding: '2rem' }}>No entries</td></tr>
+              <tr><td colSpan={6} style={{ textAlign: 'center', color: 'var(--ink-faint)', padding: '2rem' }}>Nessun saldo registrato.</td></tr>
             )}
           </tbody>
         </table>

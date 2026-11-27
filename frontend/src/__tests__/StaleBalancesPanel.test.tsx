@@ -53,6 +53,37 @@ describe('stale balances checklist', () => {
   })
 })
 
+describe('stale balances checklist — progress, unchanged and impact', () => {
+  it('shows Italian placeholders, toggles Invariato, fills the rest and reports the impact', async () => {
+    vi.mocked(api.accounts.fxRates).mockResolvedValue([{ currency: 'CZK', rate_to_base: 0.04, updated_at: '2026-09-01' }])
+    vi.mocked(api.balances.createBatch).mockResolvedValue({ inserted: 3 })
+    render(<MemoryRouter><StaleBalancesPanel focusOnMount={false} onSaved={() => {}} /></MemoryRouter>)
+    await screen.findByText('0 di 3 compilati')
+    expect(screen.getByLabelText(/Wallet B/)).toHaveAttribute('placeholder', '250,50')
+
+    const unchangedB = within(screen.getByLabelText(/Wallet B/).closest('li')!).getByRole('button', { name: 'Invariato' })
+    await userEvent.click(unchangedB)
+    expect(unchangedB).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByLabelText(/Wallet B/)).toHaveValue('250,50')
+    await userEvent.click(unchangedB)
+    expect(unchangedB).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByLabelText(/Wallet B/)).toHaveValue('')
+
+    await userEvent.type(screen.getByLabelText(/Wallet A/), '1100')
+    expect(screen.getByText('1 di 3 compilati')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Segna gli altri invariati' }))
+    expect(screen.getByText('3 di 3 compilati')).toBeInTheDocument()
+    expect(screen.getByLabelText(/Koruna/)).toHaveValue('20000,00')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Salva 3 saldi' }))
+    expect(api.balances.createBatch).toHaveBeenCalledWith(expect.arrayContaining([
+      { account_id: 1, date: '2026-09-30', amount_native: 1100, amount_base: 1100 },
+      { account_id: 4, date: '2026-09-30', amount_native: 20000, amount_base: 800 },
+    ]))
+    expect(await screen.findByText(/Patrimonio \+€100 rispetto ai valori precedenti/)).toBeInTheDocument()
+  })
+})
+
 describe('parseAmountInput', () => {
   it.each([
     ['1.491,50', 1491.5], ['1,491.50', 1491.5], ['1491.5', 1491.5], ['1491,5', 1491.5], ['1.491', 1491],

@@ -7,6 +7,14 @@ import { fmt } from '../../utils/money'
 import { formatDateLabel, todayLocal } from '../../utils/date'
 import { findStaleAccounts, parseAmountInput, STALE_BALANCE_DAYS } from '../../utils/staleBalances'
 
+/** Italian-format amount for placeholders and the Invariato shortcut, matching what the parser expects. */
+const itAmount = (n: number) => new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(n)
+
+function impactText(change: number, currency: string) {
+  if (Math.abs(change) < 0.005) return 'Patrimonio invariato rispetto ai valori precedenti.'
+  return `Patrimonio ${change > 0 ? '+' : '−'}${fmt(Math.abs(change), currency)} rispetto ai valori precedenti.`
+}
+
 /** Checklist of every active account whose balance is older than two weeks: fill the new
  *  amounts (or mark them unchanged) and save them all at once. */
 export default function StaleBalancesPanel({ focusOnMount, onSaved, version = 0 }: { focusOnMount: boolean; onSaved: () => void; version?: number }) {
@@ -30,6 +38,7 @@ function Checklist({ balances, accounts, fxRates, baseCurrency, focusOnMount, on
   const [formError, setFormError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [savedCount, setSavedCount] = useState(0)
+  const [impact, setImpact] = useState<number | null>(null)
   const panelRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -48,7 +57,8 @@ function Checklist({ balances, accounts, fxRates, baseCurrency, focusOnMount, on
     if (!savedCount) return null
     return <section ref={panelRef} className="card stale-panel stale-panel-done" role="status">
       <Check size={20} aria-hidden="true" />
-      <div><strong>Tutti i saldi sono aggiornati.</strong><p>{savedCount === 1 ? '1 saldo registrato' : `${savedCount} saldi registrati`} oggi. Il patrimonio usa già i nuovi valori.</p></div>
+      <div><strong>Tutti i saldi sono aggiornati.</strong><p>{savedCount === 1 ? '1 saldo registrato' : `${savedCount} saldi registrati`} oggi. Il patrimonio usa già i nuovi valori.</p>
+        {impact !== null && <p className="stale-impact">{impactText(impact, baseCurrency)}</p>}</div>
       <Link className="btn btn-secondary btn-sm" to="/dashboard">Torna al quadro →</Link>
     </section>
   }
@@ -62,6 +72,7 @@ function Checklist({ balances, accounts, fxRates, baseCurrency, focusOnMount, on
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     const rows: BalanceIn[] = [], nextErrors: Record<number, string> = {}
+    let change = 0
     for (const a of stale) {
       const raw = values[a.id]?.trim()
       if (!raw) continue
@@ -70,6 +81,7 @@ function Checklist({ balances, accounts, fxRates, baseCurrency, focusOnMount, on
       if (amount === null) nextErrors[a.id] = 'Importo non valido: usa solo cifre, ad esempio 1.491,50.'
       else if (rate === null) nextErrors[a.id] = `Manca il cambio ${currency}: impostalo in Valute e cambi.`
       else rows.push({ account_id: a.id, date, amount_native: amount, amount_base: Math.round(amount * rate * 100) / 100 })
+      if (amount !== null && rate !== null) change += (amount - latest.get(a.id)!.amount_native) * rate
     }
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) { setFormError('Correggi gli importi segnati qui sotto.'); return }
@@ -78,6 +90,7 @@ function Checklist({ balances, accounts, fxRates, baseCurrency, focusOnMount, on
     try {
       await api.balances.createBatch(rows)
       setSavedCount(c => c + rows.length)
+      setImpact(i => (i ?? 0) + change)
       setValues(v => Object.fromEntries(Object.entries(v).filter(([id]) => !rows.some(r => r.account_id === Number(id)))))
       onSaved()
     } catch (err) {
@@ -86,6 +99,14 @@ function Checklist({ balances, accounts, fxRates, baseCurrency, focusOnMount, on
   }
 
   const filled = stale.filter(a => values[a.id]?.trim()).length
+  const isUnchanged = (id: number) => values[id] !== undefined && parseAmountInput(values[id]) === latest.get(id)?.amount_native
+  function toggleUnchanged(id: number) {
+    setValue(id, isUnchanged(id) ? '' : itAmount(latest.get(id)!.amount_native))
+  }
+  function allUnchanged() {
+    setValues(v => ({ ...v, ...Object.fromEntries(stale.filter(a => !v[a.id]?.trim()).map(a => [a.id, itAmount(latest.get(a.id)!.amount_native)])) }))
+    setErrors({}); setFormError(null)
+  }
   return <section ref={panelRef} className="card stale-panel" aria-labelledby="stale-title">
     <div className="stale-panel-head">
       <span className="attention-icon"><Clock size={18} aria-hidden="true" /></span>
@@ -93,9 +114,14 @@ function Checklist({ balances, accounts, fxRates, baseCurrency, focusOnMount, on
         <h2 id="stale-title">{stale.length === 1 ? '1 saldo da aggiornare' : `${stale.length} saldi da aggiornare`}</h2>
         <p>Questi conti non hanno un saldo da più di {STALE_BALANCE_DAYS} giorni. Inserisci i valori di oggi e salvali insieme; lascia vuoto un conto per aggiornarlo più tardi.</p>
       </div>
-      {savedCount > 0 && <p className="stale-saved" role="status"><Check size={14} aria-hidden="true" /> {savedCount === 1 ? '1 saldo registrato' : `${savedCount} saldi registrati`}</p>}
+      {savedCount > 0 && <p className="stale-saved" role="status"><Check size={14} aria-hidden="true" /> {savedCount === 1 ? '1 saldo registrato' : `${savedCount} saldi registrati`}{impact !== null && ` · ${impactText(impact, baseCurrency)}`}</p>}
     </div>
-    <form onSubmit={submit} noValidate>
+    <div className="stale-progress">
+      <span className="stale-progress-bar" aria-hidden="true"><span style={{ width: `${(filled / stale.length) * 100}%` }} /></span>
+      <span aria-live="polite">{filled} di {stale.length} compilati</span>
+      {filled < stale.length && <button type="button" className="btn btn-quiet btn-sm" data-track="stale.all-unchanged" onClick={allUnchanged}>Segna gli altri invariati</button>}
+    </div>
+    <form onSubmit={submit} noValidate data-track-form="stale-balances">
       {formError && <p className="stale-form-error" role="alert">{formError}</p>}
       <ul className="stale-list">
         {stale.map(a => {
@@ -110,13 +136,15 @@ function Checklist({ balances, accounts, fxRates, baseCurrency, focusOnMount, on
             <div className="stale-input">
               <input
                 id={`stale-${a.id}`} data-amount type="text" inputMode="decimal" autoComplete="off"
-                placeholder={String(last.amount_native)} value={values[a.id] ?? ''}
+                placeholder={itAmount(last.amount_native)} value={values[a.id] ?? ''}
                 onChange={e => setValue(a.id, e.target.value)}
                 aria-invalid={errors[a.id] ? true : undefined} aria-describedby={errors[a.id] ? `${hintId} ${errorId}` : hintId}
               />
               <span className="stale-currency">{currency}</span>
             </div>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setValue(a.id, String(last.amount_native))}>Invariato</button>
+            <button type="button" className="btn btn-secondary btn-sm stale-unchanged" aria-pressed={isUnchanged(a.id)} data-track="stale.unchanged" onClick={() => toggleUnchanged(a.id)}>
+              {isUnchanged(a.id) && <Check size={14} aria-hidden="true" />}Invariato
+            </button>
             {errors[a.id]
               ? <p id={errorId} className="stale-row-note stale-row-error">{errors[a.id]}{errors[a.id].startsWith('Manca') && <> <Link to="/settings/currencies">Apri →</Link></>}</p>
               : parsed !== null && <p className="stale-row-note">= {fmt(parsed, currency, { decimals: 2 })}{currency !== baseCurrency && rate !== null ? ` ≈ ${fmt(parsed * rate, baseCurrency, { decimals: 2 })}` : ''}{` (${parsed - last.amount_native >= 0 ? '+' : ''}${fmt(parsed - last.amount_native, currency, { decimals: 2 })} rispetto all’ultimo)`}</p>}
@@ -125,7 +153,7 @@ function Checklist({ balances, accounts, fxRates, baseCurrency, focusOnMount, on
       </ul>
       <div className="stale-actions">
         <label className="stale-date">Data dei saldi<input type="date" value={date} max={today} onChange={e => setDate(e.target.value || today)} /></label>
-        <button className="btn btn-primary" type="submit" disabled={saving}>
+        <button className="btn btn-primary" type="submit" disabled={saving} data-track="stale.save">
           {saving ? 'Salvataggio…' : filled > 1 ? `Salva ${filled} saldi` : 'Salva saldo'}
         </button>
       </div>

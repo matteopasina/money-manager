@@ -74,7 +74,7 @@ button.category-chip:hover { border-color: var(--ink-faint); }
   }
   .bottom-tab.active { color: var(--ink); background: var(--bg-active); }
   .bottom-tab.active svg { color: var(--accent); }
-  .main-content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .main-content { padding-bottom: calc(80px + env(safe-area-inset-bottom)); scroll-padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
   .mobile-topbar { justify-content: space-between; }
   .mobile-route-label { font-size: 13px; }
 }
@@ -118,7 +118,8 @@ button.category-chip:hover { border-color: var(--ink-faint); }
 }
 
 /* Generic wide tables that must keep columns: scroll inside their card, never the page. */
-.scroll-x { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.table-wrap { position: relative; }
+.scroll-x { position: relative; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 
 /* ── Stale balances checklist ─────────────────────────────────────────────── */
 .stale-progress { display: flex; align-items: center; gap: 10px; margin: 2px 0 4px; font-size: 13px; color: var(--ink-faint); }
@@ -127,7 +128,7 @@ button.category-chip:hover { border-color: var(--ink-faint); }
 .stale-unchanged[aria-pressed="true"] { background: var(--tint-gain); border-color: var(--gain); color: var(--ink); }
 .stale-impact { margin-top: 6px; font-size: 13.5px; color: var(--ink-soft); }
 @media (max-width: 760px) {
-  .stale-actions { position: sticky; bottom: calc(70px + env(safe-area-inset-bottom)); z-index: 5; background: var(--bg-card);
+  .stale-actions { position: sticky; bottom: 0; z-index: 5; background: var(--bg-card);
     border-top: 1px solid var(--border-soft); margin: 0 -16px -16px; padding: 12px 16px; }
 }
 
@@ -200,3 +201,4 @@ button.category-chip:hover { border-color: var(--ink-faint); }
 @media (prefers-reduced-motion: reduce) {
   .switch::after, .stale-progress-bar > span { transition: none; }
 }
+.th-sort { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; min-height: 32px; }

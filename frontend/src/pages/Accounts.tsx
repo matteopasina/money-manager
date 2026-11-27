@@ -37,18 +37,18 @@ export default function Accounts({ mode = 'accounts', embedded = false, onAccoun
   function toggle(a: Account) { void run(() => api.accounts.update(a.id, { active: !a.active }), 'Conto aggiornato.') }
 
   return <section>
-    <div className="page-header"><div><Heading>{mode === 'currencies' ? 'Valute e cambi' : 'I tuoi conti'}</Heading><p>{mode === 'currencies' ? `Valuta di riferimento: ${currency}. I cambi sono gestiti manualmente.` : 'Gestisci i conti e aggiorna i saldi qui sotto.'}</p></div>
-      {mode === 'accounts' && <div className="dashboard-actions"><button className="btn btn-secondary" onClick={() => setShowForm(v => !v)}>{showForm ? 'Annulla' : '+ Nuovo conto'}</button><Link className="btn btn-primary" to={addBalanceLink()}>+ Aggiungi saldo</Link></div>}
+    <div className="page-header"><div>{(mode === 'accounts' || !embedded) && <Heading>{mode === 'currencies' ? 'Valute e cambi' : 'I tuoi conti'}</Heading>}<p>{mode === 'currencies' ? `Valuta di riferimento: ${currency}. I cambi sono gestiti manualmente.` : 'Gestisci i conti e aggiorna i saldi qui sotto.'}</p></div>
+      {mode === 'accounts' && <div className="dashboard-actions"><button className="btn btn-secondary" aria-expanded={showForm} onClick={() => setShowForm(v => !v)}>{showForm ? 'Annulla' : '+ Nuovo conto'}</button><Link className="btn btn-primary" data-track="wealth.add-balance" to={addBalanceLink()}>+ Aggiungi saldo</Link></div>}
     </div>
     {msg && <Alert type={msg.type} onClose={() => setMsg(null)}>{msg.text}</Alert>}
     {mode === 'accounts' ? <>
-      {showForm && <form className="card workspace-form" onSubmit={e => { e.preventDefault(); void create() }}>
+      {showForm && <form className="card workspace-form" data-track-form="new-account" onSubmit={e => { e.preventDefault(); void create() }}>
         <label>Nome del conto<input required value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Es. Conto principale" /></label>
         <label>Valuta<select value={form.currency || currency} onChange={e => setForm(f => ({ ...f, currency: e.target.value }))}>{CURRENCIES.map(c => <option key={c}>{c}</option>)}</select></label>
         <label>Tipo<select value={form.account_type} onChange={e => setForm(f => ({ ...f, account_type: e.target.value }))}>{ACCOUNT_TYPES.map(t => <option key={t} value={t}>{ACCOUNT_TYPE_LABELS[t] ?? t}</option>)}</select></label>
-        <button className="btn btn-primary" disabled={saving}>Crea conto</button>
+        <button className="btn btn-primary" disabled={saving} data-track="accounts.create">Crea conto</button>
       </form>}
-      <div className="table-wrap"><table><thead><tr><th>Nome</th><th>Valuta</th><th>Tipo</th><th>Stato</th><th>Azioni</th></tr></thead><tbody>
+      <div className="table-wrap scroll-x"><table><thead><tr><th scope="col">Nome</th><th scope="col">Valuta</th><th scope="col">Tipo</th><th scope="col">Stato</th><th scope="col">Azioni</th></tr></thead><tbody>
         {accounts.map(a => <tr key={a.id}><td>{a.name}</td><td>{a.currency}</td><td>{ACCOUNT_TYPE_LABELS[a.account_type] ?? a.account_type}</td><td>{a.active ? 'Attivo' : 'Inattivo'}</td><td><button className="btn btn-secondary btn-sm" disabled={saving} onClick={() => toggle(a)}>{a.active ? 'Disattiva' : 'Attiva'}</button> {a.active && <><Link className="btn btn-primary btn-sm" to={addBalanceLink(a.id)}>+ Saldo</Link> </>}<Link className="btn-link" to={`/import?type=balances&account_id=${a.id}`}>Importa da file</Link>{a.account_type === 'credit_card' && /amex|american express/i.test(a.name) && <> · <Link className="btn-link" to={`/import?type=transactions&account_id=${a.id}&format=${encodeURIComponent('American Express (Italy)')}&from=accounts`}>Importa CSV Amex</Link></>}</td></tr>)}
         {!accounts.length && <tr><td colSpan={5}>Nessun conto. Aggiungi il primo per iniziare.</td></tr>}
       </tbody></table></div>
