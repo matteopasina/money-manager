@@ -1,0 +1,106 @@
+{
+ "confirm": {
+  "body": {
+   "inserted": 4,
+   "skipped": 0
+  },
+  "status": 200
+ },
+ "preview": {
+  "body": {
+   "imports": "transactions",
+   "preview": [
+    {
+     "amount": 10.0,
+     "category": "Other",
+     "date": "2026-10-26",
+     "description": "Deposit USDT",
+     "reference": "d1"
+    },
+    {
+     "amount": -4.0,
+     "category": "Other",
+     "date": "2026-10-27",
+     "description": "Withdrawal USDT",
+     "reference": ""
+    },
+    {
+     "amount": -3.0,
+     "category": "Other",
+     "date": "2026-10-28",
+     "description": "Convert 3.0 USDT → ETH",
+     "reference": ""
+    },
+    {
+     "amount": 0.5,
+     "category": "Other",
+     "date": "2026-11-01",
+     "description": "Earn reward USDT",
+     "reference": ""
+    }
+   ],
+   "total": 4
+  },
+  "status": 200
+ },
+ "reimport": {
+  "body": {
+   "inserted": 0,
+   "skipped": 4
+  },
+  "status": 200
+ },
+ "written": {
+  "balances": [],
+  "transactions": [
+   {
+    "account_id": 5,
+    "amount": 10.0,
+    "amount_base": 10.0,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-10-26",
+    "description": "Deposit USDT",
+    "notes": null,
+    "reference": "d1",
+    "value_date": null
+   },
+   {
+    "account_id": 5,
+    "amount": -4.0,
+    "amount_base": -4.0,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-10-27",
+    "description": "Withdrawal USDT",
+    "notes": null,
+    "reference": "",
+    "value_date": null
+   },
+   {
+    "account_id": 5,
+    "amount": -3.0,
+    "amount_base": -3.0,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-10-28",
+    "description": "Convert 3.0 USDT → ETH",
+    "notes": null,
+    "reference": "",
+    "value_date": null
+   },
+   {
+    "account_id": 5,
+    "amount": 0.5,
+    "amount_base": 0.5,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-11-01",
+    "description": "Earn reward USDT",
+    "notes": null,
+    "reference": "",
+    "value_date": null
+   }
+  ]
+ }
+}

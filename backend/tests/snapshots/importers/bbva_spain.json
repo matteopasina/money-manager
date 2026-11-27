@@ -1,0 +1,68 @@
+{
+ "confirm": {
+  "body": {
+   "inserted": 2,
+   "skipped": 0
+  },
+  "status": 200
+ },
+ "preview": {
+  "body": {
+   "imports": "transactions",
+   "preview": [
+    {
+     "amount": -42.1,
+     "category": "Other",
+     "date": "2026-11-03",
+     "description": "SUPERMERCATO ESEMPIO",
+     "reference": "Pagamento con carta"
+    },
+    {
+     "amount": 2650.0,
+     "category": "Other",
+     "date": "2026-11-05",
+     "description": "STIPENDIO AZIENDA DEMO",
+     "reference": "Bonifico"
+    }
+   ],
+   "total": 2
+  },
+  "status": 200
+ },
+ "reimport": {
+  "body": {
+   "inserted": 0,
+   "skipped": 2
+  },
+  "status": 200
+ },
+ "written": {
+  "balances": [],
+  "transactions": [
+   {
+    "account_id": 3,
+    "amount": -42.1,
+    "amount_base": -42.1,
+    "balance": 1957.9,
+    "category": "Other",
+    "date": "2026-11-03",
+    "description": "SUPERMERCATO ESEMPIO",
+    "notes": null,
+    "reference": "Pagamento con carta",
+    "value_date": "2026-11-02"
+   },
+   {
+    "account_id": 3,
+    "amount": 2650.0,
+    "amount_base": 2650.0,
+    "balance": 4607.9,
+    "category": "Other",
+    "date": "2026-11-05",
+    "description": "STIPENDIO AZIENDA DEMO",
+    "notes": "Nota demo",
+    "reference": "Bonifico",
+    "value_date": null
+   }
+  ]
+ }
+}

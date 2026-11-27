@@ -1,0 +1,87 @@
+{
+ "confirm": {
+  "body": {
+   "inserted": 3,
+   "skipped": 0
+  },
+  "status": 200
+ },
+ "preview": {
+  "body": {
+   "imports": "transactions",
+   "preview": [
+    {
+     "amount": -123.45,
+     "category": "Other",
+     "date": "2026-11-03",
+     "description": "Hotel Esempio",
+     "reference": null
+    },
+    {
+     "amount": 10.0,
+     "category": "Other",
+     "date": "2026-11-04",
+     "description": "Rimborso Esempio",
+     "reference": null
+    },
+    {
+     "amount": 200.0,
+     "category": "Transfer",
+     "date": "2026-11-05",
+     "description": "ADDEBITO IN C/C SALVO BUON FINE",
+     "reference": null
+    }
+   ],
+   "total": 3
+  },
+  "status": 200
+ },
+ "reimport": {
+  "body": {
+   "inserted": 0,
+   "skipped": 3
+  },
+  "status": 200
+ },
+ "written": {
+  "balances": [],
+  "transactions": [
+   {
+    "account_id": 3,
+    "amount": -123.45,
+    "amount_base": -123.45,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-11-03",
+    "description": "Hotel Esempio",
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account_id": 3,
+    "amount": 10.0,
+    "amount_base": 10.0,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-11-04",
+    "description": "Rimborso Esempio",
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account_id": 3,
+    "amount": 200.0,
+    "amount_base": 200.0,
+    "balance": null,
+    "category": "Transfer",
+    "date": "2026-11-05",
+    "description": "ADDEBITO IN C/C SALVO BUON FINE",
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   }
+  ]
+ }
+}

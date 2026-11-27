@@ -1,0 +1,38 @@
+{
+ "amex_non_eur_account": {
+  "body": "Internal Server Error",
+  "status": 500
+ },
+ "bbva_without_header": {
+  "body": "Internal Server Error",
+  "status": 500
+ },
+ "missing_fields": {
+  "body": {
+   "detail": [
+    {
+     "input": null,
+     "loc": [
+      "body",
+      "account_id"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  },
+  "status": 422
+ },
+ "unknown_account": {
+  "body": {
+   "detail": "Account 999 not found"
+  },
+  "status": 400
+ },
+ "unknown_adapter": {
+  "body": {
+   "detail": "Unknown adapter: Nope"
+  },
+  "status": 400
+ }
+}
