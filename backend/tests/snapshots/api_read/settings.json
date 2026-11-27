@@ -1,0 +1,11 @@
+{
+ "body": {
+  "auto_sync_enabled": "false",
+  "auto_sync_interval_hours": "24",
+  "base_currency": "EUR",
+  "llm_model": "gpt-6-luna",
+  "usage_tracking_enabled": "true"
+ },
+ "content_type": "application/json",
+ "status": 200
+}

@@ -1,0 +1,7 @@
+{
+ "body": {
+  "detail": "bbox fuori intervallo"
+ },
+ "content_type": "application/json",
+ "status": 400
+}

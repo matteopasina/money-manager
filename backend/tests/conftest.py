@@ -22,3 +22,153 @@ def client(tmp_db):
     from fastapi.testclient import TestClient
     from main import app
     return TestClient(app)
+
+
+# ── Golden snapshots (characterisation tests for the backend refactor) ─────────
+#
+# The demo DB from scripts/seed_demo_db.py (invented data only) is built once
+# per session with "today" frozen, then copied for every test. Responses are
+# compared exactly against JSON files in backend/tests/snapshots/. A missing
+# snapshot is written and the test fails, so new files never appear silently;
+# UPDATE_SNAPSHOTS=1 rewrites them all (only when a contract change is intended).
+
+import importlib.util
+import json
+import random
+import shutil
+from datetime import date
+from pathlib import Path
+
+FROZEN_NOW = "2026-11-15 12:00:00"      # UTC; the demo data's "today"
+SNAPSHOT_DIR = Path(__file__).parent / "snapshots"
+ROOT = Path(__file__).resolve().parents[2]
+ROUTES_HIT: set[tuple[str, str]] = set()
+
+
+def _load_seeder():
+    spec = importlib.util.spec_from_file_location("seed_demo_db", ROOT / "scripts" / "seed_demo_db.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.TODAY = date.fromisoformat(FROZEN_NOW[:10])
+    module.rng = random.Random(42)
+    return module
+
+
+@pytest.fixture(scope="session")
+def demo_template(tmp_path_factory):
+    import contextlib
+    import io as _io
+    from freezegun import freeze_time
+    import database as db
+    _preload()
+    path = str(tmp_path_factory.mktemp("demo") / "demo.db")
+    previous = db.DB_PATH
+    try:
+        with freeze_time(FROZEN_NOW), contextlib.redirect_stdout(_io.StringIO()):
+            _load_seeder().build(path)
+    finally:
+        db.DB_PATH = previous
+    return path
+
+
+def _preload() -> None:
+    """Import heavy modules before freezing time: freezegun swaps `date` and
+    breaks class definitions (pydantic.v1 inside litellm) created while frozen."""
+    import litellm  # noqa: F401
+    import main  # noqa: F401
+    import mcp_server  # noqa: F401
+
+
+@pytest.fixture
+def frozen():
+    from freezegun import freeze_time
+    _preload()
+    with freeze_time(FROZEN_NOW) as frozen_time:
+        yield frozen_time
+
+
+@pytest.fixture
+def demo_db(demo_template, tmp_path, monkeypatch):
+    import database as db
+    path = str(tmp_path / "demo.db")
+    shutil.copy(demo_template, path)
+    monkeypatch.setattr(db, "DB_PATH", path)
+    return path
+
+
+def _route_of(app, method: str, path: str) -> str | None:
+    from starlette.routing import Match
+    scope = {"type": "http", "path": path, "method": method, "root_path": ""}
+    for route in app.router.routes:
+        match, _ = route.matches(scope)
+        if match == Match.FULL:
+            return getattr(route, "path", None)
+    return None
+
+
+@pytest.fixture
+def api(demo_db, frozen):
+    """TestClient on a fresh copy of the demo DB, with time frozen. Records
+    which routes were exercised (checked by test_zz_route_coverage.py)."""
+    from fastapi.testclient import TestClient
+    from urllib.parse import urlsplit
+    from main import app
+
+    class RecordingClient(TestClient):
+        def request(self, method, url, *args, **kwargs):
+            route = _route_of(app, method.upper(), urlsplit(str(url)).path)
+            if route:
+                ROUTES_HIT.add((method.upper(), route))
+            return super().request(method, url, *args, **kwargs)
+
+    return RecordingClient(app)
+
+
+def _canonical(value):
+    return json.loads(json.dumps(value, sort_keys=True, default=str))
+
+
+class Snapshot:
+    def __init__(self, group: str):
+        self.dir = SNAPSHOT_DIR / group
+
+    def check(self, name: str, value, normalise=None) -> None:
+        path = self.dir / f"{name}.json"
+        actual = _canonical(value)
+        if normalise:
+            actual = normalise(actual)
+        if os.environ.get("UPDATE_SNAPSHOTS") == "1" or not path.exists():
+            existed = path.exists()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(actual, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+            if not existed and os.environ.get("UPDATE_SNAPSHOTS") != "1":
+                pytest.fail(f"new snapshot written: {path.relative_to(SNAPSHOT_DIR)} — review and re-run")
+            return
+        expected = json.loads(path.read_text())
+        if actual != expected:
+            import difflib
+            dump = lambda v: json.dumps(v, indent=1, sort_keys=True, ensure_ascii=False).splitlines()  # noqa: E731
+            diff = "\n".join(list(difflib.unified_diff(dump(expected), dump(actual), "expected", "actual", lineterm=""))[:80])
+            pytest.fail(f"snapshot mismatch: {path.relative_to(SNAPSHOT_DIR)}\n{diff}", pytrace=False)
+
+    def response(self, name: str, response, normalise=None) -> None:
+        """Status code + body (JSON when the response is JSON, text otherwise)."""
+        ctype = response.headers.get("content-type", "")
+        body = response.json() if ctype.startswith("application/json") else response.text
+        self.check(name, {"status": response.status_code, "content_type": ctype, "body": body},
+                   normalise=(lambda v: {**v, "body": normalise(v["body"])}) if normalise else None)
+
+
+def sort_review_ties(review: dict) -> dict:
+    """monthly_review orders category_changes from a set: ties on `change`
+    come out in hash-seed order. Pin the values, not the tie order."""
+    if isinstance(review, dict) and "category_changes" in review:
+        review = {**review, "category_changes": sorted(review["category_changes"],
+                                                       key=lambda c: (-c["change"], c["category"]))}
+    return review
+
+
+@pytest.fixture
+def snapshot(request):
+    group = Path(request.node.fspath).stem.removeprefix("test_golden_").removeprefix("test_")
+    return Snapshot(group)

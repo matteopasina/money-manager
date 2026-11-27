@@ -1,0 +1,110 @@
+{
+ "body": {
+  "arcs": [
+   {
+    "first": "2026-08-02",
+    "from": [
+     9.19,
+     45.46
+    ],
+    "from_name": "Milan",
+    "key": "city:IT|Lombardy|Milan~city:IT|Piedmont|Turin",
+    "km": 140.0,
+    "last": "2026-08-02",
+    "modes": {
+     "IN_PASSENGER_VEHICLE": 1
+    },
+    "to": [
+     7.69,
+     45.07
+    ],
+    "to_name": "Turin",
+    "trips": 1
+   }
+  ],
+  "bubbles": [
+   {
+    "country": "IT",
+    "first": "2026-06-20",
+    "key": "city:IT|Lombardy|Milan",
+    "km": 194.4,
+    "km_by_mode": {
+     "IN_BUS": 54.4,
+     "IN_PASSENGER_VEHICLE": 140.0
+    },
+    "last": "2026-11-09",
+    "lat": 45.46,
+    "lon": 9.19,
+    "name": "Milan",
+    "seconds": 748800,
+    "spend": 767.45,
+    "spend_by_category": {
+     "Food": 767.45
+    },
+    "visits": 26
+   },
+   {
+    "country": "IT",
+    "first": "2026-08-02",
+    "key": "city:IT|Piedmont|Turin",
+    "km": 0,
+    "km_by_mode": {},
+    "last": "2026-08-02",
+    "lat": 45.07,
+    "lon": 7.69,
+    "name": "Turin",
+    "seconds": 41400,
+    "spend": 7.34,
+    "spend_by_category": {
+     "Food": 7.34
+    },
+    "visits": 1
+   }
+  ],
+  "geo_available": true,
+  "level": "city",
+  "spending": [
+   {
+    "amount": 767.45,
+    "by_category": {
+     "Food": 767.45
+    },
+    "color": "#3F7A55",
+    "days": 26,
+    "key": "city:IT|Lombardy|Milan",
+    "lat": 45.46,
+    "lon": 9.19,
+    "name": "Milan",
+    "top_category": "Food"
+   },
+   {
+    "amount": 7.34,
+    "by_category": {
+     "Food": 7.34
+    },
+    "color": "#3F7A55",
+    "days": 1,
+    "key": "city:IT|Piedmont|Turin",
+    "lat": 45.07,
+    "lon": 7.69,
+    "name": "Turin",
+    "top_category": "Food"
+   }
+  ],
+  "totals": {
+   "km": 194.4,
+   "km_by_mode": {
+    "IN_BUS": 54.4,
+    "IN_PASSENGER_VEHICLE": 140.0
+   },
+   "seconds": 790200,
+   "spend": 774.79,
+   "spend_by_category": {
+    "Food": 774.79
+   },
+   "visits": 27
+  }
+ },
+ "content_type": "application/json",
+ "status": 200
+}

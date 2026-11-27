@@ -1,0 +1,58 @@
+{
+ "body": {
+  "currency": "EUR",
+  "month": "2026-10",
+  "risks": [
+   {
+    "action": {
+     "label": "Rivedi i movimenti Entertainment",
+     "payload": {
+      "category_name": "Entertainment",
+      "month": "2026-10"
+     },
+     "type": "review_budget"
+    },
+    "category_name": "Entertainment",
+    "monthly_amount": 60.0,
+    "pct": 156.1,
+    "remaining": -33.69,
+    "severity": "over",
+    "spent": 93.69
+   },
+   {
+    "action": {
+     "label": "Rivedi i movimenti Groceries",
+     "payload": {
+      "category_name": "Groceries",
+      "month": "2026-10"
+     },
+     "type": "review_budget"
+    },
+    "category_name": "Groceries",
+    "monthly_amount": 380.0,
+    "pct": 91.1,
+    "remaining": 33.72,
+    "severity": "high",
+    "spent": 346.28
+   },
+   {
+    "action": {
+     "label": "Rivedi i movimenti Food",
+     "payload": {
+      "category_name": "Food",
+      "month": "2026-10"
+     },
+     "type": "review_budget"
+    },
+    "category_name": "Food",
+    "monthly_amount": 220.0,
+    "pct": 74.8,
+    "remaining": 55.36,
+    "severity": "watch",
+    "spent": 164.64
+   }
+  ]
+ },
+ "content_type": "application/json",
+ "status": 200
+}

@@ -1,0 +1,18 @@
+{
+ "body": {
+  "first": "2026-06-18",
+  "geo_available": true,
+  "last": "2026-11-14",
+  "modes": [
+   "FLYING",
+   "IN_BUS",
+   "IN_PASSENGER_VEHICLE"
+  ],
+  "segments": 110,
+  "transactions_first": "2025-11-02",
+  "transactions_last": "2026-11-13",
+  "visits": 150
+ },
+ "content_type": "application/json",
+ "status": 200
+}

@@ -1,0 +1,66 @@
+{
+ "body": {
+  "abroad": true,
+  "bbox": [
+   9.19,
+   45.46,
+   13.4,
+   52.52
+  ],
+  "cities": [
+   "Berlin"
+  ],
+  "countries": [
+   "Germania"
+  ],
+  "days": 1,
+  "end_date": "2026-10-24",
+  "id": "2026-10-24",
+  "km": 840,
+  "km_by_mode": {
+   "FLYING": 840
+  },
+  "movements": [
+   {
+    "coords": [
+     [
+      9.19,
+      45.46
+     ],
+     [
+      13.4,
+      52.52
+     ]
+    ],
+    "date": "2026-10-24",
+    "duration_s": 7200,
+    "from": "Milan",
+    "km": 840.0,
+    "mode": "FLYING",
+    "start_time": "2026-10-24T08:00:00.000+01:00",
+    "to": "Berlin"
+   }
+  ],
+  "name": "Germania",
+  "places": [
+   {
+    "country": "Germania",
+    "key": "tripcity:DE|Berlin",
+    "lat": 52.52,
+    "lon": 13.4,
+    "name": "Berlin",
+    "seconds": 41400,
+    "visits": 1
+   }
+  ],
+  "spend": 0,
+  "spend_by_category": {},
+  "spend_on_spot": 0,
+  "spend_travel": 0,
+  "start_date": "2026-10-24",
+  "transactions_by_day": [],
+  "travel_costs": []
+ },
+ "content_type": "application/json",
+ "status": 200
+}

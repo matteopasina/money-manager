@@ -1,0 +1,191 @@
+{
+ "body": {
+  "arcs": [
+   {
+    "first": "2026-08-27",
+    "from": [
+     12.5,
+     41.9
+    ],
+    "from_name": "Rome",
+    "key": "city:IT|Lazio|Rome~city:IT|Lombardy|Milan",
+    "km": 480.0,
+    "last": "2026-08-27",
+    "modes": {
+     "FLYING": 1
+    },
+    "to": [
+     9.19,
+     45.46
+    ],
+    "to_name": "Milan",
+    "trips": 1
+   },
+   {
+    "first": "2026-09-26",
+    "from": [
+     9.19,
+     45.46
+    ],
+    "from_name": "Milan",
+    "key": "city:IT|Lombardy|Milan~city:PT|Lisbon|Lisbon",
+    "km": 1680.0,
+    "last": "2026-09-26",
+    "modes": {
+     "FLYING": 1
+    },
+    "to": [
+     -9.14,
+     38.72
+    ],
+    "to_name": "Lisbon",
+    "trips": 1
+   },
+   {
+    "first": "2026-10-24",
+    "from": [
+     13.4,
+     52.52
+    ],
+    "from_name": "Berlin",
+    "key": "city:DE|State of Berlin|Berlin~city:IT|Lombardy|Milan",
+    "km": 840.0,
+    "last": "2026-10-24",
+    "modes": {
+     "FLYING": 1
+    },
+    "to": [
+     9.19,
+     45.46
+    ],
+    "to_name": "Milan",
+    "trips": 1
+   }
+  ],
+  "bubbles": [
+   {
+    "country": "IT",
+    "first": "2026-06-18",
+    "key": "country:IT",
+    "km": 3528.0,
+    "km_by_mode": {
+     "FLYING": 3000.0,
+     "IN_BUS": 336.0,
+     "IN_PASSENGER_VEHICLE": 192.0
+    },
+    "last": "2026-11-14",
+    "lat": 45.42428,
+    "lon": 9.21205,
+    "name": "Italia",
+    "seconds": 4300200,
+    "spend": 5474.75,
+    "spend_by_category": {
+     "Entertainment": 362.66,
+     "Food": 774.79,
+     "Groceries": 1645.1,
+     "Health": 404.36,
+     "Shopping": 1222.03,
+     "Sport": 270.0,
+     "Transport": 309.1,
+     "Travel": 377.1,
+     "Uncategorized": 109.61
+    },
+    "visits": 148
+   },
+   {
+    "country": "PT",
+    "first": "2026-09-26",
+    "key": "country:PT",
+    "km": 0,
+    "km_by_mode": {},
+    "last": "2026-09-26",
+    "lat": 38.72,
+    "lon": -9.14,
+    "name": "Portogallo",
+    "seconds": 41400,
+    "spend": 12.0,
+    "spend_by_category": {
+     "Entertainment": 12.0
+    },
+    "visits": 1
+   },
+   {
+    "country": "DE",
+    "first": "2026-10-24",
+    "key": "country:DE",
+    "km": 0,
+    "km_by_mode": {},
+    "last": "2026-10-24",
+    "lat": 52.52,
+    "lon": 13.4,
+    "name": "Germania",
+    "seconds": 41400,
+    "spend": 0.0,
+    "spend_by_category": {},
+    "visits": 1
+   }
+  ],
+  "geo_available": true,
+  "level": "country",
+  "spending": [
+   {
+    "amount": 5474.75,
+    "by_category": {
+     "Entertainment": 362.66,
+     "Food": 774.79,
+     "Groceries": 1645.1,
+     "Health": 404.36,
+     "Shopping": 1222.03,
+     "Sport": 270.0,
+     "Transport": 309.1,
+     "Travel": 377.1,
+     "Uncategorized": 109.61
+    },
+    "color": "#B8842B",
+    "days": 95,
+    "key": "country:IT",
+    "lat": 45.42428,
+    "lon": 9.21205,
+    "name": "Italia",
+    "top_category": "Groceries"
+   },
+   {
+    "amount": 12.0,
+    "by_category": {
+     "Entertainment": 12.0
+    },
+    "color": "#B0915C",
+    "days": 1,
+    "key": "country:PT",
+    "lat": 38.72,
+    "lon": -9.14,
+    "name": "Portogallo",
+    "top_category": "Entertainment"
+   }
+  ],
+  "totals": {
+   "km": 3528.0,
+   "km_by_mode": {
+    "FLYING": 3000.0,
+    "IN_BUS": 336.0,
+    "IN_PASSENGER_VEHICLE": 192.0
+   },
+   "seconds": 4383000,
+   "spend": 5486.75,
+   "spend_by_category": {
+    "Entertainment": 374.66,
+    "Food": 774.79,
+    "Groceries": 1645.1,
+    "Health": 404.36,
+    "Shopping": 1222.03,
+    "Sport": 270.0,
+    "Transport": 309.1,
+    "Travel": 377.1,
+    "Uncategorized": 109.61
+   },
+   "visits": 150
+  }
+ },
+ "content_type": "application/json",
+ "status": 200
+}

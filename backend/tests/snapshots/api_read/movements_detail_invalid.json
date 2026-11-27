@@ -1,0 +1,7 @@
+{
+ "body": {
+  "detail": "Chiave di gruppo non valida"
+ },
+ "content_type": "application/json",
+ "status": 400
+}

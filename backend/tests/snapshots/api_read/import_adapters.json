@@ -1,0 +1,56 @@
+{
+ "body": [
+  {
+   "file_types": [
+    "csv"
+   ],
+   "imports": "transactions",
+   "name": "American Express (Italy)"
+  },
+  {
+   "file_types": [
+    "xlsx",
+    "xls"
+   ],
+   "imports": "transactions",
+   "name": "BBVA (Spain)"
+  },
+  {
+   "file_types": [
+    "json"
+   ],
+   "imports": "balances",
+   "name": "Binance (Portfolio)"
+  },
+  {
+   "file_types": [
+    "json"
+   ],
+   "imports": "transactions",
+   "name": "Binance (Transactions)"
+  },
+  {
+   "file_types": [
+    "xml"
+   ],
+   "imports": "balances",
+   "name": "Interactive Brokers (NAV)"
+  },
+  {
+   "file_types": [
+    "xml"
+   ],
+   "imports": "transactions",
+   "name": "Interactive Brokers (Transactions)"
+  },
+  {
+   "file_types": [
+    "csv"
+   ],
+   "imports": "balances",
+   "name": "Wide-format Snapshot CSV"
+  }
+ ],
+ "content_type": "application/json",
+ "status": 200
+}

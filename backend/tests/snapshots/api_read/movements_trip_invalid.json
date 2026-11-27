@@ -1,0 +1,7 @@
+{
+ "body": {
+  "detail": "La data di fine precede quella di inizio"
+ },
+ "content_type": "application/json",
+ "status": 400
+}

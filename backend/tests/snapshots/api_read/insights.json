@@ -1,0 +1,31 @@
+{
+ "body": {
+  "ai_enabled": true,
+  "generated_at": "2026-11-15T12:00:00",
+  "insights": [
+   {
+    "action_label": "Ask about liquidity",
+    "action_prompt": "Review my cash buffer and explain whether my liquid allocation looks reasonable.",
+    "body": "Liquid accounts hold €22,312, about 38% of your latest net worth.",
+    "severity": "good",
+    "title": "Cash buffer looks healthy"
+   },
+   {
+    "action_label": "Drill into spending",
+    "action_prompt": "Show me what drove Housing spending over the last 90 days.",
+    "body": "Over the last 90 days, Housing accounts for €2,550 of spending.",
+    "severity": "info",
+    "title": "Housing leads recent spending"
+   },
+   {
+    "action_label": "Plan cleanup",
+    "action_prompt": "Find my uncategorized and Other transactions and suggest how to categorize them.",
+    "body": "13 transactions are uncategorized or marked Other. Cleaning them up will improve budgets and cash-flow analysis.",
+    "severity": "warning",
+    "title": "Categorization needs a pass"
+   }
+  ]
+ },
+ "content_type": "application/json",
+ "status": 200
+}

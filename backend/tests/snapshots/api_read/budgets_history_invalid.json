@@ -1,0 +1,20 @@
+{
+ "body": {
+  "detail": [
+   {
+    "ctx": {
+     "le": 36
+    },
+    "input": "37",
+    "loc": [
+     "query",
+     "months"
+    ],
+    "msg": "Input should be less than or equal to 36",
+    "type": "less_than_equal"
+   }
+  ]
+ },
+ "content_type": "application/json",
+ "status": 422
+}

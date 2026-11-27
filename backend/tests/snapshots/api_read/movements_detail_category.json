@@ -1,0 +1,636 @@
+{
+ "body": {
+  "children": [
+   {
+    "name": "place:45.460,9.190",
+    "seconds": 1008000,
+    "visits": 35
+   }
+  ],
+  "country": "IT",
+  "days_with_spend": 35,
+  "first": "2026-06-19",
+  "found": true,
+  "key": "city:IT|Lombardy|Milan",
+  "km": 618.4,
+  "km_by_mode": {
+   "FLYING": 480.0,
+   "IN_BUS": 86.4,
+   "IN_PASSENGER_VEHICLE": 52.0
+  },
+  "label": null,
+  "last": "2026-11-12",
+  "lat": 45.46,
+  "level": "city",
+  "lon": 9.19,
+  "name": "Milan",
+  "seconds": 1008000,
+  "semantic_types": {
+   "HOME": 35
+  },
+  "spend": 1562.39,
+  "spend_by_category": {
+   "Groceries": 1562.39
+  },
+  "transactions_by_day": [
+   {
+    "date": "2026-11-12",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 62.36,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -62.36,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 3",
+      "id": 470
+     }
+    ]
+   },
+   {
+    "date": "2026-11-09",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 8.18,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -8.18,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 1",
+      "id": 471
+     }
+    ]
+   },
+   {
+    "date": "2026-11-08",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 49.79,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -49.79,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 2",
+      "id": 469
+     }
+    ]
+   },
+   {
+    "date": "2026-10-28",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 19.74,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -19.74,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 3",
+      "id": 439
+     }
+    ]
+   },
+   {
+    "date": "2026-10-21",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 97.82,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -9.77,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 1",
+      "id": 437
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -88.05,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 3",
+      "id": 434
+     }
+    ]
+   },
+   {
+    "date": "2026-10-15",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 26.0,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -26.0,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 1",
+      "id": 432
+     }
+    ]
+   },
+   {
+    "date": "2026-10-11",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 48.54,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -21.79,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 4",
+      "id": 440
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -26.75,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 2",
+      "id": 438
+     }
+    ]
+   },
+   {
+    "date": "2026-10-09",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 47.01,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -47.01,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 5",
+      "id": 436
+     }
+    ]
+   },
+   {
+    "date": "2026-10-05",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 51.65,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -51.65,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 2",
+      "id": 433
+     }
+    ]
+   },
+   {
+    "date": "2026-10-03",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 55.52,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -55.52,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 4",
+      "id": 435
+     }
+    ]
+   },
+   {
+    "date": "2026-09-25",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 28.35,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -28.35,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 3",
+      "id": 389
+     }
+    ]
+   },
+   {
+    "date": "2026-09-21",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 21.4,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -21.4,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 2",
+      "id": 393
+     }
+    ]
+   },
+   {
+    "date": "2026-09-16",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 65.65,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -65.65,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 2",
+      "id": 388
+     }
+    ]
+   },
+   {
+    "date": "2026-09-12",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 65.47,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -65.47,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 1",
+      "id": 387
+     }
+    ]
+   },
+   {
+    "date": "2026-09-10",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 73.6,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -20.12,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 4",
+      "id": 395
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -53.48,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 5",
+      "id": 391
+     }
+    ]
+   },
+   {
+    "date": "2026-09-09",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 60.7,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -60.7,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 4",
+      "id": 390
+     }
+    ]
+   },
+   {
+    "date": "2026-09-08",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 23.62,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -23.62,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 3",
+      "id": 394
+     }
+    ]
+   },
+   {
+    "date": "2026-09-04",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 8.64,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -8.64,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 1",
+      "id": 392
+     }
+    ]
+   },
+   {
+    "date": "2026-08-22",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 77.25,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -77.25,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 1",
+      "id": 347
+     }
+    ]
+   },
+   {
+    "date": "2026-08-18",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 39.61,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -39.61,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 3",
+      "id": 349
+     }
+    ]
+   },
+   {
+    "date": "2026-08-07",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 52.63,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -52.63,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 2",
+      "id": 348
+     }
+    ]
+   },
+   {
+    "date": "2026-08-06",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 25.44,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -25.44,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 1",
+      "id": 352
+     }
+    ]
+   },
+   {
+    "date": "2026-08-05",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 84.05,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -84.05,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 4",
+      "id": 350
+     }
+    ]
+   },
+   {
+    "date": "2026-07-27",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 37.62,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -37.62,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 3",
+      "id": 309
+     }
+    ]
+   },
+   {
+    "date": "2026-07-25",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 59.1,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -59.1,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 1",
+      "id": 307
+     }
+    ]
+   },
+   {
+    "date": "2026-07-23",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 28.77,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -28.77,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 3",
+      "id": 314
+     }
+    ]
+   },
+   {
+    "date": "2026-07-21",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 27.11,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -27.11,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 4",
+      "id": 315
+     }
+    ]
+   },
+   {
+    "date": "2026-07-16",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 10.26,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -10.26,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 5",
+      "id": 316
+     }
+    ]
+   },
+   {
+    "date": "2026-07-10",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 114.65,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -25.92,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 5",
+      "id": 311
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -88.73,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 2",
+      "id": 308
+     }
+    ]
+   },
+   {
+    "date": "2026-07-05",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 14.03,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -14.03,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 1",
+      "id": 312
+     }
+    ]
+   },
+   {
+    "date": "2026-07-02",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 20.17,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -20.17,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 2",
+      "id": 313
+     }
+    ]
+   },
+   {
+    "date": "2026-06-26",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 28.23,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -28.23,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 2",
+      "id": 271
+     }
+    ]
+   },
+   {
+    "date": "2026-06-25",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 18.64,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -18.64,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 3",
+      "id": 272
+     }
+    ]
+   },
+   {
+    "date": "2026-06-21",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 96.89,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -13.94,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 1",
+      "id": 270
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -82.95,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 1",
+      "id": 267
+     }
+    ]
+   },
+   {
+    "date": "2026-06-19",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 13.9,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -13.9,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 5",
+      "id": 274
+     }
+    ]
+   }
+  ],
+  "visits": 35
+ },
+ "content_type": "application/json",
+ "status": 200
+}

@@ -1,0 +1,92 @@
+{
+ "body": {
+  "budgets": [
+   {
+    "active": true,
+    "carry": 0.0,
+    "category_color": "#B0915C",
+    "category_name": "Entertainment",
+    "effective": 60.0,
+    "id": 4,
+    "monthly_amount": 60.0,
+    "orphaned": false,
+    "pct": 45.2,
+    "remaining": 32.87,
+    "rollover": false,
+    "spent": 27.13,
+    "start_month": "2026-06"
+   },
+   {
+    "active": true,
+    "carry": 0.0,
+    "category_color": "#3F7A55",
+    "category_name": "Food",
+    "effective": 220.0,
+    "id": 2,
+    "monthly_amount": 220.0,
+    "orphaned": false,
+    "pct": 21.6,
+    "remaining": 172.38,
+    "rollover": false,
+    "spent": 47.62,
+    "start_month": "2026-06"
+   },
+   {
+    "active": true,
+    "carry": 0.0,
+    "category_color": "#B8842B",
+    "category_name": "Groceries",
+    "effective": 380.0,
+    "id": 1,
+    "monthly_amount": 380.0,
+    "orphaned": false,
+    "pct": 31.7,
+    "remaining": 259.67,
+    "rollover": false,
+    "spent": 120.33,
+    "start_month": "2026-06"
+   },
+   {
+    "active": true,
+    "carry": -493.67,
+    "category_color": "#6E5A3E",
+    "category_name": "Shopping",
+    "effective": -343.67,
+    "id": 3,
+    "monthly_amount": 150.0,
+    "orphaned": false,
+    "pct": null,
+    "remaining": -593.02,
+    "rollover": true,
+    "spent": 249.35,
+    "start_month": "2026-06"
+   },
+   {
+    "active": true,
+    "carry": 0.0,
+    "category_color": "#A88B5C",
+    "category_name": "Transport",
+    "effective": 160.0,
+    "id": 5,
+    "monthly_amount": 160.0,
+    "orphaned": false,
+    "pct": 42.2,
+    "remaining": 92.4,
+    "rollover": false,
+    "spent": 67.6,
+    "start_month": "2026-06"
+   }
+  ],
+  "currency": "EUR",
+  "month": "2026-11",
+  "total_budget": null,
+  "totals": {
+   "budgeted": 970.0,
+   "effective": 476.33,
+   "remaining": -35.7,
+   "spent": 512.03
+  }
+ },
+ "content_type": "application/json",
+ "status": 200
+}

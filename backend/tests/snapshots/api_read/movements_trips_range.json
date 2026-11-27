@@ -1,0 +1,29 @@
+{
+ "body": [
+  {
+   "abroad": true,
+   "cities": [
+    "Berlin"
+   ],
+   "countries": [
+    "Germania"
+   ],
+   "days": 1,
+   "end_date": "2026-10-24",
+   "id": "2026-10-24",
+   "km": 840,
+   "km_by_mode": {
+    "FLYING": 840
+   },
+   "name": "Germania",
+   "spend": 0,
+   "spend_by_category": {},
+   "spend_on_spot": 0,
+   "spend_travel": 0,
+   "start_date": "2026-10-24",
+   "travel_costs": []
+  }
+ ],
+ "content_type": "application/json",
+ "status": 200
+}

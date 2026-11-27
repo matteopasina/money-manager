@@ -1,0 +1,1386 @@
+{
+ "body": [
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 4355.42,
+   "amount_native": 4355.42,
+   "currency": "EUR",
+   "date": "2024-12-15",
+   "id": 1
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 9435.02,
+   "amount_native": 9435.02,
+   "currency": "EUR",
+   "date": "2024-12-15",
+   "id": 26
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -366.87,
+   "amount_native": -366.87,
+   "currency": "EUR",
+   "date": "2024-12-15",
+   "id": 50
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 15653.63,
+   "amount_native": 15653.63,
+   "currency": "EUR",
+   "date": "2024-12-15",
+   "id": 75
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 1707.57,
+   "amount_native": 1856.06,
+   "currency": "USD",
+   "date": "2024-12-15",
+   "id": 100
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 6181.23,
+   "amount_native": 6181.23,
+   "currency": "EUR",
+   "date": "2024-12-15",
+   "id": 123
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 4407.63,
+   "amount_native": 4407.63,
+   "currency": "EUR",
+   "date": "2025-01-15",
+   "id": 2
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 9652.83,
+   "amount_native": 9652.83,
+   "currency": "EUR",
+   "date": "2025-01-15",
+   "id": 27
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -343.67,
+   "amount_native": -343.67,
+   "currency": "EUR",
+   "date": "2025-01-15",
+   "id": 51
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 16271.86,
+   "amount_native": 16271.86,
+   "currency": "EUR",
+   "date": "2025-01-15",
+   "id": 76
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 1806.63,
+   "amount_native": 1963.73,
+   "currency": "USD",
+   "date": "2025-01-15",
+   "id": 101
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 6356.59,
+   "amount_native": 6356.59,
+   "currency": "EUR",
+   "date": "2025-01-15",
+   "id": 124
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 4501.83,
+   "amount_native": 4501.83,
+   "currency": "EUR",
+   "date": "2025-02-15",
+   "id": 3
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 9785.29,
+   "amount_native": 9785.29,
+   "currency": "EUR",
+   "date": "2025-02-15",
+   "id": 28
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -350.81,
+   "amount_native": -350.81,
+   "currency": "EUR",
+   "date": "2025-02-15",
+   "id": 52
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 16591.26,
+   "amount_native": 16591.26,
+   "currency": "EUR",
+   "date": "2025-02-15",
+   "id": 77
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 1869.6,
+   "amount_native": 2032.18,
+   "currency": "USD",
+   "date": "2025-02-15",
+   "id": 102
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 6442.55,
+   "amount_native": 6442.55,
+   "currency": "EUR",
+   "date": "2025-02-15",
+   "id": 125
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 4587.33,
+   "amount_native": 4587.33,
+   "currency": "EUR",
+   "date": "2025-03-15",
+   "id": 4
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 9919.14,
+   "amount_native": 9919.14,
+   "currency": "EUR",
+   "date": "2025-03-15",
+   "id": 29
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -357.35,
+   "amount_native": -357.35,
+   "currency": "EUR",
+   "date": "2025-03-15",
+   "id": 53
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 17091.96,
+   "amount_native": 17091.96,
+   "currency": "EUR",
+   "date": "2025-03-15",
+   "id": 78
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 1966.73,
+   "amount_native": 2137.75,
+   "currency": "USD",
+   "date": "2025-03-15",
+   "id": 103
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 6648.0,
+   "amount_native": 6648.0,
+   "currency": "EUR",
+   "date": "2025-03-15",
+   "id": 126
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 4759.06,
+   "amount_native": 4759.06,
+   "currency": "EUR",
+   "date": "2025-04-15",
+   "id": 5
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 10315.77,
+   "amount_native": 10315.77,
+   "currency": "EUR",
+   "date": "2025-04-15",
+   "id": 30
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -381.88,
+   "amount_native": -381.88,
+   "currency": "EUR",
+   "date": "2025-04-15",
+   "id": 54
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 17454.43,
+   "amount_native": 17454.43,
+   "currency": "EUR",
+   "date": "2025-04-15",
+   "id": 79
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2055.33,
+   "amount_native": 2234.05,
+   "currency": "USD",
+   "date": "2025-04-15",
+   "id": 104
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 6809.72,
+   "amount_native": 6809.72,
+   "currency": "EUR",
+   "date": "2025-04-15",
+   "id": 127
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 4920.74,
+   "amount_native": 4920.74,
+   "currency": "EUR",
+   "date": "2025-05-15",
+   "id": 6
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 10627.07,
+   "amount_native": 10627.07,
+   "currency": "EUR",
+   "date": "2025-05-15",
+   "id": 31
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -399.98,
+   "amount_native": -399.98,
+   "currency": "EUR",
+   "date": "2025-05-15",
+   "id": 55
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 18092.97,
+   "amount_native": 18092.97,
+   "currency": "EUR",
+   "date": "2025-05-15",
+   "id": 80
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2078.3,
+   "amount_native": 2259.02,
+   "currency": "USD",
+   "date": "2025-05-15",
+   "id": 105
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 7018.33,
+   "amount_native": 7018.33,
+   "currency": "EUR",
+   "date": "2025-05-15",
+   "id": 128
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 5118.63,
+   "amount_native": 5118.63,
+   "currency": "EUR",
+   "date": "2025-06-15",
+   "id": 7
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 11009.57,
+   "amount_native": 11009.57,
+   "currency": "EUR",
+   "date": "2025-06-15",
+   "id": 32
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -343.08,
+   "amount_native": -343.08,
+   "currency": "EUR",
+   "date": "2025-06-15",
+   "id": 56
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 18489.08,
+   "amount_native": 18489.08,
+   "currency": "EUR",
+   "date": "2025-06-15",
+   "id": 81
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2156.07,
+   "amount_native": 2343.56,
+   "currency": "USD",
+   "date": "2025-06-15",
+   "id": 106
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 7178.28,
+   "amount_native": 7178.28,
+   "currency": "EUR",
+   "date": "2025-06-15",
+   "id": 129
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 5181.23,
+   "amount_native": 5181.23,
+   "currency": "EUR",
+   "date": "2025-07-15",
+   "id": 8
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 11364.97,
+   "amount_native": 11364.97,
+   "currency": "EUR",
+   "date": "2025-07-15",
+   "id": 33
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -318.5,
+   "amount_native": -318.5,
+   "currency": "EUR",
+   "date": "2025-07-15",
+   "id": 57
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 18782.0,
+   "amount_native": 18782.0,
+   "currency": "EUR",
+   "date": "2025-07-15",
+   "id": 82
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2230.83,
+   "amount_native": 2424.82,
+   "currency": "USD",
+   "date": "2025-07-15",
+   "id": 107
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 7234.39,
+   "amount_native": 7234.39,
+   "currency": "EUR",
+   "date": "2025-07-15",
+   "id": 130
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 5300.12,
+   "amount_native": 5300.12,
+   "currency": "EUR",
+   "date": "2025-08-15",
+   "id": 9
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 11652.65,
+   "amount_native": 11652.65,
+   "currency": "EUR",
+   "date": "2025-08-15",
+   "id": 34
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -298.27,
+   "amount_native": -298.27,
+   "currency": "EUR",
+   "date": "2025-08-15",
+   "id": 58
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 19065.2,
+   "amount_native": 19065.2,
+   "currency": "EUR",
+   "date": "2025-08-15",
+   "id": 83
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2294.41,
+   "amount_native": 2493.93,
+   "currency": "USD",
+   "date": "2025-08-15",
+   "id": 108
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 7353.93,
+   "amount_native": 7353.93,
+   "currency": "EUR",
+   "date": "2025-08-15",
+   "id": 131
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 5353.12,
+   "amount_native": 5353.12,
+   "currency": "EUR",
+   "date": "2025-09-15",
+   "id": 10
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 12093.24,
+   "amount_native": 12093.24,
+   "currency": "EUR",
+   "date": "2025-09-15",
+   "id": 35
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -327.11,
+   "amount_native": -327.11,
+   "currency": "EUR",
+   "date": "2025-09-15",
+   "id": 59
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 19515.85,
+   "amount_native": 19515.85,
+   "currency": "EUR",
+   "date": "2025-09-15",
+   "id": 84
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2337.11,
+   "amount_native": 2540.34,
+   "currency": "USD",
+   "date": "2025-09-15",
+   "id": 109
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 7413.74,
+   "amount_native": 7413.74,
+   "currency": "EUR",
+   "date": "2025-09-15",
+   "id": 132
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 5437.85,
+   "amount_native": 5437.85,
+   "currency": "EUR",
+   "date": "2025-10-15",
+   "id": 11
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 12325.73,
+   "amount_native": 12325.73,
+   "currency": "EUR",
+   "date": "2025-10-15",
+   "id": 36
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -293.44,
+   "amount_native": -293.44,
+   "currency": "EUR",
+   "date": "2025-10-15",
+   "id": 60
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 19807.63,
+   "amount_native": 19807.63,
+   "currency": "EUR",
+   "date": "2025-10-15",
+   "id": 85
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2408.73,
+   "amount_native": 2618.18,
+   "currency": "USD",
+   "date": "2025-10-15",
+   "id": 110
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 7651.85,
+   "amount_native": 7651.85,
+   "currency": "EUR",
+   "date": "2025-10-15",
+   "id": 133
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 5570.75,
+   "amount_native": 5570.75,
+   "currency": "EUR",
+   "date": "2025-11-15",
+   "id": 12
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 12618.94,
+   "amount_native": 12618.94,
+   "currency": "EUR",
+   "date": "2025-11-15",
+   "id": 37
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -323.14,
+   "amount_native": -323.14,
+   "currency": "EUR",
+   "date": "2025-11-15",
+   "id": 61
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 20270.63,
+   "amount_native": 20270.63,
+   "currency": "EUR",
+   "date": "2025-11-15",
+   "id": 86
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2439.43,
+   "amount_native": 2651.55,
+   "currency": "USD",
+   "date": "2025-11-15",
+   "id": 111
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 7880.08,
+   "amount_native": 7880.08,
+   "currency": "EUR",
+   "date": "2025-11-15",
+   "id": 134
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 5623.21,
+   "amount_native": 5623.21,
+   "currency": "EUR",
+   "date": "2025-12-15",
+   "id": 13
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 13009.24,
+   "amount_native": 13009.24,
+   "currency": "EUR",
+   "date": "2025-12-15",
+   "id": 38
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -328.64,
+   "amount_native": -328.64,
+   "currency": "EUR",
+   "date": "2025-12-15",
+   "id": 62
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 20900.27,
+   "amount_native": 20900.27,
+   "currency": "EUR",
+   "date": "2025-12-15",
+   "id": 87
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2495.11,
+   "amount_native": 2712.07,
+   "currency": "USD",
+   "date": "2025-12-15",
+   "id": 112
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 8099.08,
+   "amount_native": 8099.08,
+   "currency": "EUR",
+   "date": "2025-12-15",
+   "id": 135
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 5704.62,
+   "amount_native": 5704.62,
+   "currency": "EUR",
+   "date": "2026-01-15",
+   "id": 14
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 13325.72,
+   "amount_native": 13325.72,
+   "currency": "EUR",
+   "date": "2026-01-15",
+   "id": 39
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -265.82,
+   "amount_native": -265.82,
+   "currency": "EUR",
+   "date": "2026-01-15",
+   "id": 63
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 21264.75,
+   "amount_native": 21264.75,
+   "currency": "EUR",
+   "date": "2026-01-15",
+   "id": 88
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2552.25,
+   "amount_native": 2774.18,
+   "currency": "USD",
+   "date": "2026-01-15",
+   "id": 113
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 8215.36,
+   "amount_native": 8215.36,
+   "currency": "EUR",
+   "date": "2026-01-15",
+   "id": 136
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 5861.8,
+   "amount_native": 5861.8,
+   "currency": "EUR",
+   "date": "2026-02-15",
+   "id": 15
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 13727.32,
+   "amount_native": 13727.32,
+   "currency": "EUR",
+   "date": "2026-02-15",
+   "id": 40
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -242.14,
+   "amount_native": -242.14,
+   "currency": "EUR",
+   "date": "2026-02-15",
+   "id": 64
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 21533.43,
+   "amount_native": 21533.43,
+   "currency": "EUR",
+   "date": "2026-02-15",
+   "id": 89
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2648.04,
+   "amount_native": 2878.3,
+   "currency": "USD",
+   "date": "2026-02-15",
+   "id": 114
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 8282.71,
+   "amount_native": 8282.71,
+   "currency": "EUR",
+   "date": "2026-02-15",
+   "id": 137
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 6001.35,
+   "amount_native": 6001.35,
+   "currency": "EUR",
+   "date": "2026-03-15",
+   "id": 16
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 14029.39,
+   "amount_native": 14029.39,
+   "currency": "EUR",
+   "date": "2026-03-15",
+   "id": 41
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -227.76,
+   "amount_native": -227.76,
+   "currency": "EUR",
+   "date": "2026-03-15",
+   "id": 65
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 22216.12,
+   "amount_native": 22216.12,
+   "currency": "EUR",
+   "date": "2026-03-15",
+   "id": 90
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2737.81,
+   "amount_native": 2975.88,
+   "currency": "USD",
+   "date": "2026-03-15",
+   "id": 115
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 8510.8,
+   "amount_native": 8510.8,
+   "currency": "EUR",
+   "date": "2026-03-15",
+   "id": 138
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 6086.38,
+   "amount_native": 6086.38,
+   "currency": "EUR",
+   "date": "2026-04-15",
+   "id": 17
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 14375.99,
+   "amount_native": 14375.99,
+   "currency": "EUR",
+   "date": "2026-04-15",
+   "id": 42
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -199.08,
+   "amount_native": -199.08,
+   "currency": "EUR",
+   "date": "2026-04-15",
+   "id": 66
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 22639.19,
+   "amount_native": 22639.19,
+   "currency": "EUR",
+   "date": "2026-04-15",
+   "id": 91
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2780.24,
+   "amount_native": 3022.0,
+   "currency": "USD",
+   "date": "2026-04-15",
+   "id": 116
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 8752.4,
+   "amount_native": 8752.4,
+   "currency": "EUR",
+   "date": "2026-04-15",
+   "id": 139
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 6233.38,
+   "amount_native": 6233.38,
+   "currency": "EUR",
+   "date": "2026-05-15",
+   "id": 18
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 14492.03,
+   "amount_native": 14492.03,
+   "currency": "EUR",
+   "date": "2026-05-15",
+   "id": 43
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -152.68,
+   "amount_native": -152.68,
+   "currency": "EUR",
+   "date": "2026-05-15",
+   "id": 67
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 22839.55,
+   "amount_native": 22839.55,
+   "currency": "EUR",
+   "date": "2026-05-15",
+   "id": 92
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2841.01,
+   "amount_native": 3088.05,
+   "currency": "USD",
+   "date": "2026-05-15",
+   "id": 117
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 8825.19,
+   "amount_native": 8825.19,
+   "currency": "EUR",
+   "date": "2026-05-15",
+   "id": 140
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 6417.36,
+   "amount_native": 6417.36,
+   "currency": "EUR",
+   "date": "2026-06-15",
+   "id": 19
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 14671.79,
+   "amount_native": 14671.79,
+   "currency": "EUR",
+   "date": "2026-06-15",
+   "id": 44
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -113.77,
+   "amount_native": -113.77,
+   "currency": "EUR",
+   "date": "2026-06-15",
+   "id": 68
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 23016.62,
+   "amount_native": 23016.62,
+   "currency": "EUR",
+   "date": "2026-06-15",
+   "id": 93
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2876.89,
+   "amount_native": 3127.06,
+   "currency": "USD",
+   "date": "2026-06-15",
+   "id": 118
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 8976.44,
+   "amount_native": 8976.44,
+   "currency": "EUR",
+   "date": "2026-06-15",
+   "id": 141
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 6466.45,
+   "amount_native": 6466.45,
+   "currency": "EUR",
+   "date": "2026-07-15",
+   "id": 20
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 14873.08,
+   "amount_native": 14873.08,
+   "currency": "EUR",
+   "date": "2026-07-15",
+   "id": 45
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -136.12,
+   "amount_native": -136.12,
+   "currency": "EUR",
+   "date": "2026-07-15",
+   "id": 69
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 23226.95,
+   "amount_native": 23226.95,
+   "currency": "EUR",
+   "date": "2026-07-15",
+   "id": 94
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 2969.5,
+   "amount_native": 3227.72,
+   "currency": "USD",
+   "date": "2026-07-15",
+   "id": 119
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 9046.01,
+   "amount_native": 9046.01,
+   "currency": "EUR",
+   "date": "2026-07-15",
+   "id": 142
+  },
+  {
+   "account": "Pensione Demo",
+   "account_id": 6,
+   "account_type": "pension",
+   "amount_base": 9251.09,
+   "amount_native": 9251.09,
+   "currency": "EUR",
+   "date": "2026-08-12",
+   "id": 143
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 6649.83,
+   "amount_native": 6649.83,
+   "currency": "EUR",
+   "date": "2026-08-15",
+   "id": 21
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 15001.0,
+   "amount_native": 15001.0,
+   "currency": "EUR",
+   "date": "2026-08-15",
+   "id": 46
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -180.52,
+   "amount_native": -180.52,
+   "currency": "EUR",
+   "date": "2026-08-15",
+   "id": 70
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 23712.75,
+   "amount_native": 23712.75,
+   "currency": "EUR",
+   "date": "2026-08-15",
+   "id": 95
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 3058.85,
+   "amount_native": 3324.84,
+   "currency": "USD",
+   "date": "2026-08-15",
+   "id": 120
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 6815.12,
+   "amount_native": 6815.12,
+   "currency": "EUR",
+   "date": "2026-09-15",
+   "id": 22
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 15182.48,
+   "amount_native": 15182.48,
+   "currency": "EUR",
+   "date": "2026-09-15",
+   "id": 47
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -193.19,
+   "amount_native": -193.19,
+   "currency": "EUR",
+   "date": "2026-09-15",
+   "id": 71
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 24286.14,
+   "amount_native": 24286.14,
+   "currency": "EUR",
+   "date": "2026-09-15",
+   "id": 96
+  },
+  {
+   "account": "Wallet Demo",
+   "account_id": 5,
+   "account_type": "crypto",
+   "amount_base": 3104.0,
+   "amount_native": 3373.91,
+   "currency": "USD",
+   "date": "2026-09-15",
+   "id": 121
+  },
+  {
+   "account": "Risparmio Demo",
+   "account_id": 2,
+   "account_type": "liquid",
+   "amount_base": 15317.83,
+   "amount_native": 15317.83,
+   "currency": "EUR",
+   "date": "2026-10-06",
+   "id": 48
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 6920.28,
+   "amount_native": 6920.28,
+   "currency": "EUR",
+   "date": "2026-10-15",
+   "id": 23
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -211.21,
+   "amount_native": -211.21,
+   "currency": "EUR",
+   "date": "2026-10-15",
+   "id": 72
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 24662.73,
+   "amount_native": 24662.73,
+   "currency": "EUR",
+   "date": "2026-10-15",
+   "id": 97
+  },
+  {
+   "account": "Broker Demo",
+   "account_id": 4,
+   "account_type": "stocks",
+   "amount_base": 24848.53,
+   "amount_native": 24848.53,
+   "currency": "EUR",
+   "date": "2026-11-07",
+   "id": 98
+  },
+  {
+   "account": "Carta Demo",
+   "account_id": 3,
+   "account_type": "credit_card",
+   "amount_base": -235.58,
+   "amount_native": -235.58,
+   "currency": "EUR",
+   "date": "2026-11-09",
+   "id": 73
+  },
+  {
+   "account": "Conto Demo",
+   "account_id": 1,
+   "account_type": "liquid",
+   "amount_base": 6994.4,
+   "amount_native": 6994.4,
+   "currency": "EUR",
+   "date": "2026-11-12",
+   "id": 24
+  }
+ ],
+ "content_type": "application/json",
+ "status": 200
+}

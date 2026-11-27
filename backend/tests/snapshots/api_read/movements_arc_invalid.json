@@ -1,0 +1,7 @@
+{
+ "body": {
+  "detail": "Chiave del viaggio non valida"
+ },
+ "content_type": "application/json",
+ "status": 400
+}

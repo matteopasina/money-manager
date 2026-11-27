@@ -1,0 +1,89 @@
+{
+ "body": {
+  "busiest_month": {
+   "km": 1750,
+   "month": "2026-09"
+  },
+  "cities": 6,
+  "countries": 3,
+  "days_abroad": 2,
+  "days_away": 5,
+  "earth_laps": 0.09,
+  "farthest": {
+   "city": "Lisbon",
+   "country": "Portogallo",
+   "date": "2026-09-26",
+   "km": 1683
+  },
+  "favourite_city": {
+   "city": "Bergamo",
+   "country": "Italia",
+   "days": 0.5
+  },
+  "home": {
+   "city": "Milan",
+   "country": "Italia"
+  },
+  "km": 3528,
+  "longest_trip": {
+   "date": "2026-09-26",
+   "from": "Milan",
+   "from_country": "Italia",
+   "km": 1680,
+   "mode": "FLYING",
+   "to": "Lisbon",
+   "to_country": "Portogallo"
+  },
+  "modes": [
+   {
+    "km": 3000,
+    "mode": "FLYING",
+    "share": 0.85
+   },
+   {
+    "km": 336,
+    "mode": "IN_BUS",
+    "share": 0.095
+   },
+   {
+    "km": 192,
+    "mode": "IN_PASSENGER_VEHICLE",
+    "share": 0.054
+   }
+  ],
+  "new_countries": [],
+  "spend_travel": 12.0,
+  "spend_travel_top": [
+   {
+    "amount": 12.0,
+    "name": "Portogallo",
+    "start_date": "2026-09-26"
+   },
+   {
+    "amount": 0,
+    "name": "Germania",
+    "start_date": "2026-10-24"
+   }
+  ],
+  "top_countries": [
+   {
+    "code": "IT",
+    "country": "Italia",
+    "days": 148
+   },
+   {
+    "code": "PT",
+    "country": "Portogallo",
+    "days": 1
+   },
+   {
+    "code": "DE",
+    "country": "Germania",
+    "days": 1
+   }
+  ],
+  "trips": 2
+ },
+ "content_type": "application/json",
+ "status": 200
+}

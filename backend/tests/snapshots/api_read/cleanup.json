@@ -1,0 +1,80 @@
+{
+ "body": {
+  "currency": "EUR",
+  "groups": [
+   {
+    "actions": [],
+    "count": 13,
+    "evidence": [
+     {
+      "account": "Conto Demo",
+      "account_id": 1,
+      "amount": -21.69,
+      "amount_base": -21.69,
+      "category": null,
+      "date": "2026-11-09",
+      "description": "PAGAMENTO SENZA CATEGORIA",
+      "id": 487
+     },
+     {
+      "account": "Conto Demo",
+      "account_id": 1,
+      "amount": -19.96,
+      "amount_base": -19.96,
+      "category": null,
+      "date": "2026-10-09",
+      "description": "PAGAMENTO SENZA CATEGORIA",
+      "id": 466
+     },
+     {
+      "account": "Conto Demo",
+      "account_id": 1,
+      "amount": -32.02,
+      "amount_base": -32.02,
+      "category": null,
+      "date": "2026-09-09",
+      "description": "PAGAMENTO SENZA CATEGORIA",
+      "id": 428
+     },
+     {
+      "account": "Conto Demo",
+      "account_id": 1,
+      "amount": -12.71,
+      "amount_base": -12.71,
+      "category": null,
+      "date": "2026-08-09",
+      "description": "PAGAMENTO SENZA CATEGORIA",
+      "id": 383
+     },
+     {
+      "account": "Conto Demo",
+      "account_id": 1,
+      "amount": -23.23,
+      "amount_base": -23.23,
+      "category": null,
+      "date": "2026-07-09",
+      "description": "PAGAMENTO SENZA CATEGORIA",
+      "id": 343
+     },
+     {
+      "account": "Conto Demo",
+      "account_id": 1,
+      "amount": -23.82,
+      "amount_base": -23.82,
+      "category": null,
+      "date": "2026-06-09",
+      "description": "PAGAMENTO SENZA CATEGORIA",
+      "id": 303
+     }
+    ],
+    "merchant": "pagamento senza categoria",
+    "suggested_category": null,
+    "total_spend": 427.37
+   }
+  ],
+  "sampled": 13,
+  "total": 13
+ },
+ "content_type": "application/json",
+ "status": 200
+}
