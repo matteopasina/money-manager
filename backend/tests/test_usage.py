@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from backend.tools import finance as finance_tools
-from backend import usage_tools
+from backend.services import usage as usage_tools
 
 FRONTEND_SRC = Path(__file__).resolve().parents[2] / "frontend" / "src"
 
@@ -46,7 +46,7 @@ def test_private_targets_are_dropped(tmp_db, target):
 
 
 def test_unknown_fields_and_kinds_never_stored(tmp_db):
-    result = usage_tools.record_events([
+    result = usage_tools.record_events(_c(), [
         ev(kind="action", target="stale.save", amount=1491.5, description="AFFITTO", lat=45.46, query="?q=x"),
         ev(kind="keystroke", target="a"),
         {"kind": "page_view", "page": "not-a-path"},
@@ -77,7 +77,7 @@ def test_retention_deletes_events_older_than_180_days(tmp_db):
     from backend import database as db
     with db.get_connection() as conn:
         conn.execute("INSERT INTO ui_events (ts, kind, page) VALUES ('2000-01-01T00:00:00+00:00', 'page_view', '/budgets')")
-    usage_tools.record_events([ev()])
+    usage_tools.record_events(_c(), [ev()])
     assert [r["page"] for r in rows(tmp_db)] == ["/dashboard"]
 
 
@@ -122,7 +122,7 @@ def test_batch_size_is_capped(client):
 
 
 def test_ui_events_hidden_from_sql_tools(tmp_db):
-    usage_tools.record_events([ev()])
+    usage_tools.record_events(_c(), [ev()])
     schema = finance_tools.get_schema(_c(), {})
     assert "ui_events" not in {t["name"] for t in schema["tables"]}
     for q in ("SELECT * FROM ui_events", "WITH x AS (SELECT page FROM UI_EVENTS) SELECT * FROM x"):

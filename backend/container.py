@@ -11,6 +11,7 @@ from backend.db.repositories.categories import CategoryRepository
 from backend.db.repositories.movements import MovementRepository
 from backend.db.repositories.settings import FxRepository, SettingsRepository, SyncLogRepository
 from backend.db.repositories.transactions import TransactionRepository
+from backend.db.repositories.usage import UsageRepository
 from backend.db.seed import seed
 from backend.infra import LocalHttpClient, SystemClock, ThreadSyncScheduler
 from backend.ports import Clock, HttpClient, SyncScheduler
@@ -34,6 +35,7 @@ class Container:
         self.fx = FxRepository(db, self.app_settings)
         self.sync_log = SyncLogRepository(db)
         self.movements = MovementRepository(db)
+        self.usage = UsageRepository(db)
 
         from backend.integrations.binance import BinanceIntegration
         from backend.integrations.enable_banking import BBVA, REVOLUT, EnableBankingClient, EnableBankingIntegration

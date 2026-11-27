@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from backend import database as db
 from backend.config import Settings
 from backend.container import Container
-from backend import usage_tools
+from backend.services import usage as usage_service
 from backend.errors import IntegrationError
 from backend.routers import accounts, balances, budgets, transactions, categories, import_, settings, analytics, chat, assistant, ib, binance, enable_banking, sync
 from backend.routers import stock_positions, movements, usage
@@ -70,7 +70,7 @@ def integration_error(_request, exc: IntegrationError):
 def startup():
     container = app.state.container
     container.init_db()
-    usage_tools.purge_old()
+    usage_service.purge_old(container)
     container.sync_scheduler.start()
 
 

@@ -20,10 +20,12 @@ from __future__ import annotations
 
 import re
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta, timezone
-from typing import Any, Iterable
+from datetime import timedelta
+from typing import TYPE_CHECKING, Any, Iterable
 
-from backend import database as db
+if TYPE_CHECKING:
+    from backend.container import Container
+
 
 RETENTION_DAYS = 180
 MAX_BATCH = 100
@@ -114,10 +116,6 @@ _THEME = re.compile(r"^[a-z]{2,16}/(light|dark)$")
 _ERROR_SOURCES = {"window", "promise", "boundary", "api", "chart", "map"}
 
 
-def _now() -> datetime:
-    return datetime.now(timezone.utc)
-
-
 def normalize_page(raw: Any) -> str | None:
     """Path only: strip query/fragment, lower-case, numeric segments → :id."""
     if not isinstance(raw, str) or not raw.startswith("/"):
@@ -177,39 +175,32 @@ def sanitize_event(raw: Any) -> dict | None:
     return event
 
 
-def is_enabled() -> bool:
-    return db.get_setting(SETTING_KEY, "true") != "false"
+def is_enabled(c: Container) -> bool:
+    return c.app_settings.get(SETTING_KEY, "true") != "false"
 
 
-def purge_old(conn=None, days: int = RETENTION_DAYS) -> int:
-    cutoff = (_now() - timedelta(days=days)).isoformat(timespec="seconds")
-    if conn is not None:
-        return conn.execute("DELETE FROM ui_events WHERE ts < ?", (cutoff,)).rowcount
-    with db.get_connection() as c:
-        return c.execute("DELETE FROM ui_events WHERE ts < ?", (cutoff,)).rowcount
+def _cutoff(c: Container, days: int) -> str:
+    return (c.clock.now() - timedelta(days=days)).isoformat(timespec="seconds")
 
 
-def record_events(raw_events: Iterable[Any]) -> dict:
+def purge_old(c: Container, days: int = RETENTION_DAYS) -> int:
+    return c.usage.purge(_cutoff(c, days))
+
+
+def record_events(c: Container, raw_events: Iterable[Any]) -> dict:
     """Validate and store a batch. Returns accepted/dropped counts."""
-    if not is_enabled():
+    if not is_enabled(c):
         return {"accepted": 0, "dropped": 0, "enabled": False}
     raw_list = list(raw_events)[:MAX_BATCH]
     clean = [e for e in (sanitize_event(r) for r in raw_list) if e is not None]
-    ts = _now().isoformat(timespec="seconds")
-    with db.get_connection() as conn:
-        conn.executemany(
-            "INSERT INTO ui_events (ts, session, kind, page, target, ref, duration_ms, vw, vh, theme, status) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-            [(ts, e["session"], e["kind"], e["page"], e["target"], e["ref"], e["duration_ms"],
-              e["vw"], e["vh"], e["theme"], e["status"]) for e in clean],
-        )
-        purge_old(conn)
+    ts = c.clock.now().isoformat(timespec="seconds")
+    c.usage.add([(ts, e["session"], e["kind"], e["page"], e["target"], e["ref"], e["duration_ms"],
+                  e["vw"], e["vh"], e["theme"], e["status"]) for e in clean], _cutoff(c, RETENTION_DAYS))
     return {"accepted": len(clean), "dropped": len(raw_list) - len(clean), "enabled": True}
 
 
-def clear_events() -> int:
-    with db.get_connection() as conn:
-        return conn.execute("DELETE FROM ui_events").rowcount
+def clear_events(c: Container) -> int:
+    return c.usage.clear()
 
 
 def _viewport_bucket(vw: int | None) -> str:
@@ -218,14 +209,10 @@ def _viewport_bucket(vw: int | None) -> str:
     return "telefono (<768)" if vw < 768 else "tablet (768–1199)" if vw < 1200 else "desktop (≥1200)"
 
 
-def summary(days: int = 90) -> dict:
+def summary(c: Container, days: int = 90) -> dict:
     """Aggregated view of the last ``days`` days. Never returns raw rows."""
     days = max(1, min(days, RETENTION_DAYS))
-    since = (_now() - timedelta(days=days)).isoformat(timespec="seconds")
-    with db.get_connection() as conn:
-        rows = conn.execute(
-            "SELECT ts, session, kind, page, target, ref, duration_ms, vw, theme, status "
-            "FROM ui_events WHERE ts >= ? ORDER BY id", (since,)).fetchall()
+    rows = c.usage.since(_cutoff(c, days))
 
     views: Counter = Counter()
     time_ms: Counter = Counter()
@@ -289,7 +276,7 @@ def summary(days: int = 90) -> dict:
         key=lambda x: (-x["abandoned"], -x["started"], x["form"]))
     return {
         "days": days,
-        "enabled": is_enabled(),
+        "enabled": is_enabled(c),
         "events": len(rows),
         "sessions": len(sessions),
         "first_event": rows[0]["ts"] if rows else None,
@@ -307,9 +294,9 @@ def summary(days: int = 90) -> dict:
     }
 
 
-def summary_markdown(days: int = 90) -> str:
-    s = summary(days)
-    today = _now().date().isoformat()
+def summary_markdown(c: Container, days: int = 90) -> str:
+    s = summary(c, days)
+    today = c.clock.now().date().isoformat()
     out = [f"# Fuoco — riepilogo di utilizzo ({today})", "",
            f"Ultimi {s['days']} giorni · {s['events']} eventi · {s['sessions']} sessioni"
            + (f" · primo evento {s['first_event'][:10]}" if s["first_event"] else ""),
