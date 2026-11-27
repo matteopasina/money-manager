@@ -206,5 +206,36 @@ appear in the access log.
   - The tool registry uses small `Param` specs instead of the Pydantic models
     the brief suggested. The generated LiteLLM and MCP schemas are what the
     snapshots pin, and they are unchanged.
-- Repositories are synchronous, as decided before Phase 2. The async pass is
-  done together with D1 (see [next-cloudflare.md](next-cloudflare.md)).
+- Repositories are synchronous, as decided before Phase 2. On Cloudflare they
+  stay synchronous: D1 is reached through `run_sync` (see below).
+
+## Cloudflare readiness (2026-11-28)
+
+After the refactor, the backend was made deployable as a Cloudflare Python
+Worker on D1. [next-cloudflare.md](next-cloudflare.md) has the spike findings
+and the limits; [../cloudflare-deploy.md](../cloudflare-deploy.md) has the
+steps.
+
+| Commit | Change |
+|---|---|
+| `b70621e` | Adapters read uploaded bytes and take the Clock; the import temp file is gone |
+| `fe91e3a` | `LlmClient` and `BinanceClient` ports (LiteLLM and python-binance stay the local adapters) |
+| `0665895` | D1 database adapter; the whole suite runs through it (`make test-d1`) |
+| `3486a58` | Worker entry point, Workers adapters (fetch, LLM, Binance REST, secrets, Access, cron), `cloudflare/` wrangler project |
+| `0a8b9ed`, `2780597` | Bulk INSERTs packed into multi-row statements under D1's 100-parameter limit |
+
+Checks:
+
+- `make check` now runs the suite twice, on SQLite and through the D1
+  adapter. Every golden snapshot passes both ways.
+- In `wrangler dev`, on the synthetic DB, compared with the local backend on
+  a copy of the same data:
+  - **GET endpoints:** 44 of 45 identical. Insights differs only in its
+    timestamp.
+  - **Imports:** 21 of 21 calls identical (7 adapters × preview, confirm,
+    re-import).
+  - **Write flows:** 7 of 9 identical. The other two differ only in
+    timestamps and whole-number REALs (`60` vs `60.0`).
+  - The Binance flow replayed over REST matches the python-binance snapshot.
+  - The cron handler runs, and `/api` returns 403 without Cloudflare Access.
+- Bundle: 21 MB of the 64 MiB limit.

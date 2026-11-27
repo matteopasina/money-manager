@@ -39,7 +39,7 @@ docker run -p 8000:8000 -v $(pwd)/finances.db:/app/finances.db -v $(pwd)/finance
 # Dev tools (pytest, coverage, freezegun, ruff, mypy, vulture)
 .venv/bin/pip install -r requirements-dev.txt
 
-# Everything the backend must pass: ruff + mypy + pytest with the coverage floor (95%)
+# Everything the backend must pass: ruff + mypy + pytest with the coverage floor (95%) + the same suite on D1
 make check
 
 # Backend (pytest) — run from repo root
@@ -83,6 +83,22 @@ No pandas/numpy: aggregate in SQL or plain Python.
 **Assistant tools are declared once**: `backend/tools/catalog.py` lists every tool as a `Tool(name, description, handler, params)` (`tools/registry.py`). The registry generates both the LiteLLM schemas for the in-app chat (`routers/chat.py`) and the MCP functions (`backend/mcp_server.py`), so both surfaces always offer the same tools. Handlers take `(c: Container, inputs: dict)` and return a dict; JSON happens at the edge. Read-only handlers live in `tools/finance.py` (net worth, spending, cash flow, schema, `run_sql`), guarded mutations in `tools/writes.py` (categories, keyword rules, budgets, recategorisation), movement summaries in `services/movements/tools.py` (coordinates stripped). **To add a tool**: write the handler, add one `Tool(...)` entry to `TOOLS`; the golden tool test then needs a snapshot for it. `services/assistant.py` backs the proactive insights in `routers/assistant.py` (surfaced in `FinancialHelper.tsx`), separate from the tool-calling path.
 
 **To add an integration**: implement the `Integration` protocol (`id`, `name`, `is_configured()`, `sync() -> str`) in `backend/integrations/`, using `c.http` for network calls and `c.clock` for time and raising `IntegrationError`; build it in `Container.__init__` and add it to the `SyncService([...])` list there (that list is the auto-sync order); add a thin router for its connect/status endpoints. Another Enable Banking bank is just a new `Bank(...)` in `integrations/enable_banking.py` plus an entry in `routers/enable_banking.routers`. Network tests use the `fake_web` fixture (`conftest.py`), never real HTTP.
+
+## Cloudflare (Python Worker + D1)
+
+The same backend also runs as a Cloudflare Python Worker on D1. Steps:
+`docs/cloudflare-deploy.md`. Status and limits: `docs/refactor/next-cloudflare.md`.
+
+- `backend/cloudflare/` holds the Workers adapters: `d1.py`, `fetch.py`, `llm.py` (OpenAI-compatible HTTP instead of LiteLLM), `binance_rest.py` (instead of python-binance), `access.py` (Cloudflare Access check, fails closed) and `worker.py` (builds the Container from the Worker `env`; cron runs `sync.run_all`).
+- `backend/app.py` is the FastAPI factory shared by `main.py` (local) and `worker.py`. Put app-wide setup there; local-only startup belongs in `main.py`.
+- `cloudflare/` is the wrangler project. `make worker-build` copies `backend/` into `cloudflare/src/backend/` (gitignored; never edit the copy) and regenerates `cloudflare/migrations/0001_init.sql` from `db/schema.py`. A test fails if that file is stale. `make worker-dev` runs it locally.
+- Code must keep working on D1:
+  - no SQL outside repositories;
+  - no `open()` or temp files (use `ResourceLoader` or bytes);
+  - no threads, no direct httpx/urllib (use `c.http`);
+  - no direct litellm or python-binance (use `c.llm`, `c.binance_client`).
+- `make test-d1` runs the whole suite through the D1 adapter, and `make check` includes it.
+- Never use `ALLOW_UNAUTHENTICATED` outside `wrangler dev`, and keep `cloudflare/.dev.vars` and SQL dumps out of git (gitignored).
 
 ## Key tables
 
