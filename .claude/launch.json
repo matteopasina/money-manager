@@ -4,10 +4,31 @@
     {
       "name": "frontend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "cwd": "frontend",
       "port": 5173,
       "url": "https://localhost:5173"
+    },
+    {
+      "name": "frontend-demo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "cwd": "frontend",
+      "env": {
+        "API_PROXY_TARGET": "http://localhost:8010"
+      },
+      "port": 5174,
+      "url": "https://localhost:5174"
     }
   ]
 }
