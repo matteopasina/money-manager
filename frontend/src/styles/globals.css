@@ -197,7 +197,7 @@ input[type="range"]::-moz-range-thumb {
 .delta-down { color: var(--loss); }
 
 /* Metrics grid */
-.metrics-grid { display: grid; gap: 13px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.metrics-grid { display: grid; gap: 13px; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); }
 .metrics-grid .card,
 .account-tile { padding: 16px 18px; border-radius: var(--radius-tile); }
 

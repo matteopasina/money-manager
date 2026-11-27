@@ -47,6 +47,12 @@ button.category-chip:hover { border-color: var(--ink-faint); }
 /* Money never splits its sign from its digits (G6/G13). */
 .money, .metric-value { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .metric-value { font-size: clamp(20px, 5.6vw, 29px); }
+/* Figures scale with their card, not the viewport, so long amounts (+€210,093.78) never spill
+   out in wide-font themes. ~12 characters fit at 12.5% of the card's inner width. */
+.card:has(> .metric-value) { container-type: inline-size; min-width: 0; }
+@supports (font-size: 1cqi) {
+  .card > .metric-value, [data-ui-style] .card > .metric-value { font-size: clamp(16px, 12.5cqi, 29px); }
+}
 .metric-note { display: block; margin-top: 6px; font-size: 12.5px; color: var(--ink-faint); line-height: 1.45; }
 .status-label { font-weight: 700; }
 
