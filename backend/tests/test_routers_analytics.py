@@ -53,9 +53,8 @@ def test_forecast_returns_error_when_no_data(client):
 
 from datetime import date as _date
 
-from dateutil.relativedelta import relativedelta
-
 import dbhelpers as db
+from dateutil.relativedelta import relativedelta
 
 
 def _tx(account, day, amount, category=None):

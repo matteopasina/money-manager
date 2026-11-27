@@ -4,7 +4,6 @@ from __future__ import annotations
 from backend.db.connection import Database
 from backend.security.secrets import SECRET_SETTINGS, SecretStore
 
-
 _SET = "INSERT INTO app_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
 
 

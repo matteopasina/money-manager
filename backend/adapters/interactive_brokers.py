@@ -1,7 +1,7 @@
 import logging
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from datetime import datetime
-from typing import Callable, Optional
 
 from backend.adapters.base import BaseAdapter
 from backend.domain import Balance, Transaction
@@ -26,7 +26,7 @@ class IBTransactionsAdapter(BaseAdapter):
         account_currency: str,
         base_currency: str,
         get_rate: Callable[[str], float],
-        categorise: Optional[Callable[[str, str], str]] = None,
+        categorise: Callable[[str, str], str] | None = None,
     ) -> list[Transaction]:
         tree = ET.parse(filepath)
         root = tree.getroot()

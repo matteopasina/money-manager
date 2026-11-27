@@ -5,9 +5,9 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Any
 
+from backend.errors import InvalidInput
 from backend.services.movements.core import _valid_range
 from backend.services.movements.flags import _flag_ranges, _flagged
-from backend.errors import InvalidInput
 
 if TYPE_CHECKING:
     from backend.container import Container

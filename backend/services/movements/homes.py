@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from backend import geo
-from backend.services.movements.core import _valid_range
 from backend.errors import InvalidInput
+from backend.services.movements.core import _valid_range
 
 if TYPE_CHECKING:
     from backend.container import Container

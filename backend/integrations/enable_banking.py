@@ -83,7 +83,7 @@ class EnableBankingClient:
             token = jwt.encode({"iss": "enablebanking.com", "aud": "api.enablebanking.com", "iat": now, "exp": now + 3600},
                                private_key, algorithm="RS256", headers={"kid": app_id})
         except Exception as e:
-            raise IntegrationError(400, f"Could not sign Enable Banking JWT — check the private key format: {e}")
+            raise IntegrationError(400, f"Could not sign Enable Banking JWT — check the private key format: {e}") from e
         return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
     def get(self, path: str, params: dict | None = None):

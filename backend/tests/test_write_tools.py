@@ -1,4 +1,3 @@
-import json
 
 from backend.domain import Category, KeywordRule
 
@@ -9,6 +8,7 @@ def _data(payload: dict):
 
 def test_create_category_is_duplicate_safe(tmp_db):
     import dbhelpers as db
+
     from backend.tools import writes as write_tools
 
     first = _data(write_tools.create_category(db.container(), {"name": "Subscriptions", "color": "#C97B4A"}))
@@ -23,6 +23,7 @@ def test_create_category_is_duplicate_safe(tmp_db):
 
 def test_update_transaction_category_validates_existing_category(tmp_db):
     import dbhelpers as db
+
     from backend.tools import writes as write_tools
 
     category = db.upsert_category(Category(name="Test Groceries", color="#3F7A55"))
@@ -57,6 +58,7 @@ def test_update_transaction_category_validates_existing_category(tmp_db):
 
 def test_create_budget_rejects_income_category(tmp_db):
     import dbhelpers as db
+
     from backend.tools import writes as write_tools
 
     db.upsert_category(Category(name="Test Salary", color="#3F7A55", is_income=True))
@@ -74,6 +76,7 @@ def test_create_budget_rejects_income_category(tmp_db):
 
 def test_keyword_rule_reapply_requires_preview_then_confirm(tmp_db):
     import dbhelpers as db
+
     from backend.tools import writes as write_tools
 
     db.upsert_category(Category(name="Test Entertainment", color="#C97B4A"))
@@ -106,6 +109,7 @@ def test_keyword_rule_reapply_requires_preview_then_confirm(tmp_db):
 
 def test_keyword_rule_preview_and_reapply_ignore_unmatched_transactions(tmp_db):
     import dbhelpers as db
+
     from backend.tools import writes as write_tools
 
     db.upsert_category(Category(name="Test Shopping", color="#C97B4A"))

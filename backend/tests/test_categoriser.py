@@ -1,6 +1,5 @@
-import pytest
-from backend.domain import KeywordRule
 from backend.categoriser import categorise, matching_category, recategorise_all
+from backend.domain import KeywordRule
 
 
 def _rule(id, keyword, category, field="any", priority=10):

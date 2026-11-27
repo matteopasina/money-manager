@@ -30,7 +30,7 @@ def chat(body: ChatRequest, c: Ctr):
         import litellm
         litellm.suppress_debug_info = True
     except ImportError:
-        raise HTTPException(500, "litellm not installed. Run: pip install litellm")
+        raise HTTPException(500, "litellm not installed. Run: pip install litellm") from None
 
     api_key = c.app_settings.get("llm_api_key", "")
 
@@ -66,7 +66,7 @@ def chat(body: ChatRequest, c: Ctr):
         try:
             response = litellm.completion(**kwargs)
         except Exception as e:
-            raise HTTPException(status_code=502, detail=str(e))
+            raise HTTPException(status_code=502, detail=str(e)) from e
         choice = response.choices[0]
         msg = choice.message
 

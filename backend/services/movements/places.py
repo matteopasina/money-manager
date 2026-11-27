@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
-from backend.errors import InvalidInput
 
+from backend.errors import InvalidInput
 
 if TYPE_CHECKING:
     from backend.container import Container

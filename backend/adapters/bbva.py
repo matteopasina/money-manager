@@ -12,12 +12,12 @@ function if auto-categorisation is desired.
 from __future__ import annotations
 
 import logging
-from typing import Callable, Optional
-
-logger = logging.getLogger(__name__)
+from collections.abc import Callable
 
 from backend.adapters.base import BaseAdapter, parse_day_first
 from backend.domain import Transaction
+
+logger = logging.getLogger(__name__)
 
 
 class BBVAAdapter(BaseAdapter):
@@ -35,7 +35,7 @@ class BBVAAdapter(BaseAdapter):
         account_currency: str,
         base_currency: str,
         get_rate: Callable[[str], float],
-        categorise: Optional[Callable[[str, str], str]] = None,
+        categorise: Callable[[str, str], str] | None = None,
     ) -> list[Transaction]:
         rows = _sheet_rows(filepath)
         header_row = next((i for i, row in enumerate(rows) if len(_cells(row) & self._HEADER_KEYWORDS) >= 2), None)
@@ -96,7 +96,7 @@ class BBVAAdapter(BaseAdapter):
             return any(len(_cells(row) & self._HEADER_KEYWORDS) >= 3 for row in _sheet_rows(filepath, limit=10))
         except Exception as e:
             import warnings
-            warnings.warn(f"BBVAAdapter.detect failed for {filepath!r}: {e}")
+            warnings.warn(f"BBVAAdapter.detect failed for {filepath!r}: {e}", stacklevel=2)
         return False
 
 

@@ -1,4 +1,3 @@
-from typing import Optional
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
@@ -20,9 +19,9 @@ def _json_float(value):
 @router.get("")
 def list_transactions(
     c: Ctr,
-    account_id: Optional[int] = Query(None),
-    start: Optional[str] = Query(None),
-    end: Optional[str] = Query(None),
+    account_id: int | None = Query(None),
+    start: str | None = Query(None),
+    end: str | None = Query(None),
 ):
     return [{k: _json_float(v) for k, v in row.items()}
             for row in c.transactions.rows(account_id=account_id, start=start, end=end)]

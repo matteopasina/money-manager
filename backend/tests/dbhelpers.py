@@ -3,7 +3,7 @@ conftest.use_database() points at the test's database."""
 from __future__ import annotations
 
 import sqlite3
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from backend.domain import Account, Budget, Category, KeywordRule
 
@@ -51,7 +51,7 @@ def record_sync(integration: str, status: str, message: str = "") -> None:
     c.sync_log.record(integration, status, message, c.clock.now().isoformat())
 
 
-def get_last_sync(integration: str, status: Optional[str] = None) -> dict | None:
+def get_last_sync(integration: str, status: str | None = None) -> dict | None:
     return container().sync_log.last(integration, status)
 
 
@@ -154,14 +154,14 @@ def delete_budget(budget_id: int) -> None:
 
 # ── Spending aggregates ────────────────────────────────────────────────────────
 
-def get_monthly_spend_by_category(start_month: Optional[str] = None, end_month: Optional[str] = None,
-                                  categories: Optional[list[str]] = None) -> dict[str, dict[str, float]]:
+def get_monthly_spend_by_category(start_month: str | None = None, end_month: str | None = None,
+                                  categories: list[str] | None = None) -> dict[str, dict[str, float]]:
     c = container()
     return c.transactions.monthly_spend_by_category(c.clock.today().isoformat(), c.categories.transfer_names(),
                                                     start_month, end_month, categories)
 
 
-def get_monthly_total_spend(start_month: Optional[str] = None, end_month: Optional[str] = None) -> dict[str, float]:
+def get_monthly_total_spend(start_month: str | None = None, end_month: str | None = None) -> dict[str, float]:
     c = container()
     return c.transactions.monthly_total_spend(c.clock.today().isoformat(), c.categories.transfer_names(),
                                               start_month, end_month)

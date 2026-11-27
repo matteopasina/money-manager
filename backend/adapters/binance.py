@@ -1,7 +1,7 @@
 import json
 import logging
-from datetime import datetime, timezone
-from typing import Callable, Optional
+from collections.abc import Callable
+from datetime import UTC, datetime
 
 from backend.adapters.base import BaseAdapter
 from backend.domain import Balance, Transaction
@@ -20,14 +20,14 @@ def _ms_to_date(ts) -> str:
             except ValueError:
                 continue
         ts = int(ts)  # numeric string like "1637112797000"
-    return datetime.fromtimestamp(int(ts) / 1000, timezone.utc).strftime("%Y-%m-%d")
+    return datetime.fromtimestamp(int(ts) / 1000, UTC).strftime("%Y-%m-%d")
 
 
 def _mapper(label: str, amount_of, asset_key: str, time_of, describe, ref_key: str, sign: int = 1):
     """A mapper from one Binance history list to Transactions. Rows that fail
     to parse are skipped with a warning; zero amounts are dropped."""
     def map_rows(rows: list, account_id: int, get_rate: Callable[[str], float],
-                 categorise: Optional[Callable] = None) -> list[Transaction]:
+                 categorise: Callable | None = None) -> list[Transaction]:
         txns = []
         for row in rows:
             try:
@@ -95,7 +95,7 @@ class BinancePortfolioAdapter(BaseAdapter):
         with open(filepath) as f:
             data = json.load(f)
         total_usdt = float(data.get("total_usdt", 0))
-        date = data.get("date", datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+        date = data.get("date", datetime.now(UTC).strftime("%Y-%m-%d"))
         rate = get_rate("USDT")
         return [Balance(
             account_id=account_id,

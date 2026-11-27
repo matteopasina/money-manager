@@ -2,7 +2,6 @@
 Helper insights, and the Budgets page — must agree on the same figure for the
 same month. This guards against the three of them drifting out of sync again
 (see TransactionRepository and domain.base_amount, the shared definition)."""
-import json
 from datetime import date
 
 import pytest
@@ -45,8 +44,8 @@ def test_finance_tools_spending_excludes_transfers(client, mixed_spending):
 
 
 def test_assistant_monthly_review_matches(client, mixed_spending):
+
     from backend.services import assistant as assistant_tools
-    import dbhelpers as db
     out = assistant_tools.monthly_review(_c())
     assert out["summary"]["spending"] == pytest.approx(mixed_spending["expected_spend"])
 
@@ -64,8 +63,8 @@ def test_budgets_page_matches(client, mixed_spending):
 
 
 def test_all_three_surfaces_agree(client, mixed_spending):
-    from backend.tools import finance as finance_tools
     from backend.services import assistant as assistant_tools
+    from backend.tools import finance as finance_tools
 
     chat_total = finance_tools.get_spending_by_category(_c(), {"months": 1})["total"]
     helper_total = assistant_tools.monthly_review(_c())["summary"]["spending"]

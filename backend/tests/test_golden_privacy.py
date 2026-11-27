@@ -10,8 +10,8 @@ import re
 import sqlite3
 
 import pytest
-
 from test_golden_tools import CASES, CHAT_ONLY, _chat_results, fake_llm  # noqa: F401  (fixture)
+
 
 def _demo_coordinates(path) -> set[str]:
     conn = sqlite3.connect(path)

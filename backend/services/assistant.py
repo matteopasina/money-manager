@@ -5,21 +5,22 @@ evidence rows, and suggested actions that the UI or LLM can explain.
 """
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter, defaultdict
-import json
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal
 
 from dateutil.relativedelta import relativedelta
 from pydantic import BaseModel
 
+from backend.budget_math import budget_status
+from backend.budget_math import shift_month as _month_shift
+from backend.categoriser import matching_category
 from backend.domain import TOTAL_BUDGET, base_amount
 from backend.services.analytics import latest_per_account
 from backend.services.budgets import category_spend
 from backend.tools import finance
-from backend.categoriser import matching_category
-from backend.budget_math import budget_status, shift_month as _month_shift
 
 if TYPE_CHECKING:
     from backend.container import Container
@@ -378,7 +379,8 @@ def fallback_insights(c: Container) -> list[Insight]:
             savings_rate = (current_income - current_spend) / current_income * 100
             insights.append(Insight(
                 title="This month is cash-flow positive" if savings_rate >= 0 else "This month is running negative",
-                body=f"Month-to-date income is {_money(current_income, currency)} and spending is {_money(current_spend, currency)}, a {savings_rate:.0f}% savings rate.",
+                body=(f"Month-to-date income is {_money(current_income, currency)} and spending is "
+                      f"{_money(current_spend, currency)}, a {savings_rate:.0f}% savings rate."),
                 severity="good" if savings_rate >= 20 else "warning" if savings_rate < 0 else "info",
                 action_label="Explain cash flow",
                 action_prompt="Explain this month's cash flow and the biggest levers I can adjust.",

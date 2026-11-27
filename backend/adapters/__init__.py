@@ -31,7 +31,7 @@ def _discover() -> dict[str, type[BaseAdapter]]:
                     registry[cls.NAME] = cls
         except Exception as e:
             import warnings
-            warnings.warn(f"Failed to load adapter '{module_name}': {e}")
+            warnings.warn(f"Failed to load adapter '{module_name}': {e}", stacklevel=2)
 
     return registry
 

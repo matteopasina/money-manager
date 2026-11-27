@@ -4,9 +4,9 @@ from __future__ import annotations
 import sqlite3
 
 from backend.db.connection import Database
-from backend.errors import Conflict, NotFound
 from backend.db.seed import DEFAULT_CATEGORIES, DEFAULT_RULES
 from backend.domain import Category, KeywordRule
+from backend.errors import Conflict, NotFound
 
 # Tables that reference a category by name (no FK): renamed together.
 _CATEGORY_REFERENCES = (("transactions", "category"), ("keyword_rules", "category_name"), ("budgets", "category_name"))

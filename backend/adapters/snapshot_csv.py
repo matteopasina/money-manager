@@ -15,7 +15,7 @@ names, or any particular column structure beyond the wide-format convention.
 from __future__ import annotations
 
 import csv
-from typing import Callable
+from collections.abc import Callable
 
 from backend.adapters.base import BaseAdapter
 from backend.domain import Balance

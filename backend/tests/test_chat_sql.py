@@ -1,5 +1,4 @@
 """Guardrails for the AI assistant's read-only run_sql tool."""
-import json
 
 
 def _run(query: str) -> dict:

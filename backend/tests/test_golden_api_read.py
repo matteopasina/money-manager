@@ -9,7 +9,6 @@ import json
 import sqlite3
 
 import pytest
-
 from conftest import sort_review_ties
 
 DEMO_GETS = {

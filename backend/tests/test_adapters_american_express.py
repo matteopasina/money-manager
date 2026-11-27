@@ -73,8 +73,9 @@ def test_requires_correct_header_and_eur_account(tmp_path):
 def test_extended_csv_preserves_details_and_distinct_same_amount_purchases(tmp_path, client):
     import csv
     import json
-    import dbhelpers as db
     from pathlib import Path
+
+    import dbhelpers as db
     account = db.add_account("Synthetic card", "EUR", "credit_card")
     path = tmp_path / "extended.csv"
     with path.open("w", encoding="utf-8-sig", newline="") as source:

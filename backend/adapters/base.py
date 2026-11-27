@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
-from typing import Callable, Literal, Union
-from backend.domain import Transaction, Balance
+from collections.abc import Callable
+from typing import Literal
+
+from backend.domain import Balance, Transaction
 
 
 class BaseAdapter(ABC):
@@ -16,7 +18,7 @@ class BaseAdapter(ABC):
         account_currency: str,
         base_currency: str,
         get_rate: Callable[[str], float],
-    ) -> list[Union[Transaction, Balance]]:
+    ) -> list[Transaction | Balance]:
         """Parse the uploaded file and return domain objects."""
         ...
 

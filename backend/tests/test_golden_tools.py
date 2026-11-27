@@ -159,7 +159,7 @@ def _mcp_call(name, args):
 
 def test_mcp_tools_match_chat(api, fake_llm, demo_template, tmp_path, monkeypatch, snapshot):
     import shutil
-    import dbhelpers as db
+
     _, _, contents = _chat_results(api, fake_llm, CASES)
     chat = [json.loads(c) for c in contents]
     fresh = str(tmp_path / "mcp.db")

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import math
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
@@ -49,7 +49,7 @@ class MsftPositions:
         if meta["symbol"] != "MSFT" or meta["currency"] != "USD":
             raise ValueError("Unexpected instrument or quote currency")
         price = _positive(meta["regularMarketPrice"])
-        quote_time = datetime.fromtimestamp(meta["regularMarketTime"], timezone.utc)
+        quote_time = datetime.fromtimestamp(meta["regularMarketTime"], UTC)
         now = self.c.clock.now()
         if not -300 <= (now - quote_time).total_seconds() <= 7 * 86400:
             raise ValueError("MSFT quote is stale or has a future timestamp")

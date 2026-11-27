@@ -30,6 +30,7 @@ def test_assistant_insights_returns_fallbacks(client):
 
 def test_cleanup_groups_uncategorized_with_rule_suggestion(client):
     import dbhelpers as db
+
     from backend.domain import KeywordRule
 
     acc = db.add_account("Checking", "EUR", "liquid").id

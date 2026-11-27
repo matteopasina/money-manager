@@ -15,5 +15,5 @@ class Settings:
         return self.db_path + ".key"
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         return cls(db_path=os.environ.get("DB_PATH", "finances.db"))

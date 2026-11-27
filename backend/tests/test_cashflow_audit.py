@@ -1,14 +1,13 @@
-import json
 from datetime import date
 from unittest.mock import patch
 
+import dbhelpers as db
 import pytest
 from dateutil.relativedelta import relativedelta
 
-import dbhelpers as db
+from backend.domain import KeywordRule
 from backend.services import assistant as assistant_tools
 from backend.tools import finance as finance_tools
-from backend.domain import KeywordRule
 
 
 def add_tx(account, day, amount, category=None, base=None, description='Example', reference=''):

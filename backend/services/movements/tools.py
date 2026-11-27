@@ -8,7 +8,7 @@ from backend.services.movements.core import Filters
 from backend.services.movements.flags import list_trip_flags, suggest_trip_flags
 from backend.services.movements.fuel import fuel_report
 from backend.services.movements.map import map_view
-from backend.services.movements.travel import highlights, TRIP_CATEGORIES, trips
+from backend.services.movements.travel import TRIP_CATEGORIES, highlights, trips
 
 if TYPE_CHECKING:
     from backend.container import Container

@@ -78,6 +78,7 @@ def main() -> None:
     import litellm
     litellm.completion = _no_llm
     from fastapi.testclient import TestClient
+
     from backend.main import app
 
     client = TestClient(app)   # no `with`: startup (scheduler thread) is not run

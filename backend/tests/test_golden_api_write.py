@@ -302,9 +302,11 @@ def test_suggested_trip_flags_with_rental_car(flow, snapshot):
 def test_startup_initialises_db_purges_usage_and_starts_scheduler(tmp_db, frozen, monkeypatch, snapshot):
     """App lifecycle: startup runs init_db + usage purge + scheduler; shutdown stops it."""
     import sqlite3
-    from fastapi.testclient import TestClient
-    from backend import main
+
     import dbhelpers as db
+    from fastapi.testclient import TestClient
+
+    from backend import main
     calls = []
     scheduler = db.container().sync_scheduler
     monkeypatch.setattr(scheduler, "start", lambda: calls.append("init"))

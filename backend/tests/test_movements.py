@@ -126,6 +126,7 @@ def test_streaming_parser_rejects_other_files():
 
 def test_import_counts_and_idempotence(imported, tmp_db):
     import dbhelpers as db
+
     from backend.services.movements import importer as movement_import
     assert imported["read"] == len(BASE)
     assert imported["imported_segments"] == 4
@@ -243,6 +244,7 @@ def test_arc_detail_lists_trips(imported):
 
 def test_transactions_assigned_to_place_of_the_day(imported, tmp_db):
     import dbhelpers as db
+
     from backend.services import movements as mt
     acc = _account(db)
     _tx(db, acc, "2026-03-02", "Trattoria", -40, "Food")       # Rome day (9h vs 1h Milan)
@@ -281,6 +283,7 @@ def test_fuel_purchase_matching():
 
 def test_fuel_report_reconciliation_and_flags(imported, tmp_db):
     import dbhelpers as db
+
     from backend.services import movements as mt
     acc = _account(db)
     _tx(db, acc, "2026-03-01", "ENI 0001", -50, "Transport")
@@ -312,8 +315,9 @@ def test_fuel_report_reconciliation_and_flags(imported, tmp_db):
 
 def test_fuel_check_labels(tmp_db):
     import dbhelpers as db
-    from backend.services.movements import importer as movement_import
+
     from backend.services import movements as mt
+    from backend.services.movements import importer as movement_import
     segs = [activity("2026-04-02T08:00:00.000+02:00", "2026-04-02T10:00:00.000+02:00", MILANO, ROMA, "IN_PASSENGER_VEHICLE", 100_000),
             activity("2026-05-02T08:00:00.000+02:00", "2026-05-02T10:00:00.000+02:00", MILANO, ROMA, "IN_PASSENGER_VEHICLE", 300_000)]
     movement_import.import_timeline(_c(), io.StringIO(timeline(segs)))
@@ -354,7 +358,6 @@ def test_trip_flag_suggestions_are_runs_abroad_with_car_km(imported):
 
 
 def test_trip_flag_validation():
-    from backend.services import movements as mt
     with pytest.raises(ValueError):
         mt_core._valid_range("2026-03-08", "2026-03-01")
     with pytest.raises(ValueError):
@@ -421,7 +424,6 @@ def test_access_log_redacts_movement_queries():
 # ── Assistant / MCP exposure ──────────────────────────────────────────────────
 
 def test_assistant_tools_return_no_coordinates(imported):
-    from backend.services import movements as mt
     data = mt_tools.get_movement_summary(_c(), {"level": "city"})
     out = json.dumps(data)
     assert data["groups"] and "lat" not in out and "45.46" not in out
@@ -440,6 +442,7 @@ def test_run_sql_cannot_read_movement_tables(imported):
 
 def test_chat_and_mcp_expose_movement_tools():
     import asyncio
+
     from backend import mcp_server
     from backend.routers import chat
     names = {t["function"]["name"] for t in chat.TOOLS}
@@ -449,6 +452,7 @@ def test_chat_and_mcp_expose_movement_tools():
 
 def test_highlights_headline_facts(imported, tmp_db):
     import dbhelpers as db
+
     from backend.services import movements as mt
     acc = _account(db)
     _tx(db, acc, "2026-03-06", "Kafe", -30, "Food")          # Oslo day → abroad
@@ -470,6 +474,7 @@ def test_highlights_headline_facts(imported, tmp_db):
 
 def test_impossible_distances_are_replaced(tmp_db):
     import dbhelpers as db
+
     from backend.services.movements import importer as movement_import
     segs = [activity("2016-01-19T10:00:00.000+01:00", "2016-01-19T10:25:00.000+01:00", MILANO, MILANO_B, "IN_PASSENGER_VEHICLE", 5_140_000),
             activity("2016-01-20T10:00:00.000+01:00", "2016-01-20T16:00:00.000+01:00", MILANO, ROMA, "IN_PASSENGER_VEHICLE", 575_000)]
@@ -526,6 +531,7 @@ def test_trips_follow_the_home_active_on_each_day(imported):
 
 def test_trip_detail_has_movements_places_and_spending(imported, tmp_db):
     import dbhelpers as db
+
     from backend.services import movements as mt
     _homes(mt)
     acc = _account(db)
@@ -563,6 +569,7 @@ def _tx_full(db, account, date, desc, amount, category, value_date=None):
 
 def test_trip_spending_counts_only_on_the_spot_purchases(imported, tmp_db):
     import dbhelpers as db
+
     from backend.services import movements as mt
     _homes(mt)
     acc = _account(db)
@@ -599,6 +606,7 @@ def test_place_spending_rules():
 
 def test_flights_and_lodging_are_matched_to_the_right_trip(imported, tmp_db):
     import dbhelpers as db
+
     from backend.services import movements as mt
     _homes(mt)
     acc = _account(db)
@@ -623,6 +631,7 @@ def test_flights_and_lodging_are_matched_to_the_right_trip(imported, tmp_db):
 
 def test_destination_in_description_and_seat_cities(imported, tmp_db):
     import dbhelpers as db
+
     from backend.services import movements as mt
     _homes(mt)
     acc = _account(db)
@@ -635,8 +644,9 @@ def test_destination_in_description_and_seat_cities(imported, tmp_db):
 
 def test_a_package_paid_on_a_return_day_goes_to_the_next_trip(tmp_db):
     import dbhelpers as db
-    from backend.services.movements import importer as movement_import
+
     from backend.services import movements as mt
+    from backend.services.movements import importer as movement_import
     segs = [visit("2026-04-01T00:00:00.000+02:00", "2026-04-09T23:00:00.000+02:00", MILANO, "HOME"),
             visit("2026-04-10T00:00:00.000+02:00", "2026-04-11T23:00:00.000+02:00", ROMA),
             visit("2026-04-12T00:00:00.000+02:00", "2026-04-19T23:00:00.000+02:00", MILANO, "HOME"),

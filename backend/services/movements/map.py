@@ -3,11 +3,28 @@ details, lasso selections, straight-line routes, import status."""
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import TYPE_CHECKING, Any, Iterable
+from collections.abc import Iterable
+from typing import TYPE_CHECKING, Any
 
 from backend import geo
-from backend.services.movements.core import _days_between, _expenses, _groups, _key_matches, _segments, _totals, _transactions_by_day, _visits, Filters, group_key, level_of_key, LEVELS, LOCAL_TRIP_KM, LONG_TRIP_KM, LONG_TRIP_MODES
 from backend.errors import InvalidInput
+from backend.services.movements.core import (
+    LEVELS,
+    LOCAL_TRIP_KM,
+    LONG_TRIP_KM,
+    LONG_TRIP_MODES,
+    Filters,
+    _days_between,
+    _expenses,
+    _groups,
+    _key_matches,
+    _segments,
+    _totals,
+    _transactions_by_day,
+    _visits,
+    group_key,
+    level_of_key,
+)
 
 if TYPE_CHECKING:
     from backend.container import Container

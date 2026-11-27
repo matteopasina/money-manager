@@ -1,7 +1,9 @@
 import math
-import pytest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 import dbhelpers as db
+import pytest
+
 from backend.integrations import msft
 
 
@@ -42,7 +44,7 @@ def test_position_validation(client):
 
 
 def test_market_data_rejects_wrong_currency_and_stale_quote(tmp_db, monkeypatch):
-    meta = {'symbol': 'MSFT', 'currency': 'EUR', 'regularMarketPrice': 500, 'regularMarketTime': datetime.now(timezone.utc).timestamp()}
+    meta = {'symbol': 'MSFT', 'currency': 'EUR', 'regularMarketPrice': 500, 'regularMarketTime': datetime.now(UTC).timestamp()}
     monkeypatch.setattr(_stocks(), '_fetch', lambda url: {'chart': {'result': [{'meta': meta}]}})
     with pytest.raises(ValueError, match='currency'):
         _stocks().market_data(['EUR'])

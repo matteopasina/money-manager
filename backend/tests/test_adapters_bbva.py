@@ -1,8 +1,8 @@
-import io
-import pytest
-import openpyxl
-import tempfile
 import os
+import tempfile
+
+import openpyxl
+import pytest
 
 
 def _make_bbva_xlsx(rows: list[dict]) -> str:
@@ -87,8 +87,8 @@ class TestBBVAAdapter:
 
     def test_categorise_applied(self):
         from backend.adapters.bbva import BBVAAdapter
-        from backend.domain import KeywordRule
         from backend.categoriser import categorise
+        from backend.domain import KeywordRule
         path = _make_bbva_xlsx([{"date": "01/01/2024", "desc": "Supermercado", "amount": -30.0}])
         rules = [KeywordRule(id=1, keyword="supermercado", category_name="Groceries",
                              match_field="description", priority=10)]

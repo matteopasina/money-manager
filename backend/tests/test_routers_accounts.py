@@ -1,5 +1,6 @@
-import pytest
 import sqlite3
+
+import pytest
 
 
 def test_init_db_migrates_legacy_accounts_columns(monkeypatch, tmp_path):

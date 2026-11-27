@@ -7,9 +7,19 @@ from collections import defaultdict
 from typing import TYPE_CHECKING, Any
 
 from backend import geo
-from backend.services.movements.core import _days_between, _expenses, _segments, _shift, _transactions_by_day, _valid_range, _visits, Filters, TRAVEL_CATEGORY
-from backend.services.movements.homes import _homes, HomeTimeline
 from backend.errors import InvalidInput
+from backend.services.movements.core import (
+    TRAVEL_CATEGORY,
+    Filters,
+    _days_between,
+    _expenses,
+    _segments,
+    _shift,
+    _transactions_by_day,
+    _valid_range,
+    _visits,
+)
+from backend.services.movements.homes import HomeTimeline, _homes
 
 if TYPE_CHECKING:
     from backend.container import Container

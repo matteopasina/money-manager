@@ -5,8 +5,7 @@ import json
 import sqlite3
 
 import pytest
-
-from test_golden_integrations import FLEX_STATEMENT, FLEX_POSITIONS_ONLY
+from test_golden_integrations import FLEX_POSITIONS_ONLY, FLEX_STATEMENT
 
 
 def _xlsx(rows) -> bytes:
@@ -109,6 +108,7 @@ def test_import_preview_confirm_and_reimport(api, demo_db, snapshot, adapter):
 
 def test_import_errors(api, demo_db, snapshot):
     from fastapi.testclient import TestClient
+
     from backend.main import app
     raw = TestClient(app, raise_server_exceptions=False)
     out = {}

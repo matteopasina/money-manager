@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from backend.tools import finance as finance_tools
 from backend.services import usage as usage_tools
+from backend.tools import finance as finance_tools
 
 FRONTEND_SRC = Path(__file__).resolve().parents[2] / "frontend" / "src"
 

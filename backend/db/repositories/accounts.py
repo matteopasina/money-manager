@@ -3,8 +3,8 @@ from __future__ import annotations
 import sqlite3
 
 from backend.db.connection import Database
-from backend.errors import Conflict
 from backend.domain import Account
+from backend.errors import Conflict
 
 
 def _account(r) -> Account:

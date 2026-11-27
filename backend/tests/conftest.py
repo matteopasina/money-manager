@@ -11,6 +11,7 @@ os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(prefix="fuoco-tests-"), "u
 def use_database(monkeypatch, path: str):
     """Point the app (and the module-level DB helpers) at `path` for one test."""
     import dbhelpers as db
+
     from backend.config import Settings
     from backend.container import Container
     from backend.main import app
@@ -36,6 +37,7 @@ def tmp_db(monkeypatch, tmp_path):
 def client(tmp_db):
     """FastAPI TestClient wired to the temporary database."""
     from fastapi.testclient import TestClient
+
     from backend.main import app
     return TestClient(app)
 
@@ -74,8 +76,8 @@ def _load_seeder():
 def demo_template(tmp_path_factory):
     import contextlib
     import io as _io
+
     from freezegun import freeze_time
-    import dbhelpers as db
     _preload()
     path = str(tmp_path_factory.mktemp("demo") / "demo.db")
     with freeze_time(FROZEN_NOW), contextlib.redirect_stdout(_io.StringIO()):
@@ -87,8 +89,11 @@ def _preload() -> None:
     """Import heavy modules before freezing time: freezegun swaps `date` and
     breaks class definitions (pydantic.v1 inside litellm) created while frozen."""
     import litellm  # noqa: F401
-    from backend import main  # noqa: F401
-    from backend import mcp_server  # noqa: F401
+
+    from backend import (
+        main,  # noqa: F401
+        mcp_server,  # noqa: F401
+    )
 
 
 @pytest.fixture
@@ -101,7 +106,6 @@ def frozen():
 
 @pytest.fixture
 def demo_db(demo_template, tmp_path, monkeypatch):
-    import dbhelpers as db
     path = str(tmp_path / "demo.db")
     shutil.copy(demo_template, path)
     use_database(monkeypatch, path)
@@ -122,8 +126,10 @@ def _route_of(app, method: str, path: str) -> str | None:
 def api(demo_db, frozen):
     """TestClient on a fresh copy of the demo DB, with time frozen. Records
     which routes were exercised (checked by test_zz_route_coverage.py)."""
-    from fastapi.testclient import TestClient
     from urllib.parse import urlsplit
+
+    from fastapi.testclient import TestClient
+
     from backend.main import app
 
     class RecordingClient(TestClient):
@@ -271,6 +277,7 @@ class FakeWeb:
 def fake_web(monkeypatch):
     import time as _time
     import urllib.request
+
     import httpx
     web = FakeWeb()
     monkeypatch.setattr(httpx, "get", web.httpx_call("GET"))

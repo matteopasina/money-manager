@@ -5,10 +5,10 @@ import csv
 import json
 import re
 from collections import Counter
+from collections.abc import Callable
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Callable
 
 from backend.adapters.base import BaseAdapter
 from backend.domain import Transaction
@@ -54,7 +54,7 @@ class AmericanExpressAdapter(BaseAdapter):
                     # Do not echo private statement contents in errors or logs.
                     raise ValueError(f"Invalid Amex transaction at CSV line {line}") from None
                 normalised = " ".join(description.upper().split())
-                extras = dict(zip(header[3:], row[3:]))
+                extras = dict(zip(header[3:], row[3:], strict=False))
                 reference = extras.get("Riferimento", "").strip() or None
                 if normalised == "ADDEBITO IN C/C SALVO BUON FINE":
                     if amount <= 0:

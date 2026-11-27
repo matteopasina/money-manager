@@ -5,10 +5,16 @@ fakes; nothing reaches the network."""
 import sqlite3
 from datetime import timedelta
 
-import pytest
-
 from test_golden_integrations import (  # noqa: F401  (fixtures)
-    EB, IB_GET, IB_SEND, FLEX_STATEMENT, FakeBinanceClient, _eb_tx, _flex_ok, fake_binance, test_private_key,
+    EB,
+    FLEX_STATEMENT,
+    IB_GET,
+    IB_SEND,
+    FakeBinanceClient,
+    _eb_tx,
+    _flex_ok,
+    fake_binance,
+    test_private_key,
 )
 
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/MSFT"
@@ -95,6 +101,7 @@ def test_scheduler_thread_lifecycle():
     """start() runs one daemon thread (idempotent); the loop runs a tick after
     the startup delay, survives a failing tick, and stops on stop()."""
     import threading
+
     from backend.infra import ThreadSyncScheduler
     ran = threading.Event()
     ticks = []

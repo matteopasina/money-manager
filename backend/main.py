@@ -8,10 +8,27 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.config import Settings
 from backend.container import Container
-from backend.services import usage as usage_service
 from backend.errors import DomainError
-from backend.routers import accounts, balances, budgets, transactions, categories, import_, settings, analytics, chat, assistant, ib, binance, enable_banking, sync
-from backend.routers import stock_positions, movements, usage
+from backend.routers import (
+    accounts,
+    analytics,
+    assistant,
+    balances,
+    binance,
+    budgets,
+    categories,
+    chat,
+    enable_banking,
+    ib,
+    import_,
+    movements,
+    settings,
+    stock_positions,
+    sync,
+    transactions,
+    usage,
+)
+from backend.services import usage as usage_service
 
 
 class _RedactMovementQueries(logging.Filter):

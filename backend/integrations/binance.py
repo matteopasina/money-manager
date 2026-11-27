@@ -25,8 +25,8 @@ class BinanceIntegration:
     def _client(self):
         try:
             from binance.client import Client
-        except ImportError:
-            raise IntegrationError(500, "python-binance is not installed. Add it to requirements.txt and rebuild the Docker image.")
+        except ImportError:   # pragma: no cover - it is a requirement
+            raise IntegrationError(500, "python-binance is not installed. Add it to requirements.txt and rebuild the Docker image.") from None
         key = self.c.app_settings.get("binance_api_key", "").strip()
         secret = self.c.app_settings.get("binance_api_secret", "").strip()
         if not key or not secret:

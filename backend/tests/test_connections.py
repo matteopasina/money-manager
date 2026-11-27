@@ -1,15 +1,15 @@
-from datetime import datetime, timedelta, timezone
-from unittest.mock import Mock
 import io
 import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import UTC, datetime, timedelta
+from unittest.mock import Mock
 
+import dbhelpers as db
 import httpx
 import pytest
 
-import dbhelpers as db
 from backend.errors import IntegrationError
 from backend.integrations import ib_flex
 from backend.integrations.base import run_steps
@@ -33,7 +33,7 @@ def test_transaction_sync_uses_inclusive_90_days_and_all_pages(tmp_db, monkeypat
     def get_page(path, params):
         calls.append(params)
         row = {
-            'booking_date': datetime.now(timezone.utc).date().isoformat(),
+            'booking_date': datetime.now(UTC).date().isoformat(),
             'transaction_amount': {'amount': '12', 'currency': account.currency},
             'credit_debit_indicator': 'DBIT',
             'remittance_information': ['First' if 'continuation_key' not in params else 'Second'],
@@ -43,15 +43,15 @@ def test_transaction_sync_uses_inclusive_90_days_and_all_pages(tmp_db, monkeypat
     bank = _bank(provider)
     monkeypatch.setattr(bank.client, 'get', get_page)
     assert bank.sync_transactions(account.id, days=90)['inserted'] == 2
-    assert calls[0]['date_from'] == (datetime.now(timezone.utc).date() - timedelta(days=89)).isoformat()
-    assert calls[0]['date_to'] == datetime.now(timezone.utc).date().isoformat()
+    assert calls[0]['date_from'] == (datetime.now(UTC).date() - timedelta(days=89)).isoformat()
+    assert calls[0]['date_to'] == datetime.now(UTC).date().isoformat()
     assert calls[1] == {**calls[0], 'continuation_key': 'page-2'}
     assert bank.sync_transactions(account.id, days=90)['inserted'] == 0
 
 
 def test_bbva_import_floor_still_prevents_duplicate_historical_imports(tmp_db, monkeypatch):
     account = db.add_account('Test bank', 'EUR', 'liquid')
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = datetime.now(UTC).date().isoformat()
     db.set_setting('bbva_eb_account_uid', 'test-uid')
     db.set_setting('bbva_eb_tx_date_from', today)
     get_page = Mock(return_value={'transactions': []})
