@@ -3,6 +3,7 @@ import sqlite3
 import pytest
 
 
+@pytest.mark.sqlite_only
 def test_init_db_migrates_legacy_accounts_columns(monkeypatch, tmp_path):
     db_file = str(tmp_path / "legacy.db")
     with sqlite3.connect(db_file) as conn:
@@ -26,6 +27,7 @@ def test_init_db_migrates_legacy_accounts_columns(monkeypatch, tmp_path):
     assert account.active is True
 
 
+@pytest.mark.sqlite_only
 def test_init_db_removes_legacy_account_type_check(monkeypatch, tmp_path):
     db_file = str(tmp_path / "legacy_check.db")
     with sqlite3.connect(db_file) as conn:

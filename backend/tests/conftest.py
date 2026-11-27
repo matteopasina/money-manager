@@ -8,6 +8,14 @@ import pytest
 os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(prefix="fuoco-tests-"), "unused.db")
 
 
+def pytest_collection_modifyitems(config, items):
+    if os.environ.get("FUOCO_TEST_D1"):
+        skip = pytest.mark.skip(reason="legacy SQLite upgrade: D1 starts from the migration files")
+        for item in items:
+            if "sqlite_only" in item.keywords:
+                item.add_marker(skip)
+
+
 def use_database(monkeypatch, path: str):
     """Point the app (and the module-level DB helpers) at `path` for one test."""
     import dbhelpers as db
@@ -15,7 +23,17 @@ def use_database(monkeypatch, path: str):
     from backend.config import Settings
     from backend.container import Container
     from backend.main import app
-    container = Container(Settings(db_path=path))
+    if os.environ.get("FUOCO_TEST_D1"):
+        # The whole suite against the D1 adapter (make test-d1): the schema is
+        # applied first, as `wrangler d1 migrations apply` does on Cloudflare.
+        from fake_d1 import FakeD1
+
+        from backend.cloudflare.d1 import D1Database
+        if not os.path.exists(path):
+            Container(Settings(db_path=path)).init_db()
+        container = Container(Settings(db_path=path), database=D1Database(FakeD1(path), lambda value: value))
+    else:
+        container = Container(Settings(db_path=path))
     monkeypatch.setitem(app.state._state, "container", container)
     monkeypatch.setattr(db, "_container", container)
     from backend import mcp_server

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from backend.config import Settings
 from backend.db.connection import Database
-from backend.db.migrations import migrate
+from backend.db.migrations import encrypt_plaintext_secrets, migrate
 from backend.db.repositories.accounts import AccountRepository
 from backend.db.repositories.balances import BalanceRepository
 from backend.db.repositories.budgets import BudgetRepository
@@ -60,5 +60,8 @@ class Container:
     def init_db(self) -> None:
         """Create or upgrade the schema and seed defaults (idempotent)."""
         with self.database.connect() as conn:
-            migrate(conn, self.secrets)
+            if self.database.applies_migrations:
+                migrate(conn, self.secrets)
+            else:   # D1: schema from wrangler migrations; still encrypt secrets imported in plaintext
+                encrypt_plaintext_secrets(conn, self.secrets)
             seed(conn)

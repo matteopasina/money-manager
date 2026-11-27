@@ -1,4 +1,4 @@
-.PHONY: dev mcp install-hooks lint typecheck test check
+.PHONY: dev mcp install-hooks lint typecheck test test-d1 check
 
 dev:
 	.venv/bin/uvicorn backend.main:app --reload --reload-dir backend & cd frontend && npm install && npm run dev
@@ -22,4 +22,8 @@ test:
 	.venv/bin/coverage run -m pytest -q
 	.venv/bin/coverage report --skip-covered
 
-check: lint typecheck test
+# The same suite through the D1 adapter (backend/cloudflare/d1.py) over a fake D1 binding.
+test-d1:
+	FUOCO_TEST_D1=1 .venv/bin/pytest -q
+
+check: lint typecheck test test-d1

@@ -5,6 +5,8 @@ import sqlite3
 
 
 class Database:
+    applies_migrations = True   # D1 gets its schema from `wrangler d1 migrations apply`
+
     def __init__(self, path: str):
         self.path = path
 
