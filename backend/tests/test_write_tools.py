@@ -3,8 +3,8 @@ import json
 from backend.domain import Category, KeywordRule
 
 
-def _data(payload: str):
-    return json.loads(payload)
+def _data(payload: dict):
+    return payload
 
 
 def test_create_category_is_duplicate_safe(tmp_db):

@@ -38,7 +38,7 @@ def mixed_spending(client):
 
 def test_finance_tools_spending_excludes_transfers(client, mixed_spending):
     from backend import finance_tools
-    out = json.loads(finance_tools.get_spending_by_category({"months": 1}))
+    out = finance_tools.get_spending_by_category({"months": 1})
     assert out["total"] == pytest.approx(mixed_spending["expected_spend"])
     categories = {c["category"] for c in out["categories"]}
     assert categories == {"Groceries"}
@@ -66,7 +66,7 @@ def test_all_three_surfaces_agree(client, mixed_spending):
     from backend import finance_tools
     from backend import assistant_tools
 
-    chat_total = json.loads(finance_tools.get_spending_by_category({"months": 1}))["total"]
+    chat_total = finance_tools.get_spending_by_category({"months": 1})["total"]
     helper_total = assistant_tools.monthly_review()["summary"]["spending"]
 
     client.post("/api/budgets", json={

@@ -4,7 +4,7 @@ import json
 
 def _run(query: str) -> dict:
     from backend import finance_tools
-    return json.loads(finance_tools.run_sql({"query": query}))
+    return finance_tools.run_sql({"query": query})
 
 
 def _seed(client):
@@ -75,7 +75,7 @@ def test_row_cap(client):
 
 def test_get_schema_excludes_secrets(client):
     from backend import finance_tools
-    out = json.loads(finance_tools.get_schema({}))
+    out = finance_tools.get_schema({})
     names = {t["name"] for t in out["tables"]}
     assert "transactions" in names and "budgets" in names
     assert "app_settings" not in names

@@ -413,29 +413,29 @@ def test_access_log_redacts_movement_queries():
 
 def test_assistant_tools_return_no_coordinates(imported):
     from backend import movement_tools as mt
-    out = mt.get_movement_summary({"level": "city"})
-    data = json.loads(out)
+    data = mt.get_movement_summary({"level": "city"})
+    out = json.dumps(data)
     assert data["groups"] and "lat" not in out and "45.46" not in out
     assert "IN_PASSENGER_VEHICLE" in out
-    assert json.loads(mt.get_fuel_report({}))["months"]
-    assert "suggestions" in json.loads(mt.get_trip_flag_suggestions({}))
+    assert mt.get_fuel_report({})["months"]
+    assert "suggestions" in mt.get_trip_flag_suggestions({})
 
 
 def test_run_sql_cannot_read_movement_tables(imported):
     from backend import finance_tools
-    out = json.loads(finance_tools.run_sql({"query": "SELECT lat, lon FROM movement_visits"}))
+    out = finance_tools.run_sql({"query": "SELECT lat, lon FROM movement_visits"})
     assert "error" in out
-    names = {t["name"] for t in json.loads(finance_tools.get_schema({}))["tables"]}
+    names = {t["name"] for t in finance_tools.get_schema({})["tables"]}
     assert "movement_visits" not in names and "trip_flags" in names
 
 
 def test_chat_and_mcp_expose_movement_tools():
+    import asyncio
     from backend import mcp_server
     from backend.routers import chat
     names = {t["function"]["name"] for t in chat.TOOLS}
     assert {"get_movement_summary", "get_fuel_report", "get_trip_flag_suggestions"} <= names
-    assert set(chat._TOOL_HANDLERS) >= names
-    assert callable(mcp_server.get_movement_summary)
+    assert names <= {t.name for t in asyncio.run(mcp_server.mcp.list_tools())}
 
 
 def test_highlights_headline_facts(imported, tmp_db):

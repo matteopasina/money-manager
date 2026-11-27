@@ -5,7 +5,6 @@ auditable JSON payloads describing exactly what changed.
 """
 from __future__ import annotations
 
-import json
 import re
 from datetime import date
 from typing import Any
@@ -20,15 +19,15 @@ _HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 _MATCH_FIELDS = {"description", "reference", "any"}
 
 
-def _ok(payload: dict[str, Any]) -> str:
-    return json.dumps({"ok": True, **payload}, default=str)
+def _ok(payload: dict[str, Any]) -> dict:
+    return {"ok": True, **payload}
 
 
-def _error(message: str) -> str:
-    return json.dumps({"ok": False, "error": message})
+def _error(message: str) -> dict:
+    return {"ok": False, "error": message}
 
 
-def _current_month() -> str:
+def _current_month() -> dict:
     return date.today().strftime("%Y-%m")
 
 
@@ -68,7 +67,7 @@ def _budget_payload(budget: Budget) -> dict[str, Any]:
     }
 
 
-def create_category(inputs: dict[str, Any] | None = None) -> str:
+def create_category(inputs: dict[str, Any] | None = None) -> dict:
     inputs = inputs or {}
     name = str(inputs.get("name") or "").strip()
     color = str(inputs.get("color") or "#6b7280").strip()
@@ -95,7 +94,7 @@ def create_category(inputs: dict[str, Any] | None = None) -> str:
     return _ok({"created": True, "category": _category_payload(cat)})
 
 
-def create_keyword_rule(inputs: dict[str, Any] | None = None) -> str:
+def create_keyword_rule(inputs: dict[str, Any] | None = None) -> dict:
     inputs = inputs or {}
     keyword = str(inputs.get("keyword") or "").strip().lower()
     category_name = str(inputs.get("category_name") or "").strip()
@@ -132,7 +131,7 @@ def create_keyword_rule(inputs: dict[str, Any] | None = None) -> str:
     return _ok({"created": True, "rule": _rule_payload(rule)})
 
 
-def update_transaction_category(inputs: dict[str, Any] | None = None) -> str:
+def update_transaction_category(inputs: dict[str, Any] | None = None) -> dict:
     inputs = inputs or {}
     try:
         transaction_id = int(inputs.get("transaction_id"))
@@ -165,7 +164,7 @@ def update_transaction_category(inputs: dict[str, Any] | None = None) -> str:
     })
 
 
-def create_budget(inputs: dict[str, Any] | None = None) -> str:
+def create_budget(inputs: dict[str, Any] | None = None) -> dict:
     inputs = inputs or {}
     category_name = str(inputs.get("category_name") or "").strip()
     try:
@@ -204,7 +203,7 @@ def create_budget(inputs: dict[str, Any] | None = None) -> str:
     return _ok({"created": True, "budget": _budget_payload(budget)})
 
 
-def preview_reapply_keyword_rules(inputs: dict[str, Any] | None = None) -> str:
+def preview_reapply_keyword_rules(inputs: dict[str, Any] | None = None) -> dict:
     inputs = inputs or {}
     limit = max(1, min(int(inputs.get("limit", 20)), 100))
     rules = db.get_keyword_rules()
@@ -233,29 +232,9 @@ def preview_reapply_keyword_rules(inputs: dict[str, Any] | None = None) -> str:
     })
 
 
-def reapply_keyword_rules(inputs: dict[str, Any] | None = None) -> str:
+def reapply_keyword_rules(inputs: dict[str, Any] | None = None) -> dict:
     inputs = inputs or {}
     if inputs.get("confirm") is not True:
         return _error("Set confirm=true only after the user approves the preview")
     count = recategorise_all(db.container().transactions, db.get_keyword_rules())
     return _ok({"updated": count})
-
-
-TOOL_HANDLERS = {
-    "create_category": create_category,
-    "create_keyword_rule": create_keyword_rule,
-    "update_transaction_category": update_transaction_category,
-    "create_budget": create_budget,
-    "preview_reapply_keyword_rules": preview_reapply_keyword_rules,
-    "reapply_keyword_rules": reapply_keyword_rules,
-}
-
-
-def run_tool(name: str, inputs: dict[str, Any] | None = None) -> str:
-    handler = TOOL_HANDLERS.get(name)
-    if handler is None:
-        return _error(f"Unknown write tool: {name}")
-    try:
-        return handler(inputs or {})
-    except Exception as e:
-        return _error(str(e))

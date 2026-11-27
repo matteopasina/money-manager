@@ -138,11 +138,11 @@ def _ai_insights(fallback: list[Insight]) -> list[Insight] | None:
         import litellm
         litellm.suppress_debug_info = True
         context = {
-            "net_worth": json.loads(finance_tools.get_net_worth_summary({})),
-            "balances": json.loads(finance_tools.get_account_balances({})),
-            "spending": json.loads(finance_tools.get_spending_by_category({"months": 3})),
-            "cash_flow": json.loads(finance_tools.get_monthly_cash_flow({"months": 4})),
-            "trend": json.loads(finance_tools.get_net_worth_trend({"months": 6})),
+            "net_worth": finance_tools.get_net_worth_summary({}),
+            "balances": finance_tools.get_account_balances({}),
+            "spending": finance_tools.get_spending_by_category({"months": 3}),
+            "cash_flow": finance_tools.get_monthly_cash_flow({"months": 4}),
+            "trend": finance_tools.get_net_worth_trend({"months": 6}),
             "fallback_insights": [i.model_dump() for i in fallback],
         }
         messages = [

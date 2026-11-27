@@ -12,7 +12,6 @@ one is assigned to the place where the user spent most of that day
 """
 from __future__ import annotations
 
-import json
 import math
 import re
 from collections import defaultdict
@@ -1229,18 +1228,18 @@ def highlights(f: Filters) -> dict[str, Any]:
     }
 
 
-def get_trips(inputs: dict[str, Any] | None = None) -> str:
+def get_trips(inputs: dict[str, Any] | None = None) -> dict:
     inputs = inputs or {}
     found = trips(Filters(date_from=inputs.get("date_from"), date_to=inputs.get("date_to")))
-    return json.dumps({"trips": found[: int(inputs.get("limit", 20))],
-                       "note": "spend = spese sul posto (" + ", ".join(TRIP_CATEGORIES) + ") + voli/alloggi/noleggi abbinati al viaggio "
-                               "(travel_costs, ciascuno con il motivo dell'abbinamento); acquisti generici esclusi."}, default=str)
+    return {"trips": found[: int(inputs.get("limit", 20))],
+            "note": "spend = spese sul posto (" + ", ".join(TRIP_CATEGORIES) + ") + voli/alloggi/noleggi abbinati al viaggio "
+                    "(travel_costs, ciascuno con il motivo dell'abbinamento); acquisti generici esclusi."}
 
 
-def get_movement_highlights(inputs: dict[str, Any] | None = None) -> str:
+def get_movement_highlights(inputs: dict[str, Any] | None = None) -> dict:
     inputs = inputs or {}
     f = Filters(date_from=inputs.get("date_from"), date_to=inputs.get("date_to"))
-    return json.dumps(highlights(f), default=str)
+    return highlights(f)
 
 
 # ── Assistant / MCP tools (JSON in/out, no coordinates) ───────────────────────
@@ -1254,11 +1253,11 @@ def _strip_coords(obj: Any) -> Any:
     return obj
 
 
-def get_movement_summary(inputs: dict[str, Any] | None = None) -> str:
+def get_movement_summary(inputs: dict[str, Any] | None = None) -> dict:
     inputs = inputs or {}
     level = inputs.get("level") or "country"
     if level not in ("country", "region", "city"):
-        return json.dumps({"error": "level deve essere country, region o city"})
+        return {"error": "level deve essere country, region o city"}
     f = Filters(date_from=inputs.get("date_from"), date_to=inputs.get("date_to"),
                 modes=[m.upper() for m in inputs.get("modes") or []], category=inputs.get("category"))
     view = map_view(level, f)
@@ -1266,24 +1265,15 @@ def get_movement_summary(inputs: dict[str, Any] | None = None) -> str:
     result = {"level": level, "totals": view["totals"], "groups": view["bubbles"][:limit],
               "long_trips": view["arcs"][:limit],
               "note": "Spese collegate ai luoghi per giorno (luogo con più tempo trascorso), non per negozio."}
-    return json.dumps(_strip_coords(result), default=str)
+    return _strip_coords(result)
 
 
-def get_fuel_report(inputs: dict[str, Any] | None = None) -> str:
+def get_fuel_report(inputs: dict[str, Any] | None = None) -> dict:
     inputs = inputs or {}
     year = inputs.get("year")
     report = fuel_report(exclude_flags=bool(inputs.get("exclude_flags", True)), year=int(year) if year else None)
-    return json.dumps(report, default=str)
+    return report
 
 
-def get_trip_flag_suggestions(inputs: dict[str, Any] | None = None) -> str:
-    return json.dumps({"suggestions": suggest_trip_flags(), "existing": list_trip_flags()}, default=str)
-
-
-TOOL_HANDLERS = {
-    "get_trips": get_trips,
-    "get_movement_highlights": get_movement_highlights,
-    "get_movement_summary": get_movement_summary,
-    "get_fuel_report": get_fuel_report,
-    "get_trip_flag_suggestions": get_trip_flag_suggestions,
-}
+def get_trip_flag_suggestions(inputs: dict[str, Any] | None = None) -> dict:
+    return {"suggestions": suggest_trip_flags(), "existing": list_trip_flags()}
