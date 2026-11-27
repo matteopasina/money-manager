@@ -17,7 +17,7 @@ from __future__ import annotations
 import csv
 from collections.abc import Callable
 
-from backend.adapters.base import BaseAdapter
+from backend.adapters.base import BaseAdapter, Source, text
 from backend.domain import Balance
 
 # Row names to skip (section headers / totals rows)
@@ -57,7 +57,7 @@ class SnapshotCSVAdapter(BaseAdapter):
 
     def parse(
         self,
-        filepath: str,
+        source: Source,
         account_id: int,
         account_currency: str,
         base_currency: str,
@@ -72,7 +72,7 @@ class SnapshotCSVAdapter(BaseAdapter):
         """
         _skip = _SKIP_NAMES | (skip_names or set())
 
-        raw = _read_rows(filepath)
+        raw = _read_rows(source)
 
         # Row 1 is the date header
         headers = [(x or "").strip() for x in raw[1]]
@@ -135,10 +135,10 @@ class SnapshotCSVAdapter(BaseAdapter):
         return balances
 
 
-def _read_rows(filepath: str) -> list[list[str | None]]:
+def _read_rows(source: Source) -> list[list[str | None]]:
     """Rows as text, empty cells None, padded to the first row's width; blank
     lines skipped and longer rows rejected — like pandas.read_csv(header=None)."""
-    with open(filepath, newline="", encoding="utf-8-sig") as f:
+    with text(source) as f:
         rows = [r for r in csv.reader(f) if r]
     width = len(rows[0]) if rows else 0
     out = []

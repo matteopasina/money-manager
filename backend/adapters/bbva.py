@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 
-from backend.adapters.base import BaseAdapter, parse_day_first
+from backend.adapters.base import BaseAdapter, Source, binary, parse_day_first
 from backend.domain import Transaction
 
 logger = logging.getLogger(__name__)
@@ -30,14 +30,14 @@ class BBVAAdapter(BaseAdapter):
 
     def parse(
         self,
-        filepath: str,
+        source: Source,
         account_id: int,
         account_currency: str,
         base_currency: str,
         get_rate: Callable[[str], float],
         categorise: Callable[[str, str], str] | None = None,
     ) -> list[Transaction]:
-        rows = _sheet_rows(filepath)
+        rows = _sheet_rows(source)
         header_row = next((i for i, row in enumerate(rows) if len(_cells(row) & self._HEADER_KEYWORDS) >= 2), None)
         if header_row is None:
             preview = "\n".join(str(r) for r in rows[:6])
@@ -91,19 +91,19 @@ class BBVAAdapter(BaseAdapter):
             ))
         return transactions
 
-    def detect(self, filepath: str) -> bool:
+    def detect(self, source: Source) -> bool:
         try:
-            return any(len(_cells(row) & self._HEADER_KEYWORDS) >= 3 for row in _sheet_rows(filepath, limit=10))
+            return any(len(_cells(row) & self._HEADER_KEYWORDS) >= 3 for row in _sheet_rows(source, limit=10))
         except Exception as e:
             import warnings
-            warnings.warn(f"BBVAAdapter.detect failed for {filepath!r}: {e}", stacklevel=2)
+            warnings.warn(f"BBVAAdapter.detect failed: {e}", stacklevel=2)
         return False
 
 
-def _sheet_rows(filepath: str, limit: int | None = None) -> list[tuple]:
+def _sheet_rows(source: Source, limit: int | None = None) -> list[tuple]:
     """Cell values of the first sheet, row by row (None for empty cells)."""
     from openpyxl import load_workbook
-    wb = load_workbook(filepath, read_only=True, data_only=True)
+    wb = load_workbook(binary(source), read_only=True, data_only=True)
     try:
         return [tuple(r) for r in wb.worksheets[0].iter_rows(max_row=limit, values_only=True)]
     finally:

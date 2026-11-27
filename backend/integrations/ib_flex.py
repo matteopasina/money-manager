@@ -3,7 +3,6 @@ transactions and trades, one for NAV. A report is requested, then polled
 until IB has generated it. The token travels in the URL: never log or echo it."""
 from __future__ import annotations
 
-import io
 import time
 import xml.etree.ElementTree as ET
 from typing import TYPE_CHECKING
@@ -94,17 +93,17 @@ class IBFlexIntegration:
         xml = self._statement("ib_transactions_query_id", "Set IB token and transactions query ID in Settings first")
         account = account_or_error(self.c, account_id)
         rules = self.c.categories.rules()
-        txns = IBTransactionsAdapter().parse(io.BytesIO(xml), account_id, account.currency,
-                                             self.c.app_settings.base_currency(), self.c.fx.rate,
-                                             categorise=lambda desc, ref: categorise(desc, ref, rules))
+        txns = IBTransactionsAdapter(self.c.clock).parse(xml, account_id, account.currency,
+                                                           self.c.app_settings.base_currency(), self.c.fx.rate,
+                                                           categorise=lambda desc, ref: categorise(desc, ref, rules))
         inserted, skipped = self.c.transactions.insert([vars(t) for t in txns])
         return {"inserted": inserted, "skipped": skipped}
 
     def sync_nav(self, account_id: int) -> dict:
         xml = self._statement("ib_nav_query_id", "Set IB token and NAV query ID in Settings first")
         account = account_or_error(self.c, account_id)
-        balances = IBBalancesAdapter().parse(io.BytesIO(xml), account_id, account.currency,
-                                             self.c.app_settings.base_currency(), self.c.fx.rate)
+        balances = IBBalancesAdapter(self.c.clock).parse(xml, account_id, account.currency,
+                                                           self.c.app_settings.base_currency(), self.c.fx.rate)
         inserted = self.c.balances.upsert([(b.account_id, b.date, b.amount_native, b.amount_base) for b in balances])
         return {"inserted": inserted, "skipped": 0}
 

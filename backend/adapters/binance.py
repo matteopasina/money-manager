@@ -3,7 +3,7 @@ import logging
 from collections.abc import Callable
 from datetime import UTC, datetime
 
-from backend.adapters.base import BaseAdapter
+from backend.adapters.base import BaseAdapter, Source, read_bytes
 from backend.domain import Balance, Transaction
 
 logger = logging.getLogger(__name__)
@@ -67,9 +67,8 @@ class BinanceTransactionsAdapter(BaseAdapter):
     FILE_TYPES = ["json"]
     IMPORTS = "transactions"
 
-    def parse(self, filepath, account_id, account_currency, base_currency, get_rate, categorise=None):
-        with open(filepath) as f:
-            data = json.load(f)
+    def parse(self, source: Source, account_id, account_currency, base_currency, get_rate, categorise=None):
+        data = json.loads(read_bytes(source))
         return (
             map_deposits(data.get("deposits", []), account_id, get_rate, categorise) +
             map_withdrawals(data.get("withdrawals", []), account_id, get_rate, categorise) +
@@ -77,10 +76,9 @@ class BinanceTransactionsAdapter(BaseAdapter):
             map_rewards(data.get("rewards", []), account_id, get_rate, categorise)
         )
 
-    def detect(self, filepath: str) -> bool:
+    def detect(self, source: Source) -> bool:
         try:
-            with open(filepath) as f:
-                data = json.load(f)
+            data = json.loads(read_bytes(source))
             return any(k in data for k in ("deposits", "withdrawals", "converts", "rewards"))
         except Exception:
             return False
@@ -91,11 +89,10 @@ class BinancePortfolioAdapter(BaseAdapter):
     FILE_TYPES = ["json"]
     IMPORTS = "balances"
 
-    def parse(self, filepath, account_id, account_currency, base_currency, get_rate):
-        with open(filepath) as f:
-            data = json.load(f)
+    def parse(self, source: Source, account_id, account_currency, base_currency, get_rate):
+        data = json.loads(read_bytes(source))
         total_usdt = float(data.get("total_usdt", 0))
-        date = data.get("date", datetime.now(UTC).strftime("%Y-%m-%d"))
+        date = data.get("date", self.clock.now().strftime("%Y-%m-%d"))
         rate = get_rate("USDT")
         return [Balance(
             account_id=account_id,
@@ -104,10 +101,9 @@ class BinancePortfolioAdapter(BaseAdapter):
             amount_base=total_usdt * rate,
         )]
 
-    def detect(self, filepath: str) -> bool:
+    def detect(self, source: Source) -> bool:
         try:
-            with open(filepath) as f:
-                data = json.load(f)
+            data = json.loads(read_bytes(source))
             return "total_usdt" in data and "date" in data
         except Exception:
             return False

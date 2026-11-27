@@ -112,7 +112,7 @@ It is also downloadable from Impostazioni → Utilizzo (`GET /api/usage/summary.
 
 ## Adapters
 
-Drop a `.py` file in `backend/adapters/` implementing `BaseAdapter` (see `backend/adapters/base.py`). It auto-discovers on startup and appears in the Import UI. Each adapter declares `NAME`, `FILE_TYPES`, and `IMPORTS` (typed as `Literal["transactions", "balances"]`). Built-in adapters: `bbva.py`, `binance.py`, `interactive_brokers.py`, `snapshot_csv.py`.
+Drop a `.py` file in `backend/adapters/` implementing `BaseAdapter` (see `backend/adapters/base.py`). It auto-discovers on startup and appears in the Import UI. Each adapter declares `NAME`, `FILE_TYPES`, and `IMPORTS` (typed as `Literal["transactions", "balances"]`). `parse()`/`detect()` receive a `Source`: the uploaded bytes (from `/api/import`) or a path (tests); read it with the `read_bytes`/`text`/`binary` helpers in `base.py`, never `open()`, and take time from `self.clock`. Built-in adapters: `bbva.py`, `binance.py`, `interactive_brokers.py`, `snapshot_csv.py`.
 
 ## Spostamenti (movements)
 

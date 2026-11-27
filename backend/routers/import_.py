@@ -1,5 +1,3 @@
-import os
-import tempfile
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -21,17 +19,12 @@ def _parse_upload(c, file: UploadFile, adapter_name: str, account_id: int):
     if adapter_name not in REGISTRY:
         raise HTTPException(400, f"Unknown adapter: {adapter_name}")
     account = require_account(c, account_id)
-    adapter: Any = REGISTRY[adapter_name]()   # transaction adapters also take categorise=
-    with tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(file.filename or "file.bin")[1]) as tmp:
-        tmp.write(file.file.read())
-    try:
-        args = (tmp.name, account.id, account.currency, c.app_settings.base_currency(), c.fx.rate)
-        if adapter.IMPORTS == "transactions":
-            rules = c.categories.rules()
-            return adapter.IMPORTS, adapter.parse(*args, categorise=lambda desc, ref: categorise(desc, ref, rules))
-        return adapter.IMPORTS, adapter.parse(*args)
-    finally:
-        os.unlink(tmp.name)
+    adapter: Any = REGISTRY[adapter_name](c.clock)   # transaction adapters also take categorise=
+    args = (file.file.read(), account.id, account.currency, c.app_settings.base_currency(), c.fx.rate)
+    if adapter.IMPORTS == "transactions":
+        rules = c.categories.rules()
+        return adapter.IMPORTS, adapter.parse(*args, categorise=lambda desc, ref: categorise(desc, ref, rules))
+    return adapter.IMPORTS, adapter.parse(*args)
 
 
 @router.post("/preview")

@@ -193,11 +193,18 @@ appear in the access log.
 
 - One connection per repository query costs the movement endpoints +9–13%
   (see above).
-- Import adapters still read from a temporary file, because `BaseAdapter.parse`
-  takes a path. Workers have no writable disk, so this goes on the Cloudflare
-  list.
-- `adapters/binance.py` (`BinancePortfolioAdapter`) still defaults a missing
-  date to `datetime.now(UTC)`. Adapters do not receive the Clock; passing it
-  would change the `BaseAdapter.parse` signature.
+- Fixed after the first report (2026-11-28): adapters now read the uploaded
+  bytes (or a path), so `/api/import` no longer writes a temporary file. They
+  also get the `Clock` (`BaseAdapter(clock)`), so the Binance portfolio import
+  takes its default date from the Clock instead of `datetime.now`. The
+  importer snapshots did not change; `test_adapter_sources.py` pins both
+  points. Tests: 330.
+- Not done:
+  - `ruff format` would rewrite 98 files. That churn hides history and
+    changes no behaviour, so only `ruff check` runs. Turn the formatter on
+    in a separate commit if you want it.
+  - The tool registry uses small `Param` specs instead of the Pydantic models
+    the brief suggested. The generated LiteLLM and MCP schemas are what the
+    snapshots pin, and they are unchanged.
 - Repositories are synchronous, as decided before Phase 2. The async pass is
   done together with D1 (see [next-cloudflare.md](next-cloudflare.md)).

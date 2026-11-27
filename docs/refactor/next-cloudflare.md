@@ -111,14 +111,10 @@ More platform work:
     invocation. The IB Flex flow, which requests a report and then polls for
     it, fits better as two steps across cron ticks.
   - Check the 30 s default CPU/wall budget; sleeping counts toward wall time.
-- **Temporary files on import.** `routers/import_.py` writes the upload to
-  `tempfile.NamedTemporaryFile`, because `BaseAdapter.parse(filepath, …)`
-  takes a path.
-  - Workers have no writable disk, so change the adapter interface to take
-    bytes or a file-like object (`io.BytesIO`). openpyxl and `csv` accept both.
-  - `detect()` and the auto-discovery in `adapters/__init__.py` (it scans the
-    directory with `pkgutil.iter_modules`) need the same treatment: use a static list of
-    adapters.
+- **Adapter discovery.** Uploads already reach the adapters as bytes, so
+  Workers need no writable disk. But `adapters/__init__.py` finds adapters by
+  scanning its own directory with `pkgutil.iter_modules`, which may not work
+  from a Worker bundle. Replace the scan with a static list of adapters.
 - **Timeline import size.** Google Timeline exports can be tens of MB, and the
   limits are 128 MB of memory and a capped request body. The importer streams
   JSON today. On Workers:
@@ -148,8 +144,7 @@ More platform work:
 ## 5. Suggested order
 
 1. Spike for the unknowns (section 1).
-2. Change the adapters to take bytes instead of a path (still local, and
-   testable now).
+2. Replace the adapter directory scan with a static list.
 3. Async pass over repositories and callers on SQLite (`aiosqlite` or
    `to_thread`), with the snapshots green.
 4. `D1Database` adapter plus SQL migration files; run the golden suite against
