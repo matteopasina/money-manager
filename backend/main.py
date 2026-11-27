@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from backend.config import Settings
 from backend.container import Container
 from backend.services import usage as usage_service
-from backend.errors import IntegrationError
+from backend.errors import DomainError
 from backend.routers import accounts, balances, budgets, transactions, categories, import_, settings, analytics, chat, assistant, ib, binance, enable_banking, sync
 from backend.routers import stock_positions, movements, usage
 
@@ -59,8 +59,8 @@ app.include_router(stock_positions.router)
 app.include_router(movements.router)
 app.include_router(usage.router)
 
-@app.exception_handler(IntegrationError)
-def integration_error(_request, exc: IntegrationError):
+@app.exception_handler(DomainError)
+def domain_error(_request, exc: DomainError):
     return JSONResponse({"detail": str(exc)}, status_code=exc.status_code)
 
 

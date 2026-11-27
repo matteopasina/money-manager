@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
+from backend.errors import InvalidInput
 
 
 if TYPE_CHECKING:
@@ -10,11 +11,11 @@ if TYPE_CHECKING:
 def set_place_label(c: Container, lat: float, lon: float, label: str) -> dict[str, Any]:
     label = (label or "").strip()
     if not label:
-        raise ValueError("L'etichetta non può essere vuota")
+        raise InvalidInput("L'etichetta non può essere vuota")
     if len(label) > 60:
-        raise ValueError("Etichetta troppo lunga (max 60 caratteri)")
+        raise InvalidInput("Etichetta troppo lunga (max 60 caratteri)")
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-        raise ValueError("Coordinate non valide")
+        raise InvalidInput("Coordinate non valide")
     lat, lon = round(lat, 3), round(lon, 3)
     return {"id": c.movements.set_place_label(lat, lon, label), "label": label}
 

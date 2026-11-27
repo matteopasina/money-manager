@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, Iterable
 
 from backend import geo
 from backend.services.movements.core import _days_between, _expenses, _groups, _key_matches, _segments, _totals, _transactions_by_day, _visits, Filters, group_key, level_of_key, LEVELS, LOCAL_TRIP_KM, LONG_TRIP_KM, LONG_TRIP_MODES
+from backend.errors import InvalidInput
 
 if TYPE_CHECKING:
     from backend.container import Container
@@ -100,7 +101,7 @@ def map_view(c: Container, level: str, f: Filters, *, layers: Iterable[str] = ("
     """Everything the globe needs for one viewport, already aggregated."""
     layers = set(layers)
     if level not in LEVELS:
-        raise ValueError("Livello non valido")
+        raise InvalidInput("Livello non valido")
     repo = c.movements
     out: dict[str, Any] = {"level": level, "geo_available": geo.available()}
     group_level = "city" if level == "place" else level
@@ -169,7 +170,7 @@ def arc_detail(c: Container, key: str, f: Filters) -> dict[str, Any]:
     try:
         k1, k2 = key.split("~", 1)
     except ValueError:
-        raise ValueError("Chiave del viaggio non valida") from None
+        raise InvalidInput("Chiave del viaggio non valida") from None
     trips = []
     repo = c.movements
     for s in _segments(f, repo, area_on="none"):
@@ -191,7 +192,7 @@ def arc_detail(c: Container, key: str, f: Filters) -> dict[str, Any]:
 def selection(c: Container, f: Filters) -> dict[str, Any]:
     """Totals inside a lasso/box (`f.polygon` or `f.bbox`)."""
     if not f.polygon and not f.bbox:
-        raise ValueError("Serve un'area da selezionare")
+        raise InvalidInput("Serve un'area da selezionare")
     repo = c.movements
     groups = _groups("city", f, repo, with_spend=True)
     totals = _totals(groups.values())

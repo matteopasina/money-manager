@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any, Iterable
 
 from backend import geo
 from backend.db.repositories.movements import CAR
+from backend.errors import InvalidInput
 
 if TYPE_CHECKING:
     pass
@@ -92,9 +93,9 @@ def parse_bbox(value: str | None) -> tuple[float, float, float, float] | None:
     try:
         w, s, e, n = (float(x) for x in value.split(","))
     except ValueError:
-        raise ValueError("bbox non valido: attesi 4 numeri separati da virgola") from None
+        raise InvalidInput("bbox non valido: attesi 4 numeri separati da virgola") from None
     if not (-90 <= s <= n <= 90) or not (-540 <= w <= 540 and -540 <= e <= 540):
-        raise ValueError("bbox fuori intervallo")
+        raise InvalidInput("bbox fuori intervallo")
     wrap = lambda x: ((x + 180) % 360) - 180   # noqa: E731
     if e - w >= 360:
         return None
@@ -134,7 +135,7 @@ def level_of_key(key: str) -> str:
     if kind == "cell":
         return key.split(":")[1]
     if kind not in LEVELS:
-        raise ValueError("Chiave di gruppo non valida")
+        raise InvalidInput("Chiave di gruppo non valida")
     return kind
 
 
@@ -299,7 +300,7 @@ def _valid_range(start: str, end: str) -> tuple[str, str]:
     try:
         a, b = date.fromisoformat(start), date.fromisoformat(end)
     except (TypeError, ValueError):
-        raise ValueError("Date non valide (formato AAAA-MM-GG)") from None
+        raise InvalidInput("Date non valide (formato AAAA-MM-GG)") from None
     if b < a:
-        raise ValueError("La data di fine precede quella di inizio")
+        raise InvalidInput("La data di fine precede quella di inizio")
     return a.isoformat(), b.isoformat()

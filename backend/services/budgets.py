@@ -11,14 +11,10 @@ from typing import TYPE_CHECKING
 
 from backend.budget_math import budget_status, shift_month
 from backend.domain import TOTAL_BUDGET, Budget
-from backend.errors import NotFound
+from backend.errors import InvalidInput, NotFound
 
 if TYPE_CHECKING:
     from backend.container import Container
-
-
-class InvalidBudget(Exception):
-    """400: income/transfer categories cannot be budgeted."""
 
 
 def current_month(c: Container) -> str:
@@ -43,7 +39,7 @@ def validate_category(c: Container, category_name: str) -> None:
     if cat is None:
         raise NotFound(f"Category '{category_name}' not found")
     if cat.is_income or cat.is_transfer:
-        raise InvalidBudget("Cannot budget an income/transfer category — budgets are spending caps")
+        raise InvalidInput("Cannot budget an income/transfer category — budgets are spending caps")
 
 
 def _spend_maps(c: Container, budgets: list[Budget], start: str, end: str):

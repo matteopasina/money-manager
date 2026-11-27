@@ -1,7 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, field_validator
 
-from backend.errors import Conflict
 from backend.routers.deps import Ctr
 
 router = APIRouter(prefix="/api/accounts", tags=["accounts"])
@@ -51,10 +50,7 @@ def list_accounts(c: Ctr, active_only: bool = False):
 
 @router.post("", status_code=201)
 def create_account(body: AccountIn, c: Ctr):
-    try:
-        return _account_out(c.accounts.add(body.name, body.currency, body.account_type))
-    except Conflict as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return _account_out(c.accounts.add(body.name, body.currency, body.account_type))
 
 
 @router.patch("/{account_id}")

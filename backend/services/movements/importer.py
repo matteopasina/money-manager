@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 from typing import IO, TYPE_CHECKING, Iterator
 
 from backend import geo
+from backend.errors import InvalidInput
 
 if TYPE_CHECKING:
     from backend.container import Container
@@ -26,7 +27,7 @@ _KEY_RE = re.compile(r'"semanticSegments"\s*:\s*\[')
 _WS = " \t\r\n"
 
 
-class TimelineFormatError(ValueError):
+class TimelineFormatError(InvalidInput):
     pass
 
 

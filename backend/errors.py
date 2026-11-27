@@ -1,16 +1,28 @@
-"""Domain errors. Services raise these; routers map them to HTTP at the edge."""
+"""Domain errors. Services raise these; main.py maps them to HTTP at the edge
+({"detail": message} with the class's status code)."""
 
 
 class DomainError(Exception):
     """Base class; the message is safe to show to the user."""
+    status_code = 400
+
+
+class InvalidInput(DomainError, ValueError):
+    """400: the request asks for something impossible (bad dates, coordinates…)."""
 
 
 class NotFound(DomainError):
-    pass
+    status_code = 404
 
 
 class Conflict(DomainError):
-    """A uniqueness rule would be broken (duplicate name, second budget...)."""
+    """409: a uniqueness rule would be broken (duplicate name, second budget...)."""
+    status_code = 409
+
+
+class NotEnoughData(DomainError):
+    """422: the calculation needs more history."""
+    status_code = 422
 
 
 class IntegrationError(DomainError):

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from dateutil.relativedelta import relativedelta
 
-from backend.errors import DomainError
+from backend.errors import NotEnoughData
 
 if TYPE_CHECKING:
     from backend.container import Container
@@ -19,10 +19,6 @@ MIN_RETURN_DAYS = 365
 # savings are assumed to be invested rather than parked there.
 CASH_ACCOUNT_TYPES = {"liquid", "credit_card", "cash"}
 INVESTMENT_TYPES = {"stocks", "crypto", "pension"}
-
-
-class NotEnoughData(DomainError):
-    """422: the calculation needs more balance history."""
 
 
 def _day(value: str) -> date:

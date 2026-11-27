@@ -5,7 +5,6 @@ from pydantic import BaseModel, StringConstraints
 
 from backend.categoriser import recategorise_all
 from backend.domain import Category, KeywordRule
-from backend.errors import Conflict, NotFound
 from backend.routers.deps import Ctr
 
 router = APIRouter(prefix="/api/categories", tags=["categories"])
@@ -54,20 +53,12 @@ def list_categories(c: Ctr):
 
 @router.post("", status_code=201)
 def create_category(body: CategoryIn, c: Ctr):
-    try:
-        return _cat_out(c.categories.upsert(_category(body)))
-    except Conflict as exc:
-        raise HTTPException(409, str(exc))
+    return _cat_out(c.categories.upsert(_category(body)))
 
 
 @router.put("/{category_id}")
 def update_category(category_id: int, body: CategoryIn, c: Ctr):
-    try:
-        c.categories.upsert(_category(body, category_id))
-    except NotFound as exc:
-        raise HTTPException(404, str(exc))
-    except Conflict as exc:
-        raise HTTPException(409, str(exc))
+    c.categories.upsert(_category(body, category_id))
     return {"ok": True}
 
 

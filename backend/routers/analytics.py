@@ -1,10 +1,9 @@
 """Predictions and Goal Calculator endpoints (logic in services/analytics.py)."""
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, field_validator
 
 from backend.routers.deps import Ctr
 from backend.services import analytics
-from backend.services.analytics import NotEnoughData
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
 
@@ -33,23 +32,16 @@ class FireParams(BaseModel):
         return v
 
 
-def _or_422(fn, *args):
-    try:
-        return fn(*args)
-    except NotEnoughData as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-
-
 @router.get("/account-returns")
 def account_returns(c: Ctr):
-    return _or_422(analytics.account_returns, c)
+    return analytics.account_returns(c)
 
 
 @router.get("/forecast")
 def forecast(c: Ctr, months_ahead: int = Query(default=12, ge=1, le=120)):
-    return _or_422(analytics.forecast, c, months_ahead)
+    return analytics.forecast(c, months_ahead)
 
 
 @router.post("/fire")
 def fire_projection(params: FireParams, c: Ctr):
-    return _or_422(analytics.fire_projection, c, params)
+    return analytics.fire_projection(c, params)

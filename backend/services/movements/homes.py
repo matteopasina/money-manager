@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from backend import geo
 from backend.services.movements.core import _valid_range
+from backend.errors import InvalidInput
 
 if TYPE_CHECKING:
     from backend.container import Container
@@ -66,11 +67,11 @@ def list_homes(c: Container) -> list[dict[str, Any]]:
 def _valid_home(label: str, lat: float, lon: float, radius_km: float, start: str | None, end: str | None):
     label = (label or "").strip()
     if not label or len(label) > 60:
-        raise ValueError("Nome della casa mancante o troppo lungo")
+        raise InvalidInput("Nome della casa mancante o troppo lungo")
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-        raise ValueError("Coordinate non valide")
+        raise InvalidInput("Coordinate non valide")
     if not (0 < radius_km <= 300):
-        raise ValueError("Il raggio deve essere tra 0 e 300 km")
+        raise InvalidInput("Il raggio deve essere tra 0 e 300 km")
     start = start or None
     end = end or None
     if start and end:

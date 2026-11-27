@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from backend.services.movements.core import _valid_range
 from backend.services.movements.flags import _flag_ranges, _flagged
+from backend.errors import InvalidInput
 
 if TYPE_CHECKING:
     from backend.container import Container
@@ -42,9 +43,9 @@ def list_fuel_prices(c: Container) -> list[dict[str, Any]]:
 
 def set_fuel_price(c: Container, month: str, eur_per_litre: float) -> dict[str, Any]:
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month or ""):
-        raise ValueError("Mese non valido (formato AAAA-MM)")
+        raise InvalidInput("Mese non valido (formato AAAA-MM)")
     if not eur_per_litre or eur_per_litre <= 0 or eur_per_litre > 10:
-        raise ValueError("Il prezzo deve essere maggiore di 0 €/l")
+        raise InvalidInput("Il prezzo deve essere maggiore di 0 €/l")
     c.movements.set_fuel_price(month, eur_per_litre)
     return {"month": month, "eur_per_litre": eur_per_litre}
 

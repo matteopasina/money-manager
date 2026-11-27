@@ -1,11 +1,9 @@
 """Monthly budgets (logic in services/budgets.py)."""
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
-from backend.errors import Conflict, NotFound
 from backend.routers.deps import Ctr
 from backend.services import budgets
-from backend.services.budgets import InvalidBudget
 
 router = APIRouter(prefix="/api/budgets", tags=["budgets"])
 
@@ -17,17 +15,6 @@ class BudgetIn(BaseModel):
     active: bool = True
 
 
-def _http(fn, *args):
-    try:
-        return fn(*args)
-    except NotFound as exc:
-        raise HTTPException(404, str(exc))
-    except InvalidBudget as exc:
-        raise HTTPException(400, str(exc))
-    except Conflict as exc:
-        raise HTTPException(409, str(exc))
-
-
 @router.get("")
 def list_budgets(c: Ctr):
     return budgets.overview(c)
@@ -35,12 +22,12 @@ def list_budgets(c: Ctr):
 
 @router.post("", status_code=201)
 def create_budget(body: BudgetIn, c: Ctr):
-    return _http(budgets.create, c, body.category_name, body.monthly_amount, body.rollover, body.active)
+    return budgets.create(c, body.category_name, body.monthly_amount, body.rollover, body.active)
 
 
 @router.put("/{budget_id}")
 def update_budget(budget_id: int, body: BudgetIn, c: Ctr):
-    _http(budgets.update, c, budget_id, body.category_name, body.monthly_amount, body.rollover, body.active)
+    budgets.update(c, budget_id, body.category_name, body.monthly_amount, body.rollover, body.active)
     return {"ok": True}
 
 
