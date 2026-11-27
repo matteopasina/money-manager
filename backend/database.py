@@ -7,7 +7,21 @@ from cryptography.fernet import Fernet, InvalidToken
 
 from backend.domain import Account, Balance, Budget, Transaction, Category, KeywordRule
 
-DB_PATH = os.environ.get("DB_PATH", "finances.db")
+from backend.db.connection import Database
+
+_database: Database | None = None
+
+
+def configure(database: Database) -> None:
+    """Point the module-level helpers at the app's Database (set at startup)."""
+    global _database, _fernet
+    _database, _fernet = database, None
+
+
+def current() -> Database:
+    if _database is None:
+        raise RuntimeError("database not configured")
+    return _database
 
 # ── Secret settings encryption ─────────────────────────────────────────────────
 # These settings hold credentials. They are encrypted at rest (Fernet) with a
@@ -32,7 +46,7 @@ def _get_fernet() -> Fernet:
     """Load (or create on first use) the encryption key stored beside the DB."""
     global _fernet
     if _fernet is None:
-        key_path = DB_PATH + ".key"
+        key_path = current().path + ".key"
         if os.path.exists(key_path):
             with open(key_path, "rb") as f:
                 key = f.read().strip()
@@ -94,10 +108,7 @@ DEFAULT_SETTINGS = {
 # ── Connection ─────────────────────────────────────────────────────────────────
 
 def get_connection() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+    return current().connect()
 
 
 # ── Init ───────────────────────────────────────────────────────────────────────

@@ -164,7 +164,8 @@ def test_mcp_tools_match_chat(api, fake_llm, demo_template, tmp_path, monkeypatc
     chat = [json.loads(c) for c in contents]
     fresh = str(tmp_path / "mcp.db")
     shutil.copy(demo_template, fresh)
-    monkeypatch.setattr(db, "DB_PATH", fresh)
+    from conftest import use_database
+    use_database(monkeypatch, fresh)
     mcp = [_mcp_call(name, args) for name, args in CASES]
     mismatches = [(i, CASES[i][0]) for i, (a, b) in enumerate(zip(chat, mcp)) if a != b]
     assert not mismatches, mismatches

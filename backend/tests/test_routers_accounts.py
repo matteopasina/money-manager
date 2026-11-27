@@ -15,7 +15,8 @@ def test_init_db_migrates_legacy_accounts_columns(monkeypatch, tmp_path):
         conn.execute("INSERT INTO accounts (name, currency) VALUES ('Legacy', 'EUR')")
 
     from backend import database as db
-    monkeypatch.setattr(db, "DB_PATH", db_file)
+    from conftest import use_database
+    use_database(monkeypatch, db_file)
     db.init_db()
 
     account = db.get_accounts()[0]
@@ -41,7 +42,8 @@ def test_init_db_removes_legacy_account_type_check(monkeypatch, tmp_path):
         )
 
     from backend import database as db
-    monkeypatch.setattr(db, "DB_PATH", db_file)
+    from conftest import use_database
+    use_database(monkeypatch, db_file)
     db.init_db()
     db.update_account(1, "Fon.Te.", "EUR", "pension", True)
 

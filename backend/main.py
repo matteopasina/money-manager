@@ -7,6 +7,8 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend import database as db
+from backend.config import Settings
+from backend.container import Container
 from backend import scheduler
 from backend import usage_tools
 from backend.routers import accounts, balances, budgets, transactions, categories, import_, settings, analytics, chat, assistant, ib, binance, bbva, revolut, sync
@@ -27,6 +29,8 @@ class _RedactMovementQueries(logging.Filter):
 logging.getLogger("uvicorn.access").addFilter(_RedactMovementQueries())
 
 app = FastAPI(title="Money Manager API")
+app.state.container = Container(Settings.from_env())
+db.configure(app.state.container.database)
 
 # Allow Vite dev server to talk to this backend
 app.add_middleware(

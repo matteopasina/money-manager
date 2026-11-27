@@ -2,12 +2,25 @@ import os
 import pytest
 
 
+def use_database(monkeypatch, path: str):
+    """Point the app (and the module-level DB helpers) at `path` for one test."""
+    from backend import database as db
+    from backend.config import Settings
+    from backend.container import Container
+    from backend.main import app
+    container = Container(Settings(db_path=path))
+    monkeypatch.setitem(app.state._state, "container", container)
+    monkeypatch.setattr(db, "_database", container.database)
+    monkeypatch.setattr(db, "_fernet", None)
+    return container
+
+
 @pytest.fixture
 def tmp_db(monkeypatch, tmp_path):
     """Provide a fresh, initialised temporary SQLite database for each test."""
     db_file = str(tmp_path / "test.db")
     from backend import database as db
-    monkeypatch.setattr(db, "DB_PATH", db_file)
+    use_database(monkeypatch, db_file)
     db.init_db()
     return db_file
 
@@ -58,12 +71,12 @@ def demo_template(tmp_path_factory):
     from backend import database as db
     _preload()
     path = str(tmp_path_factory.mktemp("demo") / "demo.db")
-    previous = db.DB_PATH
+    previous = db._database, db._fernet
     try:
         with freeze_time(FROZEN_NOW), contextlib.redirect_stdout(_io.StringIO()):
             _load_seeder().build(path)
     finally:
-        db.DB_PATH = previous
+        db._database, db._fernet = previous
     return path
 
 
@@ -88,7 +101,7 @@ def demo_db(demo_template, tmp_path, monkeypatch):
     from backend import database as db
     path = str(tmp_path / "demo.db")
     shutil.copy(demo_template, path)
-    monkeypatch.setattr(db, "DB_PATH", path)
+    use_database(monkeypatch, path)
     return path
 
 

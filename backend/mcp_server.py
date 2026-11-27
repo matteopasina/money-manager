@@ -15,6 +15,11 @@ from backend import movement_tools
 from backend import write_tools
 from mcp.server.fastmcp import FastMCP
 
+from backend import database as db
+from backend.config import Settings
+from backend.db.connection import Database
+
+db.configure(Database(Settings.from_env().db_path))
 mcp = FastMCP("money-manager")
 
 

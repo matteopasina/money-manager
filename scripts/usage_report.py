@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from backend import database as db  # noqa: E402
+from backend.db.connection import Database  # noqa: E402
 from backend import usage_tools  # noqa: E402
 
 
@@ -28,9 +29,10 @@ def main() -> None:
     parser.add_argument("--days", type=int, default=90)
     parser.add_argument("--stdout", action="store_true", help="print instead of writing a file")
     args = parser.parse_args()
-    db.DB_PATH = os.environ.get("DB_PATH", str(ROOT / "finances.db"))
-    if not Path(db.DB_PATH).exists():
-        sys.exit(f"No database at {db.DB_PATH}")
+    path = os.environ.get("DB_PATH", str(ROOT / "finances.db"))
+    if not Path(path).exists():
+        sys.exit(f"No database at {path}")
+    db.configure(Database(path))
     db.init_db()  # creates ui_events if the app hasn't been started since the upgrade
     report = usage_tools.summary_markdown(args.days)
     if args.stdout:

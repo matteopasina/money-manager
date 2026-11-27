@@ -179,9 +179,7 @@ def run_sql(inputs: dict[str, Any] | None = None) -> str:
             return json.dumps({"error": f"The {table} table is not accessible"})
 
     try:
-        conn = sqlite3.connect(f"file:{db.DB_PATH}?mode=ro", uri=True)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA query_only = ON")
+        conn = db.current().connect_readonly()
         try:
             cur = conn.execute(query)
             fetched = cur.fetchmany(_SQL_MAX_ROWS + 1)
