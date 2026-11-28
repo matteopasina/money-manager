@@ -3,6 +3,7 @@ costs that belong to them, and the headline highlights."""
 from __future__ import annotations
 
 import re
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from typing import TYPE_CHECKING, Any
 
@@ -49,12 +50,58 @@ def _trip_runs(repo, f: Filters, timeline: HomeTimeline) -> list[tuple[str, str]
     return [(a, b) for a, b, abroad in runs if abroad or _days_between(a, b) >= 1]
 
 
-def _trip_summary(repo, start: str, end: str, timeline: HomeTimeline, *, detail: bool = False) -> dict[str, Any] | None:
+class _Preloaded:
+    """Visits, segments and expenses for every trip, read with a few queries
+    instead of three per trip (D1 counts queries per request, and each result
+    costs conversion time in a Worker). A trip's slice is the same rows, in
+    the same order, that its own range queries return."""
+
+    def __init__(self, repo, runs: list[tuple[str, str]], expenses: list):
+        spans: list[list[str]] = []
+        for a, b in sorted((_shift(a, -1), _shift(b, 1)) for a, b in runs):
+            if spans and a <= spans[-1][1]:
+                spans[-1][1] = max(spans[-1][1], b)
+            else:
+                spans.append([a, b])
+        ranges = [(a, b) for a, b in spans]
+        self.visits = repo.visits_in(ranges) if ranges else []
+        self.segments = repo.segments_in(ranges) if ranges else []
+        self.expenses = expenses
+        self._keys = {"visits": [v["start_date"] for v in self.visits],
+                      "segments": [s["start_date"] for s in self.segments]}
+        order = sorted(range(len(expenses)), key=lambda i: expenses[i]["date"])
+        self._expense_order = order
+        self._expense_keys = [expenses[i]["date"] for i in order]
+
+    def _slice(self, kind: str, start: str, end: str) -> list:
+        keys = self._keys[kind]
+        return getattr(self, kind)[bisect_left(keys, start):bisect_right(keys, end)]
+
+    def visits_between(self, start: str, end: str) -> list:
+        return self._slice("visits", start, end)
+
+    def segments_between(self, start: str, end: str) -> list:
+        return self._slice("segments", start, end)
+
+    def expenses_between(self, start: str, end: str) -> list:
+        """In the full history's order (transactions rowid), like a range query."""
+        lo, hi = bisect_left(self._expense_keys, start), bisect_right(self._expense_keys, end)
+        return [self.expenses[i] for i in sorted(self._expense_order[lo:hi])]
+
+
+def _trip_summary(repo, start: str, end: str, timeline: HomeTimeline, *, detail: bool = False,
+                  pre: _Preloaded | None = None) -> dict[str, Any] | None:
     names = geo.country_names()
     tf = Filters(date_from=start, date_to=end)
-    visits = [v for v in _visits(tf, repo) if not timeline.at_home(v["start_date"], v["lat"], v["lon"])]
     # Outbound/return legs start the day before or end the day after.
     legs = Filters(date_from=_shift(start, -1), date_to=_shift(end, 1))
+    if pre is None:
+        raw_visits, raw_segs, raw_txs = _visits(tf, repo), _segments(legs, repo, area_on="none"), _expenses(tf, repo)
+    else:
+        raw_visits = pre.visits_between(start, end)
+        raw_segs = pre.segments_between(_shift(start, -1), _shift(end, 1))
+        raw_txs = pre.expenses_between(start, end)
+    visits = [v for v in raw_visits if not timeline.at_home(v["start_date"], v["lat"], v["lon"])]
     def near_trip(lat: float, lon: float) -> bool:
         return any(geo.haversine_km(lat, lon, v["lat"], v["lon"]) <= LEG_MATCH_KM for v in visits)
 
@@ -67,7 +114,7 @@ def _trip_summary(repo, start: str, end: str, timeline: HomeTimeline, *, detail:
             return not timeline.at_home(start, s["end_lat"], s["end_lon"]) and near_trip(s["end_lat"], s["end_lon"])
         return not timeline.at_home(end, s["start_lat"], s["start_lon"]) and near_trip(s["start_lat"], s["start_lon"])
 
-    segs = [s for s in _segments(legs, repo, area_on="none") if in_trip(s)]
+    segs = [s for s in raw_segs if in_trip(s)]
     country_secs: dict[str, float] = defaultdict(float)
     city_secs: dict[tuple[str, str], list] = {}
     for v in visits:
@@ -99,7 +146,7 @@ def _trip_summary(repo, start: str, end: str, timeline: HomeTimeline, *, detail:
     km: dict[str, float] = defaultdict(float)
     for s in segs:
         km[s["type"]] += s["distance_m"] / 1000
-    txs = [t for t in _expenses(tf, repo) if t["category"] in TRIP_CATEGORIES]
+    txs = [t for t in raw_txs if t["category"] in TRIP_CATEGORIES]
     by_cat: dict[str, float] = defaultdict(float)
     for t in txs:
         by_cat[t["category"]] += -t["amount"]
@@ -185,14 +232,17 @@ def _fits(kind: str, trip: dict[str, Any]) -> bool:
     return trip["days"] >= 2      # lodging / rental: at least one night away
 
 
-def _assign_travel_costs(repo, all_trips: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+def _assign_travel_costs(repo, all_trips: list[dict[str, Any]], expenses: list | None = None) -> dict[str, list[dict[str, Any]]]:
     """Each flight/hotel/rental purchase goes to at most one trip, by the most
     reliable evidence available: paid during it, names its destination, or
     bought shortly before the next trip that fits (a flight → a trip with a flight)."""
     by_start = sorted(all_trips, key=lambda t: t["start_date"])
     words = {t["id"]: _destination_words(t) for t in by_start}
+    # Each trip's window with the departure/return day (pad 1) or without (pad 0).
+    windows = {pad: [(_shift(t["start_date"], -pad), _shift(t["end_date"], pad), t) for t in by_start] for pad in (0, 1)}
+    patterns: dict[str, re.Pattern] = {}
     out: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for tx in _expenses(Filters(), repo):
+    for tx in (_expenses(Filters(), repo) if expenses is None else expenses):
         kind = _travel_kind(tx["description"], tx["category"])
         if not kind:
             continue
@@ -201,14 +251,16 @@ def _assign_travel_costs(repo, all_trips: list[dict[str, Any]]) -> dict[str, lis
         # Departure and return days included: airport food, the hotel paid on arrival.
         # (Packages excluded: they are paid for the next trip, never for the one just ending.)
         pad = 0 if kind == "package" else 1
-        during = next((t for t in by_start if _shift(t["start_date"], -pad) <= day <= _shift(t["end_date"], pad)), None)
+        during = next((t for a, b, t in windows[pad] if a <= day <= b), None)
         if during:
             target, reason = during, ("pagato durante il viaggio" if t_in(during, day) else
                                       "pagato il giorno della partenza" if day < during["start_date"] else "pagato il giorno del rientro")
         if not target:
+            horizon = _shift(day, 180)
             for t in by_start:
-                if t["start_date"] > day and _days_between(day, t["start_date"]) <= 180:
-                    hit = next((w for w in words[t["id"]] if re.search(rf"\b{re.escape(w)}\b", desc)), None)
+                if day < t["start_date"] <= horizon:
+                    hit = next((w for w in words[t["id"]]
+                                if (patterns.get(w) or patterns.setdefault(w, re.compile(rf"\b{re.escape(w)}\b"))).search(desc)), None)
                     if hit:
                         target, reason = t, f"la descrizione cita {hit.title()}"
                         break
@@ -236,8 +288,10 @@ def _attach_travel(trip: dict[str, Any], costs: list[dict[str, Any]]) -> dict[st
     return trip
 
 
-def _all_trips(repo, timeline: HomeTimeline) -> list[dict[str, Any]]:
-    return [t for a, b in _trip_runs(repo, Filters(), timeline) if (t := _trip_summary(repo, a, b, timeline))]
+def _all_trips(repo, timeline: HomeTimeline, expenses: list | None = None) -> list[dict[str, Any]]:
+    runs = _trip_runs(repo, Filters(), timeline)
+    pre = _Preloaded(repo, runs, _expenses(Filters(), repo) if expenses is None else expenses)
+    return [t for a, b in runs if (t := _trip_summary(repo, a, b, timeline, pre=pre))]
 
 
 def trips(c: Container, f: Filters) -> list[dict[str, Any]]:
@@ -253,8 +307,9 @@ def trips(c: Container, f: Filters) -> list[dict[str, Any]]:
 def _summaries(repo, f: Filters, timeline: HomeTimeline) -> list[dict[str, Any]]:
     """Trips overlapping the period. Travel costs are assigned over the whole
     history, so a flight bought before the period still finds its trip."""
-    all_trips = _all_trips(repo, timeline)
-    costs = _assign_travel_costs(repo, all_trips)
+    expenses = _expenses(Filters(), repo)
+    all_trips = _all_trips(repo, timeline, expenses)
+    costs = _assign_travel_costs(repo, all_trips, expenses)
     return [_attach_travel(t, costs.get(t["id"], [])) for t in all_trips
             if not ((f.date_from and t["end_date"] < f.date_from) or (f.date_to and t["start_date"] > f.date_to))]
 
@@ -266,7 +321,8 @@ def trip_detail(c: Container, start: str, end: str) -> dict[str, Any]:
     t = _trip_summary(repo, start, end, timeline, detail=True)
     if t is None:
         raise InvalidInput("Nessun viaggio in queste date")
-    costs = _assign_travel_costs(repo, _all_trips(repo, timeline))
+    expenses = _expenses(Filters(), repo)
+    costs = _assign_travel_costs(repo, _all_trips(repo, timeline, expenses), expenses)
     return _attach_travel(t, costs.get(t["id"], []))
 
 

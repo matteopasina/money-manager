@@ -58,6 +58,25 @@ class MovementRepository:
             params += list(modes)
         return self._all(f"SELECT * FROM movement_segments WHERE {where}", params)
 
+    def _in_spans(self, select: str, table: str, spans: list[tuple[str, str]]) -> list:
+        """Rows whose start_date falls in any of `spans` (sorted, non-overlapping),
+        in (start_date, rowid) order: the order one range query per span returns.
+        Chunked to stay under D1's 100 bound parameters per statement."""
+        out: list = []
+        for i in range(0, len(spans), 45):
+            chunk = spans[i:i + 45]
+            where = " OR ".join("(start_date >= ? AND start_date <= ?)" for _ in chunk)
+            out += self._all(f"SELECT {select} FROM {table} WHERE {where} ORDER BY start_date, rowid",
+                             [d for span in chunk for d in span])
+        return out
+
+    def visits_in(self, spans: list[tuple[str, str]]) -> list:
+        return self._in_spans("start_date, start_time, end_time, duration_s, lat, lon, semantic_type, country, region, city",
+                              "movement_visits", spans)
+
+    def segments_in(self, spans: list[tuple[str, str]]) -> list:
+        return self._in_spans("*", "movement_segments", spans)
+
     def days(self, date_from=None, date_to=None) -> list:
         where, params = _date_range("date", date_from, date_to)
         return self._all(f"SELECT date, lat, lon, country FROM movement_days WHERE {where} ORDER BY date", params)
