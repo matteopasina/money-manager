@@ -34,13 +34,21 @@ Python 3.14 in Pyodide.
 | Adapters read bytes, so imports need no writable disk | `backend/adapters/base.py` |
 | wrangler project, migrations, build and export scripts | `cloudflare/`, `scripts/build_worker.py`, `scripts/export_d1.py` |
 
-## What is left (needs your account)
+## Deployed (2026-11-28)
 
-1. Create the D1 database and put its id in `cloudflare/wrangler.toml`.
-2. Set the `FERNET_KEY` secret, and the Access team domain and AUD.
-3. Optionally import your data with `scripts/export_d1.py`.
-4. Deploy, then add the new `/connections` URL to the Enable Banking
-   application.
+Live on the account's workers.dev subdomain, behind Cloudflare Access: one
+self-hosted application, only the owner's email, Cloudflare-account login,
+30-day sessions. The D1 database `fuoco` was created and migrated,
+`FERNET_KEY` and `ACCESS_AUD` are set as secrets, and the cron runs every 30
+minutes. Checked: unauthenticated requests redirect to the Access login, and
+after signing in the app loads on the empty database.
+
+## What is left
+
+1. Optionally import your data with `scripts/export_d1.py`.
+2. Add `<origin>/connections` to the Enable Banking application's redirect
+   URLs.
+3. Move to Workers Paid before relying on the heavier pages.
 
 ## Known limits (not fixed, by design or by platform)
 
