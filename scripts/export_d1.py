@@ -11,6 +11,7 @@ it after the import.
 """
 from __future__ import annotations
 
+import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -30,6 +31,14 @@ def _literal(value) -> str:
     return "'" + str(value).replace("'", "''") + "'"
 
 
+def schema_tables() -> list[str]:
+    """The tables D1 has, in migration order (parents before children): legacy
+    local tables are not copied, and rows load in an order D1 accepts even if a
+    local upgrade rebuilt a parent table (which moves it in sqlite_master)."""
+    sql = "\n".join(p.read_text() for p in sorted((ROOT / "cloudflare" / "migrations").glob("*.sql")))
+    return re.findall(r"CREATE TABLE IF NOT EXISTS (\w+)", sql)
+
+
 def tables(conn: sqlite3.Connection) -> list[str]:
     """User tables in creation order (parents before the tables that reference them)."""
     return [r[0] for r in conn.execute(
@@ -40,7 +49,13 @@ def tables(conn: sqlite3.Connection) -> list[str]:
 def dump(source: str) -> list[str]:
     conn = sqlite3.connect(f"file:{source}?mode=ro", uri=True)
     lines = ["PRAGMA defer_foreign_keys = true;"]
-    for table in tables(conn):
+    wanted = schema_tables()
+    present = tables(conn)
+    for table in present:
+        if table not in wanted:
+            skipped = conn.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
+            print(f"skipped legacy table {table} ({skipped} rows): not in the D1 schema", file=sys.stderr)
+    for table in (t for t in wanted if t in present):
         cur = conn.execute(f'SELECT * FROM "{table}"')
         columns = ", ".join(f'"{d[0]}"' for d in cur.description)
         for row in cur:

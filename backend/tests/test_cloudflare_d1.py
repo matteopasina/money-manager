@@ -115,3 +115,31 @@ def test_bulk_inserts_are_packed_into_multi_row_statements(tmp_path):
         assert conn.execute("SELECT a FROM p WHERE k = 'n39'").fetchone()[0] == 39
     assert multi_row("UPDATE p SET a = ? WHERE k = ?", [(1, "x")]) is None
     assert multi_row("INSERT INTO p (k) SELECT ?", [("x",)]) is None
+
+
+def test_export_loads_parents_first_and_skips_legacy_tables(demo_template, tmp_path):
+    """A local upgrade that rebuilt `accounts` moves it after its children in
+    sqlite_master; the dump must still load with foreign keys checked per row."""
+    import importlib.util
+    import shutil
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    spec = importlib.util.spec_from_file_location("export_d1", root / "scripts" / "export_d1.py")
+    export = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(export)
+    source = tmp_path / "legacy.db"
+    shutil.copy(demo_template, source)
+    conn = sqlite3.connect(source)
+    sql = conn.execute("SELECT sql FROM sqlite_master WHERE name = 'accounts'").fetchone()[0]
+    conn.executescript(f"""PRAGMA foreign_keys = OFF;
+        ALTER TABLE accounts RENAME TO accounts_old; {sql};
+        INSERT INTO accounts SELECT * FROM accounts_old; DROP TABLE accounts_old;
+        CREATE TABLE snapshots (x); INSERT INTO snapshots VALUES (1);""")
+    conn.close()
+    target = sqlite3.connect(tmp_path / "d1.db", isolation_level=None)
+    target.executescript((root / "cloudflare" / "migrations" / "0001_init.sql").read_text())
+    target.execute("PRAGMA foreign_keys = ON")
+    for line in export.dump(str(source))[1:]:
+        target.execute(line)
+    assert "snapshots" not in {r[0] for r in target.execute("SELECT name FROM sqlite_master")}
+    assert target.execute("SELECT COUNT(*) FROM transactions").fetchone()[0] > 0
