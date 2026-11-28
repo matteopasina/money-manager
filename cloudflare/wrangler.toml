@@ -9,8 +9,10 @@ compatibility_flags = ["python_workers"]
 
 [vars]
 TIMEZONE = "Europe/Rome"        # "today" for budgets, reviews and syncs (Workers run in UTC)
-# ACCESS_TEAM_DOMAIN and ACCESS_AUD: set as vars once Cloudflare Access protects the app.
-# Without them every /api request is refused (403).
+# Cloudflare Access application "Fuoco" (only the account owner's email may sign in).
+# The Worker verifies its token on every /api request; without ACCESS_TEAM_DOMAIN and the
+# ACCESS_AUD secret (wrangler secret put ACCESS_AUD: the application's AUD tag) it refuses them all (403).
+ACCESS_TEAM_DOMAIN = "<team>.cloudflareaccess.com"
 
 [[d1_databases]]
 binding = "DB"

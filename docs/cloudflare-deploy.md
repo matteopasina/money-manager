@@ -87,13 +87,15 @@ The app has no login of its own. The Worker refuses every `/api` request
    for the Worker's hostname. Use a custom domain or `fuoco.<you>.workers.dev`,
    and turn on Access for workers.dev in the Worker's settings.
 2. Allow only your own email (one-time PIN or your identity provider).
-3. Copy the application's **AUD tag** and your **team domain**
-   (`<team>.cloudflareaccess.com`) into `wrangler.toml` under `[vars]`:
+3. Put your **team domain** (`<team>.cloudflareaccess.com`) in `wrangler.toml`
+   under `[vars]` as `ACCESS_TEAM_DOMAIN`. Store the application's **AUD tag**
+   as a secret, so it stays out of git (gitleaks flags it as high-entropy):
+   `npx wrangler secret put ACCESS_AUD`.
 
-   ```toml
-   ACCESS_TEAM_DOMAIN = "<team>.cloudflareaccess.com"
-   ACCESS_AUD = "<aud tag>"
-   ```
+The same setup from the CLI, as done for the first deploy on 2026-11-28: run
+`cf zero-trust access applications create` with a `self_hosted` application
+for the workers.dev hostname, the account's "Cloudflare" login method, and one
+allow policy that includes only your email.
 
 The Worker checks the `Cf-Access-Jwt-Assertion` token on every API request:
 signature, audience, issuer and expiry. That is a second check, behind the
