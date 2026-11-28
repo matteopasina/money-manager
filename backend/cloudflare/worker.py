@@ -60,28 +60,37 @@ def _env(env: Any, name: str, default: str = "") -> str:
     return default if value is None else str(value)
 
 
+def _js(value: dict) -> Any:  # pragma: no cover - Worker only
+    from js import Object
+    from pyodide.ffi import to_js
+    return to_js(value, dict_converter=Object.fromEntries)
+
+
+def build_http() -> Any:  # pragma: no cover - runs only inside a Worker (checked in wrangler dev)
+    from js import AbortSignal, fetch
+    from pyodide.ffi import run_sync
+
+    from backend.cloudflare.fetch import FetchHttpClient
+    return FetchHttpClient(fetch, run_sync, _js, timeout_signal=lambda seconds: AbortSignal.timeout(int(seconds * 1000)))
+
+
 def build_container(env: Any) -> Container:  # pragma: no cover - runs only inside a Worker (checked in wrangler dev)
     """The real Workers adapters (imports that exist only inside a Worker)."""
-    from js import AbortSignal, Object, fetch
-    from pyodide.ffi import run_sync, to_js
+    from pyodide.ffi import run_sync
 
     from backend.cloudflare.binance_rest import BinanceRestClient
     from backend.cloudflare.d1 import D1Database
-    from backend.cloudflare.fetch import FetchHttpClient
     from backend.cloudflare.llm import HttpLlmClient
     from backend.security.secrets import FernetSecretStore
-
-    def js(value: dict) -> Any:
-        return to_js(value, dict_converter=Object.fromEntries)
 
     key = _env(env, "FERNET_KEY")
     if not key:
         raise RuntimeError("Set the FERNET_KEY secret (wrangler secret put FERNET_KEY)")
-    http = FetchHttpClient(fetch, run_sync, js, timeout_signal=lambda seconds: AbortSignal.timeout(int(seconds * 1000)))
+    http = _state.get("http") or build_http()
     clock = ZonedClock(_env(env, "TIMEZONE", "UTC"))
     container = Container(
         Settings(db_path=":d1:"), clock=clock, secrets=FernetSecretStore.from_key(key), http=http,
-        database=D1Database(env.DB, run_sync, raw_options=js({"columnNames": True})),
+        database=D1Database(env.DB, run_sync, raw_options=_js({"columnNames": True})),
         llm=HttpLlmClient(http), binance_client=lambda k, s: BinanceRestClient(http, clock, k, s),
         sync_scheduler=CronSyncScheduler())
     container.init_db()   # seeds defaults (INSERT OR IGNORE); the schema comes from migrations
@@ -92,10 +101,20 @@ def build_container(env: Any) -> Container:  # pragma: no cover - runs only insi
 def container_for(env: Any) -> Container:
     if "container" not in _state:
         _state["container"] = build_container(env)
-        team, aud = _env(env, "ACCESS_TEAM_DOMAIN"), _env(env, "ACCESS_AUD")
-        _state["access"] = AccessVerifier(_state["container"].http, team, aud) if team and aud else None
-        _state["open"] = _env(env, "ALLOW_UNAUTHENTICATED").lower() == "true"
     return _state["container"]
+
+
+def _access(env: Any) -> None:
+    """Read the Access settings once per isolate, before anything touches D1."""
+    if "open" in _state:
+        return
+    team, aud = _env(env, "ACCESS_TEAM_DOMAIN"), _env(env, "ACCESS_AUD")
+    if team and aud:
+        _state["http"] = _state.get("http") or build_http()
+        _state["access"] = AccessVerifier(_state["http"], team, aud)
+    else:
+        _state["access"] = None
+    _state["open"] = _env(env, "ALLOW_UNAUTHENTICATED").lower() == "true"
 
 
 def authorised(request: Request) -> bool:
@@ -107,9 +126,11 @@ def authorised(request: Request) -> bool:
 
 @app.middleware("http")
 async def bind_worker_env(request: Request, call_next):
-    app.state.container = container_for(request.scope.get("env"))
+    env = request.scope.get("env")
+    _access(env)
     if request.url.path.startswith("/api") and not authorised(request):
         return JSONResponse({"detail": "Cloudflare Access is required"}, status_code=403)
+    app.state.container = container_for(env)
     return await call_next(request)
 
 
