@@ -124,6 +124,26 @@ DEFAULT_RULES: list[tuple[str, str, str, int]] = [
 ]
 
 
+def seed_version() -> str:
+    """Changes whenever the defaults below change."""
+    import hashlib
+    import json
+    data = json.dumps([FUEL_PRICES, DEFAULT_CATEGORIES, sorted(DEFAULT_SETTINGS.items())], default=str)
+    return hashlib.sha256(data.encode()).hexdigest()[:16]
+
+
+SEED_MARKER = "_seed_version"
+
+
+def seed_is_current(conn: sqlite3.Connection) -> bool:
+    row = conn.execute("SELECT value FROM app_settings WHERE key = ?", (SEED_MARKER,)).fetchone()
+    return row is not None and row[0] == seed_version()
+
+
+def mark_seeded(conn: sqlite3.Connection) -> None:
+    conn.execute("INSERT OR REPLACE INTO app_settings (key, value) VALUES (?, ?)", (SEED_MARKER, seed_version()))
+
+
 def seed(conn: sqlite3.Connection) -> None:
     conn.executemany("INSERT OR IGNORE INTO fuel_prices (month, eur_per_litre) VALUES (?, ?)", FUEL_PRICES)
     conn.executemany(

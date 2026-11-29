@@ -203,3 +203,41 @@ def test_zoned_clock_gives_the_local_day():
     assert clock.now().tzinfo is UTC
     assert clock.local_now().tzinfo is None
     assert clock.today() == clock.local_now().date()
+
+
+def test_enable_banking_token_is_reused_until_near_expiry(tmp_db, monkeypatch):
+    from datetime import timedelta
+
+    import dbhelpers as db
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    pem = rsa.generate_private_key(public_exponent=65537, key_size=2048).private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+    db.set_setting("enablebanking_application_id", "test-app")
+    db.set_setting("enablebanking_private_key", pem)
+    c = db.container()
+    now = [datetime(2026, 11, 15, 12, tzinfo=UTC)]
+    monkeypatch.setattr(c.clock, "now", lambda: now[0])
+    signed = []
+    real_encode = jwt.encode
+    monkeypatch.setattr(jwt, "encode", lambda *a, **k: signed.append(1) or real_encode(*a, **k))
+    client = c.banks["bbva"].client
+    first = client.headers()
+    assert client.headers() == first and len(signed) == 1
+    now[0] += timedelta(minutes=56)                     # within 5 minutes of expiry: sign again
+    assert client.headers() != first and len(signed) == 2
+    db.set_setting("enablebanking_application_id", "other-app")
+    client.headers()
+    assert len(signed) == 3                             # new credentials, new token
+
+
+def test_seed_marker_skips_reseeding_and_stays_out_of_settings(tmp_db):
+    import dbhelpers as db
+
+    from backend.db.seed import mark_seeded, seed_is_current
+    c = db.container()
+    with c.database.connect() as conn:
+        assert not seed_is_current(conn)
+        mark_seeded(conn)
+        assert seed_is_current(conn)
+    assert "_seed_version" not in c.app_settings.stored()

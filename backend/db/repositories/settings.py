@@ -28,9 +28,11 @@ class SettingsRepository:
         return _SET, [(key, value)]
 
     def stored(self) -> dict[str, str]:
-        """Raw stored values (secrets still encrypted) — callers must mask them."""
+        """Raw stored values (secrets still encrypted) — callers must mask them.
+        Internal keys (leading "_", e.g. the seed marker) are not settings."""
         with self.db.connect() as conn:
-            return {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM app_settings")}
+            return {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM app_settings")
+                    if not r["key"].startswith("_")}
 
     def base_currency(self) -> str:
         return self.get("base_currency", "EUR")

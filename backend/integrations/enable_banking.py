@@ -13,6 +13,7 @@ the frontend exchanges. Then sync on demand or let the scheduler do it.
 """
 from __future__ import annotations
 
+import hashlib
 import logging
 import time
 from dataclasses import dataclass
@@ -71,19 +72,26 @@ _UNREACHABLE = "Enable Banking is temporarily unreachable. Try again shortly."
 class EnableBankingClient:
     def __init__(self, c: Container):
         self.c = c
+        self._token: tuple[str, str, int] | None = None   # (credentials fingerprint, JWT, expiry)
 
     def headers(self) -> dict:
-        """Authorization: a short-lived RS256 JWT signed with the application key."""
+        """Authorization: a short-lived RS256 JWT signed with the application key.
+        A token is reused until 5 minutes before it expires: RSA signing is the
+        costliest step of a bank call inside a Worker."""
         app_id = self.c.app_settings.get("enablebanking_application_id", "").strip()
         private_key = self.c.app_settings.get("enablebanking_private_key", "").strip()
         if not app_id or not private_key:
             raise IntegrationError(400, "Set Enable Banking Application ID and Private Key first")
         now = int(self.c.clock.now().timestamp())
+        fingerprint = hashlib.sha256(f"{app_id}\n{private_key}".encode()).hexdigest()
+        if self._token and self._token[0] == fingerprint and now < self._token[2] - 300:
+            return {"Authorization": f"Bearer {self._token[1]}", "Content-Type": "application/json"}
         try:
             token = jwt.encode({"iss": "enablebanking.com", "aud": "api.enablebanking.com", "iat": now, "exp": now + 3600},
                                private_key, algorithm="RS256", headers={"kid": app_id})
         except Exception as e:
             raise IntegrationError(400, f"Could not sign Enable Banking JWT — check the private key format: {e}") from e
+        self._token = (fingerprint, token, now + 3600)
         return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
     def get(self, path: str, params: dict | None = None):

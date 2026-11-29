@@ -25,6 +25,7 @@ from backend.app import create_app
 from backend.cloudflare.access import AccessVerifier
 from backend.config import Settings
 from backend.container import Container
+from backend.db.seed import mark_seeded, seed_is_current
 from backend.services import usage as usage_service
 
 app = create_app()
@@ -93,7 +94,14 @@ def build_container(env: Any) -> Container:  # pragma: no cover - runs only insi
         database=D1Database(env.DB, run_sync, raw_options=_js({"columnNames": True})),
         llm=HttpLlmClient(http), binance_client=lambda k, s: BinanceRestClient(http, clock, k, s),
         sync_scheduler=CronSyncScheduler())
-    container.init_db()   # seeds defaults (INSERT OR IGNORE); the schema comes from migrations
+    # Defaults are seeded once per version of them, not on every cold start
+    # (the schema itself comes from wrangler migrations).
+    with container.database.connect() as conn:
+        current = seed_is_current(conn)
+    if not current:
+        container.init_db()
+        with container.database.connect() as conn:
+            mark_seeded(conn)
     usage_service.purge_old(container)
     return container
 
