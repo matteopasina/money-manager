@@ -15,6 +15,8 @@ import threading
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
+from backend.errors import NotFound
+
 if TYPE_CHECKING:
     from backend.container import Container
     from backend.integrations.base import Integration
@@ -47,19 +49,29 @@ class SyncService:
     def record(self, integration_id: str, status: str, message: str) -> None:
         self.c.sync_log.record(integration_id, status, message, self.c.clock.now().isoformat())
 
-    def run_all(self, force: bool = False) -> list[dict]:
-        """Sync every configured integration that is due (or all, when forced)."""
+    def run_all(self, force: bool = False, *, only: str | None = None, limit: int | None = None) -> list[dict]:
+        """Sync every configured integration that is due (or all, when forced).
+        `only` syncs one integration; `limit` stops after that many actual syncs
+        (the Worker's cron does one per run, to stay within one request's CPU)."""
         enabled = self.enabled()
-        results = []
+        results: list[dict] = []
+        if only is not None and only not in {i.id for i in self.integrations}:
+            raise NotFound(f"Unknown integration: {only}")
+        ran = 0
         with self._lock:
             for integration in self.integrations:
                 iid, name = integration.id, integration.name
+                if only is not None and iid != only:
+                    continue
+                if limit is not None and ran >= limit:
+                    break
                 if not integration.is_configured():
                     results.append({"id": iid, "name": name, "result": "not_configured"})
                     continue
                 if not force and (not enabled or not self.is_due(iid)):
                     results.append({"id": iid, "name": name, "result": "up_to_date"})
                     continue
+                ran += 1
                 try:
                     message = integration.sync()
                     self.record(iid, "success", message)

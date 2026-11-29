@@ -159,5 +159,6 @@ async def bind_worker_env(request: Request, call_next):
 
 
 def run_scheduled(env: Any) -> None:
-    """Cron Trigger: the same auto-sync the local thread runs every 30 minutes."""
-    container_for(env).sync.run_all()
+    """Cron Trigger every 30 minutes: the first due integration (in the
+    usual order), one per run; with a 24 h interval all of them stay current."""
+    container_for(env).sync.run_all(limit=1)   # one sync per run: each run has its own CPU allowance

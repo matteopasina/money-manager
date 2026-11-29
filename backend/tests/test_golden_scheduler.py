@@ -131,3 +131,35 @@ def test_scheduler_stops_during_startup_delay():
     scheduler.stop()
     scheduler._thread.join(5)
     assert not scheduler._thread.is_alive() and called == []
+
+
+def test_run_now_one_integration_at_a_time_matches_all_at_once(api, demo_db, fake_web, fake_binance,
+                                                              test_private_key):
+    """The app's Sync now calls run-now once per integration; together the calls
+    give the same results and sync log as the all-at-once run snapshot."""
+    import json
+
+    from conftest import SNAPSHOT_DIR
+    expected = json.loads((SNAPSHOT_DIR / "scheduler" / "run_now_mixed.json").read_text())
+    configure_everything(api, test_private_key)
+    answer_everything(fake_web, bbva_transactions_fail=True, binance_fail=True)
+    results, last = [], None
+    for integration in ["ib", "binance", "revolut", "bbva", "msft"]:
+        last = api.post(f"/api/sync/run-now?integration={integration}").json()
+        results += last["results"]
+    assert json.loads(json.dumps(results)) == expected["run"]["results"]
+    assert {k: v for k, v in last.items() if k != "results"} == {k: v for k, v in expected["run"].items() if k != "results"}
+    assert sync_log(demo_db) == expected["sync_log"]
+    assert api.post("/api/sync/run-now?integration=nope").status_code == 404
+
+
+def test_cron_limit_syncs_one_due_integration_per_run(api, demo_db, fake_web, fake_binance, test_private_key):
+    import dbhelpers as db
+    sync = db.container().sync
+    configure_everything(api, test_private_key)
+    answer_everything(fake_web)
+    order = []
+    for _ in range(6):
+        ran = [r["id"] for r in sync.run_all(limit=1) if r["result"] in ("success", "error")]
+        order.append(ran)
+    assert order == [["ib"], ["binance"], ["revolut"], ["bbva"], ["msft"], []]

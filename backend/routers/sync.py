@@ -24,9 +24,11 @@ def get_status(c: Ctr):
 
 
 @router.post("/run-now")
-def run_now(c: Ctr):
-    """Force-sync all configured integrations, bypassing the interval cache."""
-    results = c.sync.run_all(force=True)
+def run_now(c: Ctr, integration: str | None = None):
+    """Force-sync all configured integrations (or just `integration`), bypassing
+    the interval cache. The app syncs one integration per request, so each one
+    gets a request's full CPU allowance on Cloudflare."""
+    results = c.sync.run_all(force=True, only=integration)
     return {**c.sync.status(), "results": results}
 
 

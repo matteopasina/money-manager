@@ -54,6 +54,23 @@ describe('Connections', () => {
     expect(api.settings.set).not.toHaveBeenCalledWith('enablebanking_private_key', '__secret__')
   })
 
+  it('syncs one integration per request and reports each failure', async () => {
+    const integration = (id: string, configured: boolean) => ({
+      id, name: id.toUpperCase(), configured, last_status: null, last_message: null,
+      last_run_at: null, last_success_at: null, due: configured,
+    })
+    vi.mocked(api.sync.status).mockResolvedValue({ enabled: true, interval_hours: 24, integrations: [
+      integration('ib', true), integration('binance', false), integration('bbva', true)] })
+    vi.mocked(api.sync.runNow)
+      .mockResolvedValueOnce({ enabled: true, interval_hours: 24, integrations: [],
+                               results: [{ id: 'ib', name: 'IB', result: 'success', message: 'ok' }] })
+      .mockRejectedValueOnce(new Error('503 Service Unavailable'))
+    render(<Connections />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Sincronizza ora' }))
+    expect(await screen.findByText('Sync finished: 1 ok, 1 failed — see status below.')).toBeInTheDocument()
+    expect(vi.mocked(api.sync.runNow).mock.calls).toEqual([['ib'], ['bbva']])
+  })
+
   it('exchanges the bank callback once under StrictMode, after settings load', async () => {
     window.history.replaceState(null, '', '/connections?code=single-use&state=bbva')
     vi.mocked(api.bbva.exchangeCode).mockResolvedValue({ session_id: 'new-session', accounts: [] })

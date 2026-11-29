@@ -238,7 +238,8 @@ export const api = {
   // Automatic sync (scheduler status + controls)
   sync: {
     status: () => request<SyncStatus>('/sync/status'),
-    runNow: () => request<SyncStatus>('/sync/run-now', { method: 'POST' }),
+    runNow: (integration?: string) =>
+      request<SyncStatus>(`/sync/run-now${integration ? `?integration=${encodeURIComponent(integration)}` : ''}`, { method: 'POST' }),
     updateSettings: (enabled: boolean, intervalHours: number) =>
       request<void>('/sync/settings', {
         method: 'PUT', body: JSON.stringify({ enabled, interval_hours: intervalHours }),
