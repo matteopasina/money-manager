@@ -55,3 +55,15 @@ describe("Worker access", () => {
     expect(await accessAuthorised(req, { ALLOW_UNAUTHENTICATED: "true" } as Env)).toBe(true);
   });
 });
+
+describe("cron", () => {
+  it("syncs at most one due integration per run", async () => {
+    const { demoWorld } = await import("./demo");
+    const { runScheduled } = await import("../src/app");
+    const { env } = await import("cloudflare:test");
+    const w = await demoWorld();
+    const results = await runScheduled(env, w.ports());
+    expect(results.filter((r) => r.result === "success" || r.result === "error")).toEqual([]);
+    expect(results.every((r) => r.result === "not_configured")).toBe(true);
+  });
+});

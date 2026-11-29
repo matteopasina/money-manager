@@ -84,6 +84,19 @@ No pandas/numpy: aggregate in SQL or plain Python.
 
 **To add an integration**: implement the `Integration` protocol (`id`, `name`, `is_configured()`, `sync() -> str`) in `backend/integrations/`, using `c.http` for network calls and `c.clock` for time and raising `IntegrationError`; build it in `Container.__init__` and add it to the `SyncService([...])` list there (that list is the auto-sync order); add a thin router for its connect/status endpoints. Another Enable Banking bank is just a new `Bank(...)` in `integrations/enable_banking.py` plus an entry in `routers/enable_banking.routers`. Network tests use the `fake_web` fixture (`conftest.py`), never real HTTP.
 
+## Cloudflare (TypeScript Worker + D1)
+
+`worker-ts/` is the backend ported to TypeScript (Hono + D1), at parity with the
+Python backend: every golden snapshot passes against it (`make ts-test`), and it
+is about 4× faster per request. Plan, results, differences and cutover:
+`docs/refactor/typescript-port.md`.
+- A change to backend behaviour must land in both backends, with the snapshot test proving it.
+  `src/py.ts` keeps the Python semantics the snapshots depend on (float `sum`, `round`, regex `\b`, 422 bodies).
+- Defaults, the usage catalog and the chat tool schemas are generated from Python
+  (`scripts/export_ts_seed.py`); `test_ts_generated.py` fails when they are stale.
+- `worker-ts/wrangler.toml` and `.dev.vars` are gitignored like the Python Worker's;
+  the test fixture (`worker-ts/test/fixtures/`) is generated and gitignored.
+
 ## Cloudflare (Python Worker + D1)
 
 The same backend also runs as a Cloudflare Python Worker on D1. Steps:
