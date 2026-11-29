@@ -9,4 +9,6 @@ _Http = asgi.entrypoint(app)
 
 class Default(_Http):
     async def scheduled(self, controller, env, ctx):
-        run_scheduled(env)
+        # The bindings and secrets are on self.env; the `env` argument did not
+        # carry the secrets in production (FERNET_KEY missing, 2026-11-29).
+        run_scheduled(self.env)
