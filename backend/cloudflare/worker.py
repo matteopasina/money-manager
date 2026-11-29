@@ -75,6 +75,22 @@ def build_http() -> Any:  # pragma: no cover - runs only inside a Worker (checke
     return FetchHttpClient(fetch, run_sync, _js, timeout_signal=lambda seconds: AbortSignal.timeout(int(seconds * 1000)))
 
 
+def build_rs256() -> Any:  # pragma: no cover - runs only inside a Worker (checked in wrangler dev)
+    from js import Uint8Array, crypto
+    from pyodide.ffi import run_sync, to_js
+
+    from backend.cloudflare.webcrypto import WebCryptoRs256
+    algorithm = _js({"name": "RSASSA-PKCS1-v1_5", "hash": "SHA-256"})
+
+    def import_key(der: bytes) -> Any:
+        return run_sync(crypto.subtle.importKey("pkcs8", to_js(der), algorithm, False, to_js(["sign"])))
+
+    def sign(key: Any, data: bytes) -> bytes:
+        return bytes(Uint8Array.new(run_sync(crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, to_js(data)))).to_bytes())
+
+    return WebCryptoRs256(import_key, sign)
+
+
 def build_container(env: Any) -> Container:  # pragma: no cover - runs only inside a Worker (checked in wrangler dev)
     """The real Workers adapters (imports that exist only inside a Worker)."""
     from pyodide.ffi import run_sync
@@ -93,7 +109,7 @@ def build_container(env: Any) -> Container:  # pragma: no cover - runs only insi
         Settings(db_path=":d1:"), clock=clock, secrets=FernetSecretStore.from_key(key), http=http,
         database=D1Database(env.DB, run_sync, raw_options=_js({"columnNames": True})),
         llm=HttpLlmClient(http), binance_client=lambda k, s: BinanceRestClient(http, clock, k, s),
-        sync_scheduler=CronSyncScheduler())
+        sync_scheduler=CronSyncScheduler(), rs256=build_rs256())
     # Defaults are seeded once per version of them, not on every cold start
     # (the schema itself comes from wrangler migrations).
     with container.database.connect() as conn:

@@ -13,8 +13,8 @@ from backend.db.repositories.settings import FxRepository, SettingsRepository, S
 from backend.db.repositories.transactions import TransactionRepository
 from backend.db.repositories.usage import UsageRepository
 from backend.db.seed import seed
-from backend.infra import LiteLlmClient, LocalHttpClient, SystemClock, ThreadSyncScheduler, python_binance_client
-from backend.ports import BinanceClientFactory, Clock, HttpClient, LlmClient, SyncScheduler
+from backend.infra import LiteLlmClient, LocalHttpClient, SystemClock, ThreadSyncScheduler, pyjwt_rs256, python_binance_client
+from backend.ports import BinanceClientFactory, Clock, HttpClient, LlmClient, Rs256Signer, SyncScheduler
 from backend.security.secrets import FernetSecretStore, SecretStore
 
 
@@ -24,13 +24,15 @@ class Container:
 
     def __init__(self, settings: Settings, *, clock: Clock | None = None, secrets: SecretStore | None = None,
                  http: HttpClient | None = None, database: Database | None = None, llm: LlmClient | None = None,
-                 binance_client: BinanceClientFactory | None = None, sync_scheduler: SyncScheduler | None = None):
+                 binance_client: BinanceClientFactory | None = None, sync_scheduler: SyncScheduler | None = None,
+                 rs256: Rs256Signer | None = None):
         self.settings = settings
         self.clock = clock or SystemClock()
         self.http = http or LocalHttpClient()
         self.secrets = secrets or FernetSecretStore(settings.key_path)
         self.llm = llm or LiteLlmClient()
         self.binance_client = binance_client or python_binance_client
+        self.rs256 = rs256 or pyjwt_rs256
         self.database = db = database or Database(settings.db_path)
         self.accounts = AccountRepository(db)
         self.balances = BalanceRepository(db)

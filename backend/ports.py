@@ -91,6 +91,10 @@ class BinanceClient(Protocol):
 
 BinanceClientFactory = Callable[[str, str], BinanceClient]
 
+# (payload, PEM private key, key id) → compact RS256 JWT: PyJWT locally,
+# WebCrypto on Workers (RSA in WebAssembly costs ~1 s of CPU per signature).
+Rs256Signer = Callable[[dict, str, str], str]
+
 
 class ResourceLoader(Protocol):
     """Static data files (backend/geodata/): files today, bundled assets or KV later."""

@@ -20,8 +20,6 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
-import jwt
-
 from backend.categoriser import categorise
 from backend.errors import IntegrationError
 from backend.integrations.base import account_or_error, account_setting, int_setting, run_steps, to_base
@@ -87,8 +85,8 @@ class EnableBankingClient:
         if self._token and self._token[0] == fingerprint and now < self._token[2] - 300:
             return {"Authorization": f"Bearer {self._token[1]}", "Content-Type": "application/json"}
         try:
-            token = jwt.encode({"iss": "enablebanking.com", "aud": "api.enablebanking.com", "iat": now, "exp": now + 3600},
-                               private_key, algorithm="RS256", headers={"kid": app_id})
+            token = self.c.rs256({"iss": "enablebanking.com", "aud": "api.enablebanking.com", "iat": now, "exp": now + 3600},
+                                 private_key, app_id)
         except Exception as e:
             raise IntegrationError(400, f"Could not sign Enable Banking JWT — check the private key format: {e}") from e
         self._token = (fingerprint, token, now + 3600)

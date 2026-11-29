@@ -241,3 +241,29 @@ def test_seed_marker_skips_reseeding_and_stays_out_of_settings(tmp_db):
         mark_seeded(conn)
         assert seed_is_current(conn)
     assert "_seed_version" not in c.app_settings.stored()
+
+
+@pytest.mark.parametrize("pem_format", ["PKCS8", "TraditionalOpenSSL"])
+def test_webcrypto_rs256_tokens_verify_like_pyjwt(pem_format):
+    """The Worker's signer (crypto.subtle stood in by `cryptography`) yields a
+    standard RS256 JWT that verifies with the public key."""
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import padding, rsa
+
+    from backend.cloudflare.webcrypto import WebCryptoRs256
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    pem = key.private_bytes(serialization.Encoding.PEM, getattr(serialization.PrivateFormat, pem_format),
+                            serialization.NoEncryption()).decode()
+    imported = []
+
+    def import_key(der):            # what crypto.subtle.importKey("pkcs8", ...) accepts
+        imported.append(der)
+        return serialization.load_der_private_key(der, password=None)
+
+    signer = WebCryptoRs256(import_key, lambda k, data: k.sign(data, padding.PKCS1v15(), hashes.SHA256()))
+    payload = {"iss": "enablebanking.com", "aud": "api.enablebanking.com", "iat": 1700000000, "exp": 4102444800}
+    token = signer(payload, pem, "test-app")
+    claims = jwt.decode(token, key.public_key(), algorithms=["RS256"], audience="api.enablebanking.com")
+    assert claims == payload and jwt.get_unverified_header(token)["kid"] == "test-app"
+    signer(payload, pem, "test-app")
+    assert len(imported) == 1      # the imported key is reused

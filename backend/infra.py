@@ -97,6 +97,11 @@ class LiteLlmClient:
         return litellm.completion(**kwargs)
 
 
+def pyjwt_rs256(payload: dict, private_key: str, kid: str) -> str:
+    import jwt
+    return jwt.encode(payload, private_key, algorithm="RS256", headers={"kid": kid})
+
+
 def python_binance_client(key: str, secret: str):
     from binance.client import Client
     return Client(key, secret)
