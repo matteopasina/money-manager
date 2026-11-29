@@ -6,11 +6,16 @@ plain Python fakes."""
 from __future__ import annotations
 
 import json as jsonlib
+import sys
 from collections.abc import Callable
 from typing import Any
 from urllib.parse import urlencode
 
 from backend.ports import HttpStatusError, TransportError
+
+# What urllib sends locally. Workers' fetch sends no User-Agent, and some APIs
+# refuse such requests (IB's Flex service answered 403).
+DEFAULT_USER_AGENT = f"Python-urllib/{sys.version_info.major}.{sys.version_info.minor}"
 
 
 class FetchResponse:
@@ -42,7 +47,10 @@ class FetchHttpClient:
         self._timeout_signal = timeout_signal
 
     def _request(self, method: str, url: str, *, headers: dict | None, body: str | None, timeout: float) -> FetchResponse:
-        init: dict[str, Any] = {"method": method, "headers": self._to_js(dict(headers or {}))}
+        headers = dict(headers or {})
+        if not any(k.lower() == "user-agent" for k in headers):
+            headers["User-Agent"] = DEFAULT_USER_AGENT
+        init: dict[str, Any] = {"method": method, "headers": self._to_js(headers)}
         if body is not None:
             init["body"] = body
         if self._timeout_signal is not None:

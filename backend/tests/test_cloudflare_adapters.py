@@ -43,7 +43,11 @@ def test_fetch_client_get_post_read():
     http = FetchHttpClient(fetch, lambda value: value, timeout_signal=lambda s: f"abort after {s}s")
     r = http.get("https://example.test/a?x=1", headers={"H": "v"}, params={"b": "2 3"})
     assert r.is_success and r.json()["url"] == "https://example.test/a?x=1&b=2+3"
-    assert calls[-1][1] == {"method": "GET", "headers": {"H": "v"}, "signal": "abort after 15s"}
+    from backend.cloudflare.fetch import DEFAULT_USER_AGENT
+    assert calls[-1][1] == {"method": "GET", "headers": {"H": "v", "User-Agent": DEFAULT_USER_AGENT},
+                            "signal": "abort after 15s"}
+    http.get("https://example.test/a", headers={"user-agent": "Mozilla/5.0"})
+    assert calls[-1][1]["headers"] == {"user-agent": "Mozilla/5.0"}       # an explicit one is kept
     http.post("https://example.test/p", json={"k": 1}, timeout=5)
     assert calls[-1][1]["body"] == '{"k": 1}' and calls[-1][1]["headers"]["Content-Type"] == "application/json"
     assert http.read("https://example.test/r") .startswith(b'{"ok"')
