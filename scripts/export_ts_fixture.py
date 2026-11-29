@@ -41,6 +41,45 @@ def _sequences(path: str) -> list[str]:
     return out + [f"INSERT INTO sqlite_sequence (name, seq) VALUES ('{name}', {int(seq)})" for name, seq in rows]
 
 
+def _b64(data: bytes) -> str:
+    import base64
+    return base64.b64encode(data).decode()
+
+
+def _geodata() -> dict:
+    """The public offline datasets (Natural Earth, GeoNames), for the Worker's ResourceLoader."""
+    folder = ROOT / "backend" / "geodata"
+    return {name: _b64((folder / name).read_bytes()) for name in ("cities15000.tsv.gz", "countries.geojson")}
+
+
+def _import_files() -> dict:
+    """The invented sample files of test_golden_importers, byte for byte."""
+    sys.path.insert(0, str(ROOT / "backend" / "tests"))
+    import test_golden_importers as t
+    files = {name: {"filename": t._content(name)[0], "data": _b64(t._content(name)[1])} for name in t.FILES}
+    files["_bbva_without_header"] = {"filename": "bbva.xlsx", "data": _b64(t._xlsx([["nothing"], ["here"]]))}
+    files["_flex_statement"] = {"filename": "flex.xml", "data": _b64(t.FLEX_STATEMENT.encode())}
+    files["_flex_positions_only"] = {"filename": "nav.xml", "data": _b64(t.FLEX_POSITIONS_ONLY.encode())}
+    return files
+
+
+def _demo_gets() -> dict:
+    """test_golden_api_read.DEMO_GETS: every read endpoint the goldens pin."""
+    import test_golden_api_read as t
+    return t.DEMO_GETS
+
+
+def _fernet_vector() -> dict:
+    """A token made by Python's cryptography with a throwaway key: the TS Fernet
+    store must read it and produce the same bytes."""
+    import base64
+
+    from cryptography.fernet import Fernet
+    key = base64.urlsafe_b64encode(b"0123456789abcdef0123456789abcdef")
+    token = Fernet(key)._encrypt_from_parts(b"test-value", 1794700000, b"0123456789abcdef").decode()
+    return {"key": key.decode(), "token": "enc:" + token}
+
+
 def main() -> None:
     import litellm  # noqa: F401  (imported before freezing time, like conftest._preload)
     from freezegun import freeze_time
@@ -56,7 +95,9 @@ def main() -> None:
         statements = [s.rstrip(";") for s in export.dump(path)]
         statements += _sequences(path)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"frozen_now": FROZEN_NOW, "statements": statements}))
+    OUT.write_text(json.dumps({"frozen_now": FROZEN_NOW, "statements": statements, "geodata": _geodata(),
+                               "imports": _import_files(), "demo_gets": _demo_gets(),
+                               "fernet_vector": _fernet_vector()}))
     print(f"{len(statements)} statements → {OUT.relative_to(ROOT)}")
 
 

@@ -58,6 +58,42 @@ export class QueryParams {
     return raw === undefined ? fallback : parseInt_(raw, ["query", name], rule);
   }
 
+  /** A required int (FastAPI's Query(...)). */
+  requiredInt(name: string, rule: IntRule = {}): number {
+    const raw = this.get(name);
+    if (raw === undefined) throw new ValidationError([{ type: "missing", loc: ["query", name], msg: "Field required", input: null }]);
+    return parseInt_(raw, ["query", name], rule);
+  }
+
+  /** A required str, optionally with length bounds. */
+  requiredStr(name: string, minLength?: number, maxLength?: number): string {
+    const raw = this.get(name);
+    if (raw === undefined) throw new ValidationError([{ type: "missing", loc: ["query", name], msg: "Field required", input: null }]);
+    const n = [...raw].length;
+    if (minLength !== undefined && n < minLength) {
+      throw new ValidationError([{ type: "string_too_short", loc: ["query", name], input: raw, ctx: { min_length: minLength },
+        msg: `String should have at least ${minLength} character${minLength === 1 ? "" : "s"}` }]);
+    }
+    if (maxLength !== undefined && n > maxLength) {
+      throw new ValidationError([{ type: "string_too_long", loc: ["query", name], input: raw, ctx: { max_length: maxLength },
+        msg: `String should have at most ${maxLength} character${maxLength === 1 ? "" : "s"}` }]);
+    }
+    return raw;
+  }
+
+  float(name: string, fallback: number, rule: IntRule = {}): number {
+    const raw = this.get(name);
+    if (raw === undefined) return fallback;
+    const s = raw.trim();
+    const n = s !== "" && !Number.isNaN(Number(s)) ? Number(s) : null;
+    if (n === null) {
+      throw new ValidationError([{ type: "float_parsing", loc: ["query", name], input: raw,
+        msg: "Input should be a valid number, unable to parse string as a number" }]);
+    }
+    bounds(n, raw, ["query", name], rule);
+    return n;
+  }
+
   bool(name: string, fallback: boolean): boolean {
     const raw = this.get(name);
     if (raw === undefined) return fallback;

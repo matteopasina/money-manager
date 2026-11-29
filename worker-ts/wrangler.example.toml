@@ -18,6 +18,16 @@ database_name = "fuoco"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "../cloudflare/migrations"
 
+# The offline geodata (backend/geodata/) is bundled as binary modules.
+[[rules]]
+type = "Data"
+globs = ["**/*.gz", "**/*.geojson"]
+fallthrough = true
+
+# Auto-sync: one due integration per run (UTC).
+[triggers]
+crons = ["*/30 * * * *"]
+
 [assets]
 directory = "../backend/static/dist"
 binding = "ASSETS"

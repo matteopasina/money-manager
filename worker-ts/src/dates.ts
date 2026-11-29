@@ -23,15 +23,4 @@ export function median(values: number[]): number {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
-/** Python's sum() over floats (3.12+): Neumaier-compensated, left to right,
- * so results match the Python backend to the last bit. */
-export function sum(values: Iterable<number>): number {
-  let total = 0;
-  let c = 0;
-  for (const x of values) {
-    const t = total + x;
-    c += Math.abs(total) >= Math.abs(x) ? (total - t) + x : (x - t) + total;
-    total = t;
-  }
-  return c && Number.isFinite(c) ? total + c : total;
-}
+export { fsum as sum } from "./py";

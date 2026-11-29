@@ -1,5 +1,6 @@
 import type { Db, Param } from "../db";
 
+
 const UPSERT = `INSERT INTO balances (account_id, date, amount_native, amount_base)
              VALUES (?, ?, ?, ?)
              ON CONFLICT(account_id, date) DO UPDATE
@@ -22,13 +23,13 @@ export class BalanceRepository {
   }
 
   /** One snapshot per account and day; a second write for the day replaces it. */
-  async upsert(rows: BalanceRow[]): Promise<number> {
-    const results = await this.db.batch(BalanceRepository.upsertStatements(rows));
-    return results.reduce((n, r) => n + r.meta.changes, 0);
+  upsert(rows: BalanceRow[]): Promise<number> {
+    return rows.length ? this.db.executeMany(UPSERT, rows) : Promise.resolve(0);
   }
 
-  static upsertStatements(rows: BalanceRow[]): [string, Param[]][] {
-    return rows.map((r) => [UPSERT, r]);
+  /** The upsert as a batch group, to write it atomically with others. */
+  static upsertGroup(rows: BalanceRow[]): [string, Param[][]] {
+    return [UPSERT, rows];
   }
 
   async update(id: number, amountNative: number, amountBase: number): Promise<void> {
