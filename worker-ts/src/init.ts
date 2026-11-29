@@ -9,10 +9,13 @@ import { purgeOld } from "./services/usage";
 export const SEED_MARKER = "_seed_version";
 
 export async function seed(c: Container): Promise<void> {
+  // Only the missing categories: an ignored multi-row INSERT still consumes AUTOINCREMENT ids on D1.
+  const existing = new Set((await c.db.raw<[string]>("SELECT name FROM categories")).map((r) => r[0]));
+  const missing = DEFAULT_CATEGORIES.filter(([name]) => !existing.has(name));
   await c.db.batchMany([
     ["INSERT OR IGNORE INTO fuel_prices (month, eur_per_litre) VALUES (?, ?)", FUEL_PRICES],
     ["INSERT OR IGNORE INTO categories (name, color, is_income, is_transfer) VALUES (?, ?, ?, ?)",
-      DEFAULT_CATEGORIES.map(([n, col, inc, tr]) => [n, col, inc ? 1 : 0, tr ? 1 : 0])],
+      missing.map(([n, col, inc, tr]) => [n, col, inc ? 1 : 0, tr ? 1 : 0])],
     ["INSERT OR IGNORE INTO app_settings (key, value) VALUES (?, ?)", Object.entries(DEFAULT_SETTINGS)],
   ]);
 }
