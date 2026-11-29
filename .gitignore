@@ -91,6 +91,7 @@ cloudflare/.venv*/
 cloudflare/.wrangler/
 cloudflare/node_modules/
 cloudflare/.dev.vars
+cloudflare/wrangler.toml
 cloudflare/pylock.toml
 
 # SQL dumps for D1 imports hold all the data (scripts/export_d1.py)

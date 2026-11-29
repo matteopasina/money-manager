@@ -4,7 +4,8 @@ The same backend runs locally (SQLite, uvicorn) and on Cloudflare (a Python
 Worker on D1). What differs is wired in two places:
 
 - `backend/cloudflare/`: the Workers adapters for each port.
-- `cloudflare/`: the wrangler project, with `wrangler.toml`, the Worker
+- `cloudflare/`: the wrangler project, with `wrangler.example.toml` (copied to a
+  gitignored `wrangler.toml` that holds your database id), the Worker
   dependencies, the entry point and the D1 migrations.
 
 Nothing here is deployed yet. These steps need your Cloudflare account.
@@ -53,7 +54,7 @@ To test cron locally, start with `--test-scheduled`, then open
 ```bash
 cd cloudflare
 npx wrangler login
-npx wrangler d1 create fuoco             # copy the database_id into wrangler.toml
+npx wrangler d1 create fuoco             # put the database_id in cloudflare/wrangler.toml (gitignored)
 npx wrangler d1 migrations apply fuoco --remote
 ```
 
@@ -87,9 +88,9 @@ The app has no login of its own. The Worker refuses every `/api` request
    for the Worker's hostname. Use a custom domain or `fuoco.<you>.workers.dev`,
    and turn on Access for workers.dev in the Worker's settings.
 2. Allow only your own email (one-time PIN or your identity provider).
-3. Put your **team domain** (`<team>.cloudflareaccess.com`) in `wrangler.toml`
-   under `[vars]` as `ACCESS_TEAM_DOMAIN`. Store the application's **AUD tag**
-   as a secret, so it stays out of git (gitleaks flags it as high-entropy):
+3. Store your **team domain** (`<team>.cloudflareaccess.com`) and the
+   application's **AUD tag** as Worker secrets, so account identifiers stay
+   out of this public repo: `npx wrangler secret put ACCESS_TEAM_DOMAIN` and
    `npx wrangler secret put ACCESS_AUD`.
 
 The same setup from the CLI, as done for the first deploy on 2026-11-28: run

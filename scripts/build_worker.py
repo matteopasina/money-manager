@@ -31,6 +31,10 @@ def main() -> None:
         shutil.rmtree(TARGET)
     shutil.copytree(ROOT / "backend", TARGET, ignore=EXCLUDE)
     MIGRATION.write_text(migration_sql())
+    config = ROOT / "cloudflare" / "wrangler.toml"
+    if not config.exists():
+        shutil.copy(ROOT / "cloudflare" / "wrangler.example.toml", config)
+        print("created cloudflare/wrangler.toml from the example: put your D1 database_id in it")
     files = sum(1 for _ in TARGET.rglob("*") if _.is_file())
     print(f"copied backend/ → {TARGET.relative_to(ROOT)} ({files} files); wrote {MIGRATION.relative_to(ROOT)}")
     if not (ROOT / "backend" / "static" / "dist" / "index.html").exists():

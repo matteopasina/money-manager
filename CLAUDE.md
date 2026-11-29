@@ -91,7 +91,7 @@ The same backend also runs as a Cloudflare Python Worker on D1. Steps:
 
 - `backend/cloudflare/` holds the Workers adapters: `d1.py`, `fetch.py`, `llm.py` (OpenAI-compatible HTTP instead of LiteLLM), `binance_rest.py` (instead of python-binance), `access.py` (Cloudflare Access check, fails closed) and `worker.py` (builds the Container from the Worker `env`; cron runs `sync.run_all`).
 - `backend/app.py` is the FastAPI factory shared by `main.py` (local) and `worker.py`. Put app-wide setup there; local-only startup belongs in `main.py`.
-- `cloudflare/` is the wrangler project. `make worker-build` copies `backend/` into `cloudflare/src/backend/` (gitignored; never edit the copy) and regenerates `cloudflare/migrations/0001_init.sql` from `db/schema.py`. A test fails if that file is stale. `make worker-dev` runs it locally.
+- `cloudflare/` is the wrangler project. `make worker-build` copies `backend/` into `cloudflare/src/backend/` (gitignored; never edit the copy) and regenerates `cloudflare/migrations/0001_init.sql` from `db/schema.py`. A test fails if that file is stale. `make worker-dev` runs it locally. The config is `cloudflare/wrangler.example.toml`; `make worker-build` copies it to `cloudflare/wrangler.toml` (gitignored), which holds the real D1 `database_id`. Account identifiers (database id, Access team domain and AUD) never go in the repo, which is public: the team domain and AUD are Worker secrets.
 - Code must keep working on D1:
   - no SQL outside repositories;
   - no `open()` or temp files (use `ResourceLoader` or bytes);
