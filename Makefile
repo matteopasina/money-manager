@@ -1,4 +1,4 @@
-.PHONY: dev mcp install-hooks lint typecheck test test-d1 check worker-build worker-dev
+.PHONY: dev mcp install-hooks lint typecheck test test-d1 check worker-build worker-dev ts-fixture ts-test
 
 dev:
 	.venv/bin/uvicorn backend.main:app --reload --reload-dir backend & cd frontend && npm install && npm run dev
@@ -34,3 +34,13 @@ worker-build:
 
 worker-dev: worker-build
 	cd cloudflare && npm install --no-audit --no-fund && uv run pywrangler dev
+
+# TypeScript Worker (worker-ts/, docs/refactor/typescript-port.md): the Python
+# golden snapshots replayed against it on a local D1.
+worker-ts/test/fixtures/demo.json: scripts/seed_demo_db.py scripts/export_d1.py scripts/export_ts_fixture.py backend/db/schema.py
+	.venv/bin/python scripts/export_ts_fixture.py
+
+ts-fixture: worker-ts/test/fixtures/demo.json
+
+ts-test: ts-fixture
+	cd worker-ts && npm install --no-audit --no-fund && npx tsc --noEmit && npx vitest run

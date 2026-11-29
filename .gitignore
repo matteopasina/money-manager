@@ -97,3 +97,10 @@ cloudflare/pylock.toml
 # SQL dumps for D1 imports hold all the data (scripts/export_d1.py)
 *.sql
 !cloudflare/migrations/*.sql
+
+# TypeScript Worker (worker-ts/)
+worker-ts/node_modules/
+worker-ts/.wrangler/
+worker-ts/wrangler.toml
+worker-ts/test/fixtures/
+worker-ts/.dev.vars
