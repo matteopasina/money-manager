@@ -43,12 +43,31 @@ self-hosted application, only the owner's email, Cloudflare-account login,
 minutes. Checked: unauthenticated requests redirect to the Access login, and
 after signing in the app loads on the empty database.
 
+## Running on the free plan (2026-11-29)
+
+Measured with `wrangler tail` on the live Worker with the real data:
+
+- The free plan does not cut every request at 10 ms. Requests up to ~800 ms
+  of CPU passed, but some above ~300 ms were killed (503), so heavy requests
+  fail unpredictably. Python Workers cost 30–150 ms of CPU even for trivial
+  requests (FastAPI plus D1 result conversion), so 10 ms is out of reach in
+  Python. Only a TypeScript/JavaScript Worker would get there.
+- Fixes deployed:
+  - Trips and highlights read movement data once for all trips: 137 → 7 queries.
+  - Enable Banking tokens are signed with WebCrypto: RSA through `cryptography`
+    in WebAssembly cost 1–2 s per token.
+  - Defaults are seeded once per version, not on every cold start.
+  - Sync now and the cron job sync one integration per request.
+  - The Worker's fetch sends urllib's default User-Agent; IB's Flex service
+    answered 403 without one.
+  - The cron handler reads `self.env`; its `env` argument lacked the secrets.
+- All four integrations (IB, Revolut, BBVA, Microsoft) sync on Cloudflare.
+
 ## What is left
 
-1. Optionally import your data with `scripts/export_d1.py`.
-2. Add `<origin>/connections` to the Enable Banking application's redirect
-   URLs.
-3. Move to Workers Paid before relying on the heavier pages.
+Data imported, Enable Banking redirect URL added, all integrations syncing.
+Open choice: stay on the free plan with occasional 503s on heavy pages, move
+to Workers Paid, or port the backend to TypeScript.
 
 ## Known limits (not fixed, by design or by platform)
 
