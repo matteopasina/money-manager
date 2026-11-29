@@ -290,11 +290,31 @@ async function allTrips(geo: Geo, repo: MovementRepository, timeline: HomeTimeli
 }
 
 /** Trips overlapping the period; travel costs are assigned over the whole history. */
+/** Every trip with its travel costs. The result does not depend on the period
+ * filter, and the Spostamenti page asks for it twice per load (trips and
+ * highlights) and again on every period change: it is computed once per
+ * isolate and reused while the data it reads is unchanged. */
+const tripCache = new Map<string, Promise<Trip[]>>();
+
+async function allTripsWithCosts(geo: Geo, repo: MovementRepository, timeline: HomeTimeline): Promise<Trip[]> {
+  const key = await repo.tripsFingerprint();
+  let found = tripCache.get(key);
+  if (!found) {
+    found = (async () => {
+      const expenses = await expensesOf(new Filters(), repo);
+      const all = await allTrips(geo, repo, timeline, expenses);
+      const costs = assignTravelCosts(geo, all, expenses);
+      return all.map((t) => attachTravel(t, costs.get(t.id) ?? []));
+    })();
+    tripCache.clear();   // only the current data is worth keeping
+    tripCache.set(key, found);
+    found.catch(() => tripCache.delete(key));
+  }
+  return structuredClone(await found);
+}
+
 async function summaries(geo: Geo, repo: MovementRepository, f: Filters, timeline: HomeTimeline): Promise<Trip[]> {
-  const expenses = await expensesOf(new Filters(), repo);
-  const all = await allTrips(geo, repo, timeline, expenses);
-  const costs = assignTravelCosts(geo, all, expenses);
-  return all.map((t) => attachTravel(t, costs.get(t.id) ?? []))
+  return (await allTripsWithCosts(geo, repo, timeline))
     .filter((t) => !((f.dateFrom && t.end_date < f.dateFrom) || (f.dateTo && t.start_date > f.dateTo)));
 }
 

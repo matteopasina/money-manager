@@ -201,6 +201,20 @@ export class MovementRepository {
       `SELECT ${PURCHASE_DAY_SQL} date, t.description, COALESCE(t.amount_base, t.amount) amount FROM transactions t WHERE t.category = ?`, category);
   }
 
+  /** Changes whenever anything trips are computed from changes (visits, segments,
+   * days, homes, spending, categories). Computed in SQL: no rows reach the Worker. */
+  async tripsFingerprint(): Promise<string> {
+    const row = await this.db.raw(
+      `SELECT (SELECT COUNT(*) || ':' || IFNULL(MAX(rowid), 0) || ':' || TOTAL(duration_s) || ':' || TOTAL(lat) FROM movement_visits),
+              (SELECT COUNT(*) || ':' || IFNULL(MAX(rowid), 0) || ':' || TOTAL(distance_m) || ':' || TOTAL(end_lat) FROM movement_segments),
+              (SELECT COUNT(*) || ':' || TOTAL(lat) || ':' || TOTAL(seconds) FROM movement_days),
+              (SELECT IFNULL(GROUP_CONCAT(id || '|' || label || '|' || lat || '|' || lon || '|' || radius_km || '|' || IFNULL(start_date, '') || '|' || IFNULL(end_date, ''), ';'), '') FROM movement_homes),
+              (SELECT COUNT(*) || ':' || IFNULL(MAX(id), 0) || ':' || TOTAL(amount) || ':' || TOTAL(amount_base) || ':'
+                      || TOTAL(id * (LENGTH(IFNULL(category, '')) + LENGTH(description) + LENGTH(IFNULL(value_date, '')) + LENGTH(date))) FROM transactions),
+              (SELECT IFNULL(GROUP_CONCAT(name || is_income || is_transfer, ';'), '') FROM categories)`);
+    return JSON.stringify(row[0]);
+  }
+
   // ── Place labels ──
 
   placeLabels(orderByLabel = false) {
