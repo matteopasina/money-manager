@@ -1,0 +1,519 @@
+{
+ "calls": [
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "params": {
+    "country": "LT"
+   },
+   "url": "https://api.enablebanking.com/aspsps"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "params": {
+    "country": "IT"
+   },
+   "url": "https://api.enablebanking.com/aspsps"
+  },
+  {
+   "auth": true,
+   "json": {
+    "access": {
+     "valid_until": "2027-05-14T12:00:00.000Z"
+    },
+    "aspsp": {
+     "country": "IT",
+     "name": "Banca Demo"
+    },
+    "psu_type": "personal",
+    "redirect_url": "https://localhost:5173/connections",
+    "state": "revolut"
+   },
+   "lib": "httpx",
+   "method": "POST",
+   "url": "https://api.enablebanking.com/auth"
+  },
+  {
+   "auth": true,
+   "json": {
+    "access": {
+     "valid_until": "2027-05-14T12:00:00.000Z"
+    },
+    "aspsp": {
+     "country": "IT",
+     "name": "Banca Demo"
+    },
+    "psu_type": "personal",
+    "redirect_url": "https://localhost:5174/connections",
+    "state": "revolut"
+   },
+   "lib": "httpx",
+   "method": "POST",
+   "url": "https://api.enablebanking.com/auth"
+  },
+  {
+   "auth": true,
+   "json": {
+    "code": "code-demo"
+   },
+   "lib": "httpx",
+   "method": "POST",
+   "url": "https://api.enablebanking.com/sessions"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/sessions/sess-demo"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/sessions/sess-demo"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/sessions/sess-demo"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/sessions/sess-demo"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/sessions/sess-demo"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/sessions/sess-demo"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/sessions/sess-demo"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "params": {
+    "date_from": "2026-08-18",
+    "date_to": "2026-11-15"
+   },
+   "url": "https://api.enablebanking.com/accounts/uid-demo-1/transactions"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "params": {
+    "continuation_key": "page-2",
+    "date_from": "2026-08-18",
+    "date_to": "2026-11-15"
+   },
+   "url": "https://api.enablebanking.com/accounts/uid-demo-1/transactions"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/accounts/uid-demo-1/balances"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/accounts/uid-demo-1/balances"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/accounts/uid-demo-1/balances"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "params": {
+    "date_from": "2026-08-18",
+    "date_to": "2026-11-15"
+   },
+   "url": "https://api.enablebanking.com/accounts/uid-demo-1/transactions"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "params": {
+    "continuation_key": "k",
+    "date_from": "2026-08-18",
+    "date_to": "2026-11-15"
+   },
+   "url": "https://api.enablebanking.com/accounts/uid-demo-1/transactions"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/accounts/uid-demo-1/balances"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/accounts/uid-demo-1/balances"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "url": "https://api.enablebanking.com/accounts/uid-demo-1/balances"
+  },
+  {
+   "auth": true,
+   "json": {
+    "code": "again"
+   },
+   "lib": "httpx",
+   "method": "POST",
+   "url": "https://api.enablebanking.com/sessions"
+  },
+  {
+   "auth": true,
+   "json": {
+    "code": "again"
+   },
+   "lib": "httpx",
+   "method": "POST",
+   "url": "https://api.enablebanking.com/sessions"
+  },
+  {
+   "auth": true,
+   "lib": "httpx",
+   "method": "GET",
+   "params": {
+    "date_from": "2026-08-18",
+    "date_to": "2026-11-15"
+   },
+   "url": "https://api.enablebanking.com/accounts/uid-demo-1/transactions"
+  }
+ ],
+ "db": {
+  "balances": [
+   {
+    "account_id": 5,
+    "amount_base": 92.0,
+    "amount_native": 100.0,
+    "date": "2026-11-15"
+   },
+   {
+    "account_id": 1,
+    "amount_base": 4321.09,
+    "amount_native": 4321.09,
+    "date": "2026-11-15"
+   },
+   {
+    "account_id": 1,
+    "amount_base": 6994.4,
+    "amount_native": 6994.4,
+    "date": "2026-11-12"
+   },
+   {
+    "account_id": 3,
+    "amount_base": -235.58,
+    "amount_native": -235.58,
+    "date": "2026-11-09"
+   },
+   {
+    "account_id": 4,
+    "amount_base": 24848.53,
+    "amount_native": 24848.53,
+    "date": "2026-11-07"
+   }
+  ],
+  "sync_log": [],
+  "transactions": [
+   {
+    "account_id": 1,
+    "amount": -12.5,
+    "amount_base": -12.5,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-11-10",
+    "description": "SUPERMERCATO DEMO MILANO",
+    "notes": null,
+    "reference": "E1",
+    "value_date": "2026-11-09"
+   },
+   {
+    "account_id": 1,
+    "amount": -20.0,
+    "amount_base": -18.4,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-10-15",
+    "description": "Revolut transaction",
+    "notes": null,
+    "reference": "",
+    "value_date": null
+   },
+   {
+    "account_id": 1,
+    "amount": -5.0,
+    "amount_base": -5.0,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-10-12",
+    "description": "Revolut transaction",
+    "notes": null,
+    "reference": "TID-9",
+    "value_date": null
+   }
+  ]
+ },
+ "steps": [
+  {
+   "body": {
+    "detail": "Look up and save the Revolut institution first"
+   },
+   "request": "POST /api/revolut/connect",
+   "status": 400
+  },
+  {
+   "body": {
+    "detail": "Revolut not linked — connect first in Connections"
+   },
+   "request": "POST /api/revolut/sync/transactions?account_id=1",
+   "status": 400
+  },
+  {
+   "body": {
+    "detail": "Could not sign Enable Banking JWT — check the private key format: Could not parse the provided public key."
+   },
+   "request": "GET /api/revolut/aspsps",
+   "status": 400
+  },
+  {
+   "body": [
+    {
+     "country": "LT",
+     "name": "Revolut"
+    }
+   ],
+   "request": "GET /api/revolut/aspsps",
+   "status": 200
+  },
+  {
+   "body": [
+    {
+     "country": "IT",
+     "name": "Banca Demo"
+    }
+   ],
+   "request": "GET /api/revolut/aspsps?country=it&search=demo",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Look up and save the Revolut institution first"
+   },
+   "request": "POST /api/revolut/connect",
+   "status": 400
+  },
+  {
+   "body": {
+    "url": "https://auth.example.test/start"
+   },
+   "request": "POST /api/revolut/connect",
+   "status": 200
+  },
+  {
+   "body": {
+    "url": "https://auth.example.test/start"
+   },
+   "request": "POST /api/revolut/connect?redirect_uri=https://localhost:5174/connections",
+   "status": 200
+  },
+  {
+   "body": {
+    "accounts": [
+     {
+      "currency": "EUR",
+      "name": "Conto Demo",
+      "uid": "uid-demo-1"
+     },
+     {
+      "currency": "",
+      "name": "",
+      "uid": "uid-demo-2"
+     }
+    ],
+    "session_id": "sess-demo"
+   },
+   "request": "POST /api/revolut/exchange-code?code=code-demo",
+   "status": 200
+  },
+  {
+   "body": {
+    "account_count": 2,
+    "account_uid": "uid-demo-1",
+    "status": "active",
+    "valid_until": "2027-05-01T00:00:00Z"
+   },
+   "request": "GET /api/revolut/link-status",
+   "status": 200
+  },
+  {
+   "body": {
+    "status": "expired"
+   },
+   "request": "GET /api/revolut/link-status",
+   "status": 200
+  },
+  {
+   "body": {
+    "status": "unknown"
+   },
+   "request": "GET /api/revolut/link-status",
+   "status": 200
+  },
+  {
+   "body": {
+    "message": "Enable Banking 401: Session expired (EXPIRED_SESSION)",
+    "status": "expired"
+   },
+   "request": "GET /api/revolut/link-status",
+   "status": 200
+  },
+  {
+   "body": {
+    "message": "Enable Banking 503: The banking service could not complete the request",
+    "status": "unknown"
+   },
+   "request": "GET /api/revolut/link-status",
+   "status": 200
+  },
+  {
+   "body": {
+    "inserted": 3,
+    "skipped": 1
+   },
+   "request": "POST /api/revolut/sync/transactions?account_id=1",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": [
+     {
+      "ctx": {
+       "le": 90
+      },
+      "input": "91",
+      "loc": [
+       "query",
+       "days"
+      ],
+      "msg": "Input should be less than or equal to 90",
+      "type": "less_than_equal"
+     }
+    ]
+   },
+   "request": "POST /api/revolut/sync/transactions?account_id=1&days=91",
+   "status": 422
+  },
+  {
+   "body": {
+    "detail": "Account 999 not found"
+   },
+   "request": "POST /api/revolut/sync/transactions?account_id=999",
+   "status": 400
+  },
+  {
+   "body": {
+    "inserted": 1,
+    "skipped": 0
+   },
+   "request": "POST /api/revolut/sync/balances?account_id=1",
+   "status": 200
+  },
+  {
+   "body": {
+    "inserted": 1,
+    "skipped": 0
+   },
+   "request": "POST /api/revolut/sync/balances?account_id=5",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "No balance returned by Enable Banking"
+   },
+   "request": "POST /api/revolut/sync/balances?account_id=1",
+   "status": 502
+  },
+  {
+   "body": {
+    "detail": "Enable Banking repeated a transactions page. Please retry the sync."
+   },
+   "request": "POST /api/revolut/sync/transactions?account_id=1",
+   "status": 502
+  },
+  {
+   "body": {
+    "detail": "Enable Banking is temporarily unreachable. Try again shortly."
+   },
+   "request": "POST /api/revolut/sync/balances?account_id=1",
+   "status": 503
+  },
+  {
+   "body": {
+    "detail": "Enable Banking is temporarily unreachable. Try again shortly."
+   },
+   "request": "POST /api/revolut/exchange-code?code=again",
+   "status": 503
+  },
+  {
+   "body": {
+    "detail": "Enable Banking 400: Code already used"
+   },
+   "request": "POST /api/revolut/exchange-code?code=again",
+   "status": 502
+  },
+  {
+   "body": {
+    "inserted": 0,
+    "skipped": 0
+   },
+   "request": "POST /api/revolut/sync/transactions?account_id=1",
+   "status": 200
+  },
+  {
+   "body": {
+    "detail": "Revolut not linked — connect first in Connections"
+   },
+   "request": "POST /api/revolut/sync/transactions?account_id=1",
+   "status": 400
+  },
+  {
+   "body": {
+    "detail": "Revolut not linked — connect first in Connections"
+   },
+   "request": "POST /api/revolut/sync/balances?account_id=1",
+   "status": 400
+  }
+ ]
+}

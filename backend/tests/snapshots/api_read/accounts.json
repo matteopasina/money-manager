@@ -1,0 +1,48 @@
+{
+ "body": [
+  {
+   "account_type": "credit_card",
+   "active": true,
+   "currency": "EUR",
+   "id": 3,
+   "name": "Carta Demo"
+  },
+  {
+   "account_type": "crypto",
+   "active": true,
+   "currency": "USD",
+   "id": 5,
+   "name": "Wallet Demo"
+  },
+  {
+   "account_type": "liquid",
+   "active": true,
+   "currency": "EUR",
+   "id": 1,
+   "name": "Conto Demo"
+  },
+  {
+   "account_type": "liquid",
+   "active": true,
+   "currency": "EUR",
+   "id": 2,
+   "name": "Risparmio Demo"
+  },
+  {
+   "account_type": "pension",
+   "active": true,
+   "currency": "EUR",
+   "id": 6,
+   "name": "Pensione Demo"
+  },
+  {
+   "account_type": "stocks",
+   "active": true,
+   "currency": "EUR",
+   "id": 4,
+   "name": "Broker Demo"
+  }
+ ],
+ "content_type": "application/json",
+ "status": 200
+}

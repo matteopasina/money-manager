@@ -1,0 +1,62 @@
+{
+ "body": [
+  {
+   "country": "Germania",
+   "lat": 52.5244,
+   "lon": 13.4105,
+   "name": "Berlin",
+   "region": "State of Berlin"
+  },
+  {
+   "country": "Norvegia",
+   "lat": 60.393,
+   "lon": 5.3242,
+   "name": "Bergen",
+   "region": "Vestland"
+  },
+  {
+   "country": "Somalia",
+   "lat": 10.4396,
+   "lon": 45.0143,
+   "name": "Berbera",
+   "region": "Woqooyi Galbeed"
+  },
+  {
+   "country": "Argentina",
+   "lat": -34.7653,
+   "lon": -58.2128,
+   "name": "Berazategui",
+   "region": "Buenos Aires"
+  },
+  {
+   "country": "Russia",
+   "lat": 59.4091,
+   "lon": 56.8204,
+   "name": "Berezniki",
+   "region": "Perm Krai"
+  },
+  {
+   "country": "Malaysia",
+   "lat": 4.6411,
+   "lon": 101.1393,
+   "name": "Bercham",
+   "region": "Perak"
+  },
+  {
+   "country": "Marocco",
+   "lat": 33.2655,
+   "lon": -7.5875,
+   "name": "Berrechid",
+   "region": "Casablanca-Settat"
+  },
+  {
+   "country": "Camerun",
+   "lat": 4.5773,
+   "lon": 13.6846,
+   "name": "Bertoua",
+   "region": "East"
+  }
+ ],
+ "content_type": "application/json",
+ "status": 200
+}

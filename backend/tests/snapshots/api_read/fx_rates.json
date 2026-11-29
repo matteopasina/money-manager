@@ -1,0 +1,11 @@
+{
+ "body": [
+  {
+   "currency": "USD",
+   "rate_to_base": 0.92,
+   "updated_at": "2026-11-15"
+  }
+ ],
+ "content_type": "application/json",
+ "status": 200
+}

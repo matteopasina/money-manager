@@ -1,0 +1,535 @@
+[
+ {
+  "args": {},
+  "content": "{\"total\": 59280.27, \"currency\": \"EUR\", \"by_type\": {\"credit_card\": -235.58, \"crypto\": 3104.0, \"liquid\": 22312.23, \"pension\": 9251.09, \"stocks\": 24848.53}, \"change_1_month\": 699.28, \"change_1_year\": 11941.92}",
+  "tool": "get_net_worth_summary"
+ },
+ {
+  "args": {},
+  "content": "{\"accounts\": [{\"account\": \"Broker Demo\", \"type\": \"stocks\", \"currency\": \"EUR\", \"amount_base\": 24848.53, \"as_of\": \"2026-11-07\"}, {\"account\": \"Risparmio Demo\", \"type\": \"liquid\", \"currency\": \"EUR\", \"amount_base\": 15317.83, \"as_of\": \"2026-10-06\"}, {\"account\": \"Pensione Demo\", \"type\": \"pension\", \"currency\": \"EUR\", \"amount_base\": 9251.09, \"as_of\": \"2026-08-12\"}, {\"account\": \"Conto Demo\", \"type\": \"liquid\", \"currency\": \"EUR\", \"amount_base\": 6994.4, \"as_of\": \"2026-11-12\"}, {\"account\": \"Wallet Demo\", \"type\": \"crypto\", \"currency\": \"USD\", \"amount_base\": 3104.0, \"as_of\": \"2026-09-15\"}, {\"account\": \"Carta Demo\", \"type\": \"credit_card\", \"currency\": \"EUR\", \"amount_base\": -235.58, \"as_of\": \"2026-11-09\"}], \"currency\": \"EUR\"}",
+  "tool": "get_account_balances"
+ },
+ {
+  "args": {},
+  "content": "{\"categories\": [{\"category\": \"Housing\", \"total\": 2550.0, \"pct\": 37.7}, {\"category\": \"Groceries\", \"total\": 965.15, \"pct\": 14.3}, {\"category\": \"Shopping\", \"total\": 913.24, \"pct\": 13.5}, {\"category\": \"Food\", \"total\": 587.81, \"pct\": 8.7}, {\"category\": \"Bills\", \"total\": 509.11, \"pct\": 7.5}, {\"category\": \"Travel\", \"total\": 326.09, \"pct\": 4.8}, {\"category\": \"Health\", \"total\": 264.94, \"pct\": 3.9}, {\"category\": \"Entertainment\", \"total\": 241.14, \"pct\": 3.6}, {\"category\": \"Transport\", \"total\": 188.84, \"pct\": 2.8}, {\"category\": \"Sport\", \"total\": 135.0, \"pct\": 2.0}, {\"category\": \"Uncategorized\", \"total\": 73.67, \"pct\": 1.1}], \"total\": 6754.99, \"period_months\": 3, \"currency\": \"EUR\"}",
+  "tool": "get_spending_by_category"
+ },
+ {
+  "args": {
+   "months": 1
+  },
+  "content": "{\"categories\": [{\"category\": \"Housing\", \"total\": 850.0, \"pct\": 40.6}, {\"category\": \"Groceries\", \"total\": 263.89, \"pct\": 12.6}, {\"category\": \"Shopping\", \"total\": 249.35, \"pct\": 11.9}, {\"category\": \"Food\", \"total\": 149.49, \"pct\": 7.1}, {\"category\": \"Travel\", \"total\": 145.83, \"pct\": 7.0}, {\"category\": \"Transport\", \"total\": 131.78, \"pct\": 6.3}, {\"category\": \"Entertainment\", \"total\": 97.19, \"pct\": 4.6}, {\"category\": \"Bills\", \"total\": 94.51, \"pct\": 4.5}, {\"category\": \"Sport\", \"total\": 45.0, \"pct\": 2.1}, {\"category\": \"Health\", \"total\": 44.42, \"pct\": 2.1}, {\"category\": \"Uncategorized\", \"total\": 21.69, \"pct\": 1.0}], \"total\": 2093.15, \"period_months\": 1, \"currency\": \"EUR\"}",
+  "tool": "get_spending_by_category"
+ },
+ {
+  "args": {
+   "months": 12
+  },
+  "content": "{\"categories\": [{\"category\": \"Housing\", \"total\": 10200.0, \"pct\": 42.4}, {\"category\": \"Groceries\", \"total\": 3284.17, \"pct\": 13.7}, {\"category\": \"Shopping\", \"total\": 2651.59, \"pct\": 11.0}, {\"category\": \"Food\", \"total\": 1672.92, \"pct\": 7.0}, {\"category\": \"Bills\", \"total\": 1481.91, \"pct\": 6.2}, {\"category\": \"Entertainment\", \"total\": 1072.31, \"pct\": 4.5}, {\"category\": \"Travel\", \"total\": 1049.94, \"pct\": 4.4}, {\"category\": \"Health\", \"total\": 900.39, \"pct\": 3.7}, {\"category\": \"Transport\", \"total\": 817.85, \"pct\": 3.4}, {\"category\": \"Sport\", \"total\": 540.0, \"pct\": 2.2}, {\"category\": \"Uncategorized\", \"total\": 371.21, \"pct\": 1.5}], \"total\": 24042.29, \"period_months\": 12, \"currency\": \"EUR\"}",
+  "tool": "get_spending_by_category"
+ },
+ {
+  "args": {},
+  "content": "{\"months\": [{\"month\": \"2026-05\", \"income\": 2650.0, \"expenses\": 503.71, \"net\": 2146.29}, {\"month\": \"2026-06\", \"income\": 2650.0, \"expenses\": 2070.89, \"net\": 579.11}, {\"month\": \"2026-07\", \"income\": 2650.0, \"expenses\": 1954.9, \"net\": 695.1}, {\"month\": \"2026-08\", \"income\": 2650.0, \"expenses\": 1941.95, \"net\": 708.05}, {\"month\": \"2026-09\", \"income\": 2650.0, \"expenses\": 2381.82, \"net\": 268.18}, {\"month\": \"2026-10\", \"income\": 2650.0, \"expenses\": 2117.04, \"net\": 532.96}, {\"month\": \"2026-11\", \"income\": 0.0, \"expenses\": 1607.4, \"net\": -1607.4}], \"currency\": \"EUR\"}",
+  "tool": "get_monthly_cash_flow"
+ },
+ {
+  "args": {
+   "months": 2
+  },
+  "content": "{\"months\": [{\"month\": \"2026-09\", \"income\": 2650.0, \"expenses\": 789.19, \"net\": 1860.81}, {\"month\": \"2026-10\", \"income\": 2650.0, \"expenses\": 2117.04, \"net\": 532.96}, {\"month\": \"2026-11\", \"income\": 0.0, \"expenses\": 1607.4, \"net\": -1607.4}], \"currency\": \"EUR\"}",
+  "tool": "get_monthly_cash_flow"
+ },
+ {
+  "args": {},
+  "content": "{\"transactions\": [{\"date\": \"2026-11-13\", \"description\": \"PALESTRA DEMO 1\", \"amount\": -45.0, \"amount_base\": -45.0, \"category\": \"Sport\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-13\", \"description\": \"FARMACIA DEMO 2\", \"amount\": -6.47, \"amount_base\": -6.47, \"category\": \"Health\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-12\", \"description\": \"TRENO DEMO 1\", \"amount\": -39.75, \"amount_base\": -39.75, \"category\": \"Travel\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-12\", \"description\": \"FARMACIA DEMO 4\", \"amount\": -28.88, \"amount_base\": -28.88, \"category\": \"Health\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-12\", \"description\": \"FARMACIA DEMO 1\", \"amount\": -9.07, \"amount_base\": -9.07, \"category\": \"Health\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-12\", \"description\": \"SUPERMERCATO ESEMPIO 3\", \"amount\": -62.36, \"amount_base\": -62.36, \"category\": \"Groceries\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-11\", \"description\": \"TELEFONO DEMO 1\", \"amount\": -15.0, \"amount_base\": -15.0, \"category\": \"Bills\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-10\", \"description\": \"CARBURANTE ESEMPIO 1\", \"amount\": -67.6, \"amount_base\": -67.6, \"category\": \"Transport\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-09\", \"description\": \"PAGAMENTO SENZA CATEGORIA\", \"amount\": -21.69, \"amount_base\": -21.69, \"category\": null, \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-09\", \"description\": \"NEGOZIO ESEMPIO 3\", \"amount\": -129.69, \"amount_base\": -129.69, \"category\": \"Shopping\", \"account\": \"Carta Demo\"}, {\"date\": \"2026-11-09\", \"description\": \"NEGOZIO ESEMPIO 2\", \"amount\": -119.66, \"amount_base\": -119.66, \"category\": \"Shopping\", \"account\": \"Carta Demo\"}, {\"date\": \"2026-11-09\", \"description\": \"BAR DEMO 1\", \"amount\": -6.07, \"amount_base\": -6.07, \"category\": \"Food\", \"account\": \"Carta Demo\"}, {\"date\": \"2026-11-09\", \"description\": \"MERCATO RIONALE 1\", \"amount\": -8.18, \"amount_base\": -8.18, \"category\": \"Groceries\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-08\", \"description\": \"TRATTORIA FINTA 3\", \"amount\": -41.55, \"amount_base\": -41.55, \"category\": \"Food\", \"account\": \"Carta Demo\"}, {\"date\": \"2026-11-08\", \"description\": \"SUPERMERCATO ESEMPIO 2\", \"amount\": -49.79, \"amount_base\": -49.79, \"category\": \"Groceries\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-06\", \"description\": \"TELEFONO DEMO 2\", \"amount\": -15.0, \"amount_base\": -15.0, \"category\": \"Bills\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-05\", \"description\": \"LUCE E GAS DEMO 1\", \"amount\": -64.51, \"amount_base\": -64.51, \"category\": \"Bills\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-05\", \"description\": \"BONIFICO BROKER DEMO\", \"amount\": -400.0, \"amount_base\": -400.0, \"category\": \"Investment\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-04\", \"description\": \"CINEMA DEMO 3\", \"amount\": -16.02, \"amount_base\": -16.02, \"category\": \"Entertainment\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-03\", \"description\": \"CINEMA DEMO 4\", \"amount\": -11.11, \"amount_base\": -11.11, \"category\": \"Entertainment\", \"account\": \"Conto Demo\"}]}",
+  "tool": "get_recent_transactions"
+ },
+ {
+  "args": {
+   "limit": 3
+  },
+  "content": "{\"transactions\": [{\"date\": \"2026-11-13\", \"description\": \"PALESTRA DEMO 1\", \"amount\": -45.0, \"amount_base\": -45.0, \"category\": \"Sport\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-13\", \"description\": \"FARMACIA DEMO 2\", \"amount\": -6.47, \"amount_base\": -6.47, \"category\": \"Health\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-12\", \"description\": \"TRENO DEMO 1\", \"amount\": -39.75, \"amount_base\": -39.75, \"category\": \"Travel\", \"account\": \"Conto Demo\"}]}",
+  "tool": "get_recent_transactions"
+ },
+ {
+  "args": {
+   "category": "food",
+   "limit": 5
+  },
+  "content": "{\"transactions\": [{\"date\": \"2026-11-09\", \"description\": \"BAR DEMO 1\", \"amount\": -6.07, \"amount_base\": -6.07, \"category\": \"Food\", \"account\": \"Carta Demo\"}, {\"date\": \"2026-11-08\", \"description\": \"TRATTORIA FINTA 3\", \"amount\": -41.55, \"amount_base\": -41.55, \"category\": \"Food\", \"account\": \"Carta Demo\"}, {\"date\": \"2026-10-28\", \"description\": \"TRATTORIA FINTA 1\", \"amount\": -38.02, \"amount_base\": -38.02, \"category\": \"Food\", \"account\": \"Carta Demo\"}, {\"date\": \"2026-10-21\", \"description\": \"TRATTORIA FINTA 3\", \"amount\": -43.32, \"amount_base\": -43.32, \"category\": \"Food\", \"account\": \"Carta Demo\"}, {\"date\": \"2026-10-20\", \"description\": \"TRATTORIA FINTA 2\", \"amount\": -20.53, \"amount_base\": -20.53, \"category\": \"Food\", \"account\": \"Carta Demo\"}]}",
+  "tool": "get_recent_transactions"
+ },
+ {
+  "args": {
+   "account": "carta",
+   "limit": 5
+  },
+  "content": "{\"transactions\": [{\"date\": \"2026-11-09\", \"description\": \"NEGOZIO ESEMPIO 3\", \"amount\": -129.69, \"amount_base\": -129.69, \"category\": \"Shopping\", \"account\": \"Carta Demo\"}, {\"date\": \"2026-11-09\", \"description\": \"NEGOZIO ESEMPIO 2\", \"amount\": -119.66, \"amount_base\": -119.66, \"category\": \"Shopping\", \"account\": \"Carta Demo\"}, {\"date\": \"2026-11-09\", \"description\": \"BAR DEMO 1\", \"amount\": -6.07, \"amount_base\": -6.07, \"category\": \"Food\", \"account\": \"Carta Demo\"}, {\"date\": \"2026-11-08\", \"description\": \"TRATTORIA FINTA 3\", \"amount\": -41.55, \"amount_base\": -41.55, \"category\": \"Food\", \"account\": \"Carta Demo\"}, {\"date\": \"2026-10-28\", \"description\": \"TRATTORIA FINTA 1\", \"amount\": -38.02, \"amount_base\": -38.02, \"category\": \"Food\", \"account\": \"Carta Demo\"}]}",
+  "tool": "get_recent_transactions"
+ },
+ {
+  "args": {
+   "account": "conto",
+   "category": "Groceries",
+   "limit": 5
+  },
+  "content": "{\"transactions\": [{\"date\": \"2026-11-12\", \"description\": \"SUPERMERCATO ESEMPIO 3\", \"amount\": -62.36, \"amount_base\": -62.36, \"category\": \"Groceries\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-09\", \"description\": \"MERCATO RIONALE 1\", \"amount\": -8.18, \"amount_base\": -8.18, \"category\": \"Groceries\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-11-08\", \"description\": \"SUPERMERCATO ESEMPIO 2\", \"amount\": -49.79, \"amount_base\": -49.79, \"category\": \"Groceries\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-10-28\", \"description\": \"MERCATO RIONALE 3\", \"amount\": -19.74, \"amount_base\": -19.74, \"category\": \"Groceries\", \"account\": \"Conto Demo\"}, {\"date\": \"2026-10-21\", \"description\": \"MERCATO RIONALE 1\", \"amount\": -9.77, \"amount_base\": -9.77, \"category\": \"Groceries\", \"account\": \"Conto Demo\"}]}",
+  "tool": "get_recent_transactions"
+ },
+ {
+  "args": {},
+  "content": "{\"trend\": [{\"month\": \"2025-11\", \"net_worth\": 48456.69}, {\"month\": \"2025-12\", \"net_worth\": 49798.27}, {\"month\": \"2026-01\", \"net_worth\": 50796.88}, {\"month\": \"2026-02\", \"net_worth\": 51811.16}, {\"month\": \"2026-03\", \"net_worth\": 53267.71}, {\"month\": \"2026-04\", \"net_worth\": 54435.12}, {\"month\": \"2026-05\", \"net_worth\": 55078.48}, {\"month\": \"2026-06\", \"net_worth\": 55845.33}, {\"month\": \"2026-07\", \"net_worth\": 56445.87}, {\"month\": \"2026-08\", \"net_worth\": 57493.0}, {\"month\": \"2026-09\", \"net_worth\": 58445.64}, {\"month\": \"2026-10\", \"net_worth\": 59044.72}, {\"month\": \"2026-11\", \"net_worth\": 59280.27}], \"currency\": \"EUR\"}",
+  "tool": "get_net_worth_trend"
+ },
+ {
+  "args": {
+   "months": 3
+  },
+  "content": "{\"trend\": [{\"month\": \"2026-08\", \"net_worth\": 57493.0}, {\"month\": \"2026-09\", \"net_worth\": 58445.64}, {\"month\": \"2026-10\", \"net_worth\": 59044.72}, {\"month\": \"2026-11\", \"net_worth\": 59280.27}], \"currency\": \"EUR\"}",
+  "tool": "get_net_worth_trend"
+ },
+ {
+  "args": {},
+  "content": "{\"tables\": [{\"name\": \"accounts\", \"sql\": \"CREATE TABLE accounts (\\n                id           INTEGER PRIMARY KEY AUTOINCREMENT,\\n                name         TEXT    NOT NULL UNIQUE,\\n                currency     TEXT    NOT NULL DEFAULT 'EUR',\\n                account_type TEXT    NOT NULL DEFAULT 'other',\\n                active       INTEGER NOT NULL DEFAULT 1\\n            )\"}, {\"name\": \"balances\", \"sql\": \"CREATE TABLE balances (\\n                id             INTEGER PRIMARY KEY AUTOINCREMENT,\\n                account_id     INTEGER NOT NULL REFERENCES accounts(id),\\n                date           TEXT    NOT NULL,\\n                amount_native  REAL    NOT NULL,\\n                amount_base    REAL    NOT NULL,\\n                UNIQUE(account_id, date)\\n            )\"}, {\"name\": \"budgets\", \"sql\": \"CREATE TABLE budgets (\\n                id             INTEGER PRIMARY KEY AUTOINCREMENT,\\n                category_name  TEXT    NOT NULL UNIQUE,\\n                monthly_amount REAL    NOT NULL,\\n                rollover       INTEGER NOT NULL DEFAULT 0,\\n                start_month    TEXT    NOT NULL,\\n                active         INTEGER NOT NULL DEFAULT 1\\n            )\"}, {\"name\": \"categories\", \"sql\": \"CREATE TABLE categories (\\n                id          INTEGER PRIMARY KEY AUTOINCREMENT,\\n                name        TEXT    NOT NULL UNIQUE,\\n                color       TEXT    NOT NULL DEFAULT '#6b7280',\\n                is_income   INTEGER NOT NULL DEFAULT 0,\\n                is_transfer INTEGER NOT NULL DEFAULT 0\\n            )\"}, {\"name\": \"fuel_prices\", \"sql\": \"CREATE TABLE fuel_prices (\\n                month         TEXT PRIMARY KEY,  -- YYYY-MM\\n                eur_per_litre REAL NOT NULL CHECK (eur_per_litre > 0)\\n            )\"}, {\"name\": \"fx_rates\", \"sql\": \"CREATE TABLE fx_rates (\\n                currency    TEXT PRIMARY KEY,\\n                rate_to_base REAL NOT NULL,\\n                updated_at  TEXT NOT NULL\\n            )\"}, {\"name\": \"keyword_rules\", \"sql\": \"CREATE TABLE keyword_rules (\\n                id            INTEGER PRIMARY KEY AUTOINCREMENT,\\n                keyword       TEXT    NOT NULL,\\n                category_name TEXT    NOT NULL,\\n                match_field   TEXT    NOT NULL DEFAULT 'any',\\n                priority      INTEGER NOT NULL DEFAULT 0\\n            )\"}, {\"name\": \"sync_log\", \"sql\": \"CREATE TABLE sync_log (\\n                id          INTEGER PRIMARY KEY AUTOINCREMENT,\\n                integration TEXT NOT NULL,\\n                status      TEXT NOT NULL,   -- 'success' | 'error'\\n                message     TEXT,\\n                ran_at      TEXT NOT NULL\\n            )\"}, {\"name\": \"transactions\", \"sql\": \"CREATE TABLE transactions (\\n                id           INTEGER PRIMARY KEY AUTOINCREMENT,\\n                account_id   INTEGER NOT NULL REFERENCES accounts(id),\\n                date         TEXT    NOT NULL,\\n                value_date   TEXT,\\n                description  TEXT    NOT NULL,\\n                reference    TEXT,\\n                amount       REAL    NOT NULL,\\n                amount_base  REAL,\\n                balance      REAL,\\n                notes        TEXT,\\n                category     TEXT,\\n                UNIQUE(account_id, date, description, amount)\\n            )\"}, {\"name\": \"trip_flags\", \"sql\": \"CREATE TABLE trip_flags (\\n                id         INTEGER PRIMARY KEY AUTOINCREMENT,\\n                start_date TEXT NOT NULL,\\n                end_date   TEXT NOT NULL,\\n                note       TEXT NOT NULL DEFAULT '',\\n                created_at TEXT NOT NULL\\n            )\"}]}",
+  "tool": "get_schema"
+ },
+ {
+  "args": {
+   "query": "SELECT name, currency FROM accounts ORDER BY id"
+  },
+  "content": "{\"columns\": [\"name\", \"currency\"], \"rows\": [{\"name\": \"Conto Demo\", \"currency\": \"EUR\"}, {\"name\": \"Risparmio Demo\", \"currency\": \"EUR\"}, {\"name\": \"Carta Demo\", \"currency\": \"EUR\"}, {\"name\": \"Broker Demo\", \"currency\": \"EUR\"}, {\"name\": \"Wallet Demo\", \"currency\": \"USD\"}, {\"name\": \"Pensione Demo\", \"currency\": \"EUR\"}], \"row_count\": 6, \"truncated\": false}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "with t as (select category, count(*) n from transactions group by category) select * from t order by n desc, category limit 3;"
+  },
+  "content": "{\"columns\": [\"category\", \"n\"], \"rows\": [{\"category\": \"Groceries\", \"n\": 92}, {\"category\": \"Entertainment\", \"n\": 78}, {\"category\": \"Food\", \"n\": 70}], \"row_count\": 3, \"truncated\": false}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "SELECT id FROM transactions ORDER BY id"
+  },
+  "content": "{\"columns\": [\"id\"], \"rows\": [{\"id\": 1}, {\"id\": 2}, {\"id\": 3}, {\"id\": 4}, {\"id\": 5}, {\"id\": 6}, {\"id\": 7}, {\"id\": 8}, {\"id\": 9}, {\"id\": 10}, {\"id\": 11}, {\"id\": 12}, {\"id\": 13}, {\"id\": 14}, {\"id\": 15}, {\"id\": 16}, {\"id\": 17}, {\"id\": 18}, {\"id\": 19}, {\"id\": 20}, {\"id\": 21}, {\"id\": 22}, {\"id\": 23}, {\"id\": 24}, {\"id\": 25}, {\"id\": 26}, {\"id\": 27}, {\"id\": 28}, {\"id\": 29}, {\"id\": 30}, {\"id\": 31}, {\"id\": 32}, {\"id\": 33}, {\"id\": 34}, {\"id\": 35}, {\"id\": 36}, {\"id\": 37}, {\"id\": 38}, {\"id\": 39}, {\"id\": 40}, {\"id\": 41}, {\"id\": 42}, {\"id\": 43}, {\"id\": 44}, {\"id\": 45}, {\"id\": 46}, {\"id\": 47}, {\"id\": 48}, {\"id\": 49}, {\"id\": 50}, {\"id\": 51}, {\"id\": 52}, {\"id\": 53}, {\"id\": 54}, {\"id\": 55}, {\"id\": 56}, {\"id\": 57}, {\"id\": 58}, {\"id\": 59}, {\"id\": 60}, {\"id\": 61}, {\"id\": 62}, {\"id\": 63}, {\"id\": 64}, {\"id\": 65}, {\"id\": 66}, {\"id\": 67}, {\"id\": 68}, {\"id\": 69}, {\"id\": 70}, {\"id\": 71}, {\"id\": 72}, {\"id\": 73}, {\"id\": 74}, {\"id\": 75}, {\"id\": 76}, {\"id\": 77}, {\"id\": 78}, {\"id\": 79}, {\"id\": 80}, {\"id\": 81}, {\"id\": 82}, {\"id\": 83}, {\"id\": 84}, {\"id\": 85}, {\"id\": 86}, {\"id\": 87}, {\"id\": 88}, {\"id\": 89}, {\"id\": 90}, {\"id\": 91}, {\"id\": 92}, {\"id\": 93}, {\"id\": 94}, {\"id\": 95}, {\"id\": 96}, {\"id\": 97}, {\"id\": 98}, {\"id\": 99}, {\"id\": 100}, {\"id\": 101}, {\"id\": 102}, {\"id\": 103}, {\"id\": 104}, {\"id\": 105}, {\"id\": 106}, {\"id\": 107}, {\"id\": 108}, {\"id\": 109}, {\"id\": 110}, {\"id\": 111}, {\"id\": 112}, {\"id\": 113}, {\"id\": 114}, {\"id\": 115}, {\"id\": 116}, {\"id\": 117}, {\"id\": 118}, {\"id\": 119}, {\"id\": 120}, {\"id\": 121}, {\"id\": 122}, {\"id\": 123}, {\"id\": 124}, {\"id\": 125}, {\"id\": 126}, {\"id\": 127}, {\"id\": 128}, {\"id\": 129}, {\"id\": 130}, {\"id\": 131}, {\"id\": 132}, {\"id\": 133}, {\"id\": 134}, {\"id\": 135}, {\"id\": 136}, {\"id\": 137}, {\"id\": 138}, {\"id\": 139}, {\"id\": 140}, {\"id\": 141}, {\"id\": 142}, {\"id\": 143}, {\"id\": 144}, {\"id\": 145}, {\"id\": 146}, {\"id\": 147}, {\"id\": 148}, {\"id\": 149}, {\"id\": 150}, {\"id\": 151}, {\"id\": 152}, {\"id\": 153}, {\"id\": 154}, {\"id\": 155}, {\"id\": 156}, {\"id\": 157}, {\"id\": 158}, {\"id\": 159}, {\"id\": 160}, {\"id\": 161}, {\"id\": 162}, {\"id\": 163}, {\"id\": 164}, {\"id\": 165}, {\"id\": 166}, {\"id\": 167}, {\"id\": 168}, {\"id\": 169}, {\"id\": 170}, {\"id\": 171}, {\"id\": 172}, {\"id\": 173}, {\"id\": 174}, {\"id\": 175}, {\"id\": 176}, {\"id\": 177}, {\"id\": 178}, {\"id\": 179}, {\"id\": 180}, {\"id\": 181}, {\"id\": 182}, {\"id\": 183}, {\"id\": 184}, {\"id\": 185}, {\"id\": 186}, {\"id\": 187}, {\"id\": 188}, {\"id\": 189}, {\"id\": 190}, {\"id\": 191}, {\"id\": 192}, {\"id\": 193}, {\"id\": 194}, {\"id\": 195}, {\"id\": 196}, {\"id\": 197}, {\"id\": 198}, {\"id\": 199}, {\"id\": 200}], \"row_count\": 200, \"truncated\": true}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": ""
+  },
+  "content": "{\"error\": \"Empty query\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "SELECT 1; SELECT 2"
+  },
+  "content": "{\"error\": \"Only a single statement is allowed\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "DELETE FROM transactions"
+  },
+  "content": "{\"error\": \"Only SELECT queries are allowed (read-only)\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "PRAGMA table_info(accounts)"
+  },
+  "content": "{\"error\": \"Only SELECT queries are allowed (read-only)\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "SELECT * FROM no_such_table"
+  },
+  "content": "{\"error\": \"SQL error: no such table: no_such_table\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "SELECT * FROM app_settings"
+  },
+  "content": "{\"error\": \"The app_settings table is not accessible\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "SELECT * FROM movement_segments"
+  },
+  "content": "{\"error\": \"The movement_segments table is not accessible\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "SELECT * FROM movement_visits"
+  },
+  "content": "{\"error\": \"The movement_visits table is not accessible\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "SELECT * FROM movement_days"
+  },
+  "content": "{\"error\": \"The movement_days table is not accessible\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "SELECT * FROM movement_places"
+  },
+  "content": "{\"error\": \"The movement_places table is not accessible\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "SELECT * FROM movement_homes"
+  },
+  "content": "{\"error\": \"The movement_homes table is not accessible\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "SELECT * FROM ui_events"
+  },
+  "content": "{\"error\": \"The ui_events table is not accessible\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {
+   "query": "SELECT key FROM main.APP_SETTINGS"
+  },
+  "content": "{\"error\": \"The app_settings table is not accessible\"}",
+  "tool": "run_sql"
+ },
+ {
+  "args": {},
+  "content": "{\"level\": \"country\", \"totals\": {\"visits\": 150, \"seconds\": 4383000, \"km\": 3528.0, \"km_by_mode\": {\"FLYING\": 3000.0, \"IN_BUS\": 336.0, \"IN_PASSENGER_VEHICLE\": 192.0}, \"spend\": 5486.75, \"spend_by_category\": {\"Groceries\": 1645.1, \"Shopping\": 1222.03, \"Food\": 774.79, \"Health\": 404.36, \"Travel\": 377.1, \"Entertainment\": 374.66, \"Transport\": 309.1, \"Sport\": 270.0, \"Uncategorized\": 109.61}}, \"groups\": [{\"key\": \"country:IT\", \"name\": \"Italia\", \"country\": \"IT\", \"visits\": 148, \"seconds\": 4300200, \"km_by_mode\": {\"FLYING\": 3000.0, \"IN_BUS\": 336.0, \"IN_PASSENGER_VEHICLE\": 192.0}, \"km\": 3528.0, \"spend\": 5474.75, \"spend_by_category\": {\"Groceries\": 1645.1, \"Shopping\": 1222.03, \"Food\": 774.79, \"Health\": 404.36, \"Travel\": 377.1, \"Entertainment\": 362.66, \"Transport\": 309.1, \"Sport\": 270.0, \"Uncategorized\": 109.61}, \"first\": \"2026-06-18\", \"last\": \"2026-11-14\"}, {\"key\": \"country:PT\", \"name\": \"Portogallo\", \"country\": \"PT\", \"visits\": 1, \"seconds\": 41400, \"km_by_mode\": {}, \"km\": 0, \"spend\": 12.0, \"spend_by_category\": {\"Entertainment\": 12.0}, \"first\": \"2026-09-26\", \"last\": \"2026-09-26\"}, {\"key\": \"country:DE\", \"name\": \"Germania\", \"country\": \"DE\", \"visits\": 1, \"seconds\": 41400, \"km_by_mode\": {}, \"km\": 0, \"spend\": 0.0, \"spend_by_category\": {}, \"first\": \"2026-10-24\", \"last\": \"2026-10-24\"}], \"long_trips\": [{\"key\": \"city:IT|Lazio|Rome~city:IT|Lombardy|Milan\", \"from_name\": \"Rome\", \"to_name\": \"Milan\", \"trips\": 1, \"km\": 480.0, \"modes\": {\"FLYING\": 1}, \"first\": \"2026-08-27\", \"last\": \"2026-08-27\"}, {\"key\": \"city:IT|Lombardy|Milan~city:PT|Lisbon|Lisbon\", \"from_name\": \"Milan\", \"to_name\": \"Lisbon\", \"trips\": 1, \"km\": 1680.0, \"modes\": {\"FLYING\": 1}, \"first\": \"2026-09-26\", \"last\": \"2026-09-26\"}, {\"key\": \"city:DE|State of Berlin|Berlin~city:IT|Lombardy|Milan\", \"from_name\": \"Berlin\", \"to_name\": \"Milan\", \"trips\": 1, \"km\": 840.0, \"modes\": {\"FLYING\": 1}, \"first\": \"2026-10-24\", \"last\": \"2026-10-24\"}], \"note\": \"Spese collegate ai luoghi per giorno (luogo con pi\\u00f9 tempo trascorso), non per negozio.\"}",
+  "tool": "get_movement_summary"
+ },
+ {
+  "args": {
+   "level": "city",
+   "limit": 2
+  },
+  "content": "{\"level\": \"city\", \"totals\": {\"visits\": 150, \"seconds\": 4383000, \"km\": 3528.0, \"km_by_mode\": {\"FLYING\": 3000.0, \"IN_BUS\": 336.0, \"IN_PASSENGER_VEHICLE\": 192.0}, \"spend\": 5486.75, \"spend_by_category\": {\"Groceries\": 1645.1, \"Shopping\": 1222.03, \"Food\": 774.79, \"Health\": 404.36, \"Travel\": 377.1, \"Entertainment\": 374.66, \"Transport\": 309.1, \"Sport\": 270.0, \"Uncategorized\": 109.61}}, \"groups\": [{\"key\": \"city:IT|Lombardy|Milan\", \"name\": \"Milan\", \"country\": \"IT\", \"visits\": 145, \"seconds\": 4176000, \"km_by_mode\": {\"FLYING\": 3000.0, \"IN_BUS\": 336.0, \"IN_PASSENGER_VEHICLE\": 192.0}, \"km\": 3528.0, \"spend\": 5360.7, \"spend_by_category\": {\"Groceries\": 1562.39, \"Shopping\": 1222.03, \"Food\": 767.45, \"Health\": 404.36, \"Travel\": 377.1, \"Entertainment\": 338.66, \"Transport\": 309.1, \"Sport\": 270.0, \"Uncategorized\": 109.61}, \"first\": \"2026-06-18\", \"last\": \"2026-11-14\"}, {\"key\": \"city:IT|Lombardy|Bergamo\", \"name\": \"Bergamo\", \"country\": \"IT\", \"visits\": 1, \"seconds\": 41400, \"km_by_mode\": {}, \"km\": 0, \"spend\": 48.46, \"spend_by_category\": {\"Groceries\": 48.46}, \"first\": \"2026-07-08\", \"last\": \"2026-07-08\"}], \"long_trips\": [{\"key\": \"city:IT|Lombardy|Bergamo~city:IT|Lombardy|Milan\", \"from_name\": \"Bergamo\", \"to_name\": \"Milan\", \"trips\": 1, \"km\": 52.0, \"modes\": {\"IN_PASSENGER_VEHICLE\": 1}, \"first\": \"2026-07-08\", \"last\": \"2026-07-08\"}, {\"key\": \"city:IT|Lombardy|Milan~city:IT|Piedmont|Turin\", \"from_name\": \"Milan\", \"to_name\": \"Turin\", \"trips\": 1, \"km\": 140.0, \"modes\": {\"IN_PASSENGER_VEHICLE\": 1}, \"first\": \"2026-08-02\", \"last\": \"2026-08-02\"}], \"note\": \"Spese collegate ai luoghi per giorno (luogo con pi\\u00f9 tempo trascorso), non per negozio.\"}",
+  "tool": "get_movement_summary"
+ },
+ {
+  "args": {
+   "date_from": "2026-09-01",
+   "date_to": "2026-10-31",
+   "level": "region",
+   "modes": [
+    "flying"
+   ]
+  },
+  "content": "{\"level\": \"region\", \"totals\": {\"visits\": 61, \"seconds\": 1782000, \"km\": 2520.0, \"km_by_mode\": {\"FLYING\": 2520.0}, \"spend\": 2520.06, \"spend_by_category\": {\"Groceries\": 693.71, \"Shopping\": 602.13, \"Food\": 408.91, \"Travel\": 214.76, \"Entertainment\": 178.6, \"Health\": 166.73, \"Transport\": 113.24, \"Sport\": 90.0, \"Uncategorized\": 51.98}}, \"groups\": [{\"key\": \"region:IT|Lombardy\", \"name\": \"Lombardy\", \"country\": \"IT\", \"visits\": 59, \"seconds\": 1699200, \"km_by_mode\": {\"FLYING\": 2520.0}, \"km\": 2520.0, \"spend\": 2508.06, \"spend_by_category\": {\"Groceries\": 693.71, \"Shopping\": 602.13, \"Food\": 408.91, \"Travel\": 214.76, \"Health\": 166.73, \"Entertainment\": 166.6, \"Transport\": 113.24, \"Sport\": 90.0, \"Uncategorized\": 51.98}, \"first\": \"2026-09-01\", \"last\": \"2026-10-31\"}, {\"key\": \"region:PT|Lisbon\", \"name\": \"Lisbon\", \"country\": \"PT\", \"visits\": 1, \"seconds\": 41400, \"km_by_mode\": {}, \"km\": 0, \"spend\": 12.0, \"spend_by_category\": {\"Entertainment\": 12.0}, \"first\": \"2026-09-26\", \"last\": \"2026-09-26\"}, {\"key\": \"region:DE|State of Berlin\", \"name\": \"State of Berlin\", \"country\": \"DE\", \"visits\": 1, \"seconds\": 41400, \"km_by_mode\": {}, \"km\": 0, \"spend\": 0.0, \"spend_by_category\": {}, \"first\": \"2026-10-24\", \"last\": \"2026-10-24\"}], \"long_trips\": [{\"key\": \"city:IT|Lombardy|Milan~city:PT|Lisbon|Lisbon\", \"from_name\": \"Milan\", \"to_name\": \"Lisbon\", \"trips\": 1, \"km\": 1680.0, \"modes\": {\"FLYING\": 1}, \"first\": \"2026-09-26\", \"last\": \"2026-09-26\"}, {\"key\": \"city:DE|State of Berlin|Berlin~city:IT|Lombardy|Milan\", \"from_name\": \"Berlin\", \"to_name\": \"Milan\", \"trips\": 1, \"km\": 840.0, \"modes\": {\"FLYING\": 1}, \"first\": \"2026-10-24\", \"last\": \"2026-10-24\"}], \"note\": \"Spese collegate ai luoghi per giorno (luogo con pi\\u00f9 tempo trascorso), non per negozio.\"}",
+  "tool": "get_movement_summary"
+ },
+ {
+  "args": {
+   "category": "Food",
+   "level": "city"
+  },
+  "content": "{\"level\": \"city\", \"totals\": {\"visits\": 27, \"seconds\": 790200, \"km\": 194.4, \"km_by_mode\": {\"IN_PASSENGER_VEHICLE\": 140.0, \"IN_BUS\": 54.4}, \"spend\": 774.79, \"spend_by_category\": {\"Food\": 774.79}}, \"groups\": [{\"key\": \"city:IT|Lombardy|Milan\", \"name\": \"Milan\", \"country\": \"IT\", \"visits\": 26, \"seconds\": 748800, \"km_by_mode\": {\"IN_PASSENGER_VEHICLE\": 140.0, \"IN_BUS\": 54.4}, \"km\": 194.4, \"spend\": 767.45, \"spend_by_category\": {\"Food\": 767.45}, \"first\": \"2026-06-20\", \"last\": \"2026-11-09\"}, {\"key\": \"city:IT|Piedmont|Turin\", \"name\": \"Turin\", \"country\": \"IT\", \"visits\": 1, \"seconds\": 41400, \"km_by_mode\": {}, \"km\": 0, \"spend\": 7.34, \"spend_by_category\": {\"Food\": 7.34}, \"first\": \"2026-08-02\", \"last\": \"2026-08-02\"}], \"long_trips\": [{\"key\": \"city:IT|Lombardy|Milan~city:IT|Piedmont|Turin\", \"from_name\": \"Milan\", \"to_name\": \"Turin\", \"trips\": 1, \"km\": 140.0, \"modes\": {\"IN_PASSENGER_VEHICLE\": 1}, \"first\": \"2026-08-02\", \"last\": \"2026-08-02\"}], \"note\": \"Spese collegate ai luoghi per giorno (luogo con pi\\u00f9 tempo trascorso), non per negozio.\"}",
+  "tool": "get_movement_summary"
+ },
+ {
+  "args": {
+   "level": "place"
+  },
+  "content": "{\"error\": \"level deve essere country, region o city\"}",
+  "tool": "get_movement_summary"
+ },
+ {
+  "args": {},
+  "content": "{\"trips\": [{\"id\": \"2026-10-24\", \"start_date\": \"2026-10-24\", \"end_date\": \"2026-10-24\", \"days\": 1, \"name\": \"Germania\", \"abroad\": true, \"countries\": [\"Germania\"], \"cities\": [\"Berlin\"], \"km\": 840, \"km_by_mode\": {\"FLYING\": 840}, \"spend\": 0, \"spend_on_spot\": 0, \"spend_travel\": 0, \"travel_costs\": [], \"spend_by_category\": {}}, {\"id\": \"2026-09-26\", \"start_date\": \"2026-09-26\", \"end_date\": \"2026-09-26\", \"days\": 1, \"name\": \"Portogallo\", \"abroad\": true, \"countries\": [\"Portogallo\"], \"cities\": [\"Lisbon\"], \"km\": 1680, \"km_by_mode\": {\"FLYING\": 1680}, \"spend\": 12.0, \"spend_on_spot\": 12.0, \"spend_travel\": 0, \"travel_costs\": [], \"spend_by_category\": {\"Entertainment\": 12.0}}], \"note\": \"spend = spese sul posto (Food, Groceries, Transport, Entertainment) + voli/alloggi/noleggi abbinati al viaggio (travel_costs, ciascuno con il motivo dell'abbinamento); acquisti generici esclusi.\"}",
+  "tool": "get_trips"
+ },
+ {
+  "args": {
+   "date_from": "2026-10-01",
+   "limit": 1
+  },
+  "content": "{\"trips\": [{\"id\": \"2026-10-24\", \"start_date\": \"2026-10-24\", \"end_date\": \"2026-10-24\", \"days\": 1, \"name\": \"Germania\", \"abroad\": true, \"countries\": [\"Germania\"], \"cities\": [\"Berlin\"], \"km\": 840, \"km_by_mode\": {\"FLYING\": 840}, \"spend\": 0, \"spend_on_spot\": 0, \"spend_travel\": 0, \"travel_costs\": [], \"spend_by_category\": {}}], \"note\": \"spend = spese sul posto (Food, Groceries, Transport, Entertainment) + voli/alloggi/noleggi abbinati al viaggio (travel_costs, ciascuno con il motivo dell'abbinamento); acquisti generici esclusi.\"}",
+  "tool": "get_trips"
+ },
+ {
+  "args": {},
+  "content": "{\"home\": {\"city\": \"Milan\", \"country\": \"Italia\"}, \"countries\": 3, \"cities\": 6, \"km\": 3528, \"earth_laps\": 0.09, \"days_away\": 5, \"days_abroad\": 2, \"trips\": 2, \"modes\": [{\"mode\": \"FLYING\", \"km\": 3000, \"share\": 0.85}, {\"mode\": \"IN_BUS\", \"km\": 336, \"share\": 0.095}, {\"mode\": \"IN_PASSENGER_VEHICLE\", \"km\": 192, \"share\": 0.054}], \"top_countries\": [{\"country\": \"Italia\", \"code\": \"IT\", \"days\": 148}, {\"country\": \"Portogallo\", \"code\": \"PT\", \"days\": 1}, {\"country\": \"Germania\", \"code\": \"DE\", \"days\": 1}], \"new_countries\": [], \"favourite_city\": {\"city\": \"Bergamo\", \"country\": \"Italia\", \"days\": 0.5}, \"longest_trip\": {\"from\": \"Milan\", \"to\": \"Lisbon\", \"from_country\": \"Italia\", \"to_country\": \"Portogallo\", \"mode\": \"FLYING\", \"km\": 1680, \"date\": \"2026-09-26\"}, \"farthest\": {\"city\": \"Lisbon\", \"country\": \"Portogallo\", \"km\": 1683, \"date\": \"2026-09-26\"}, \"busiest_month\": {\"month\": \"2026-09\", \"km\": 1750}, \"spend_travel\": 12.0, \"spend_travel_top\": [{\"name\": \"Portogallo\", \"start_date\": \"2026-09-26\", \"amount\": 12.0}, {\"name\": \"Germania\", \"start_date\": \"2026-10-24\", \"amount\": 0}]}",
+  "tool": "get_movement_highlights"
+ },
+ {
+  "args": {
+   "date_from": "2026-09-01",
+   "date_to": "2026-09-30"
+  },
+  "content": "{\"home\": {\"city\": \"Milan\", \"country\": \"Italia\"}, \"countries\": 2, \"cities\": 2, \"km\": 1750, \"earth_laps\": 0.04, \"days_away\": 1, \"days_abroad\": 1, \"trips\": 1, \"modes\": [{\"mode\": \"FLYING\", \"km\": 1680, \"share\": 0.96}, {\"mode\": \"IN_BUS\", \"km\": 70, \"share\": 0.04}], \"top_countries\": [{\"country\": \"Italia\", \"code\": \"IT\", \"days\": 29}, {\"country\": \"Portogallo\", \"code\": \"PT\", \"days\": 1}], \"new_countries\": [{\"country\": \"Portogallo\", \"code\": \"PT\", \"first\": \"2026-09-26\"}], \"favourite_city\": {\"city\": \"Lisbon\", \"country\": \"Portogallo\", \"days\": 0.5}, \"longest_trip\": {\"from\": \"Milan\", \"to\": \"Lisbon\", \"from_country\": \"Italia\", \"to_country\": \"Portogallo\", \"mode\": \"FLYING\", \"km\": 1680, \"date\": \"2026-09-26\"}, \"farthest\": {\"city\": \"Lisbon\", \"country\": \"Portogallo\", \"km\": 1683, \"date\": \"2026-09-26\"}, \"busiest_month\": {\"month\": \"2026-09\", \"km\": 1750}, \"spend_travel\": 12.0, \"spend_travel_top\": [{\"name\": \"Portogallo\", \"start_date\": \"2026-09-26\", \"amount\": 12.0}]}",
+  "tool": "get_movement_highlights"
+ },
+ {
+  "args": {},
+  "content": "{\"months\": [{\"month\": \"2025-11\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 47.71, \"refunds\": 0.0, \"net_spend\": 47.71, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 1.713, \"litres\": 27.9, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2025-12\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 49.28, \"refunds\": 0.0, \"net_spend\": 49.28, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 1.705, \"litres\": 28.9, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2026-01\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 47.37, \"refunds\": 0.0, \"net_spend\": 47.37, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 1.636, \"litres\": 29.0, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2026-02\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 68.58, \"refunds\": 0.0, \"net_spend\": 68.58, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 1.647, \"litres\": 41.6, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2026-03\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 67.5, \"refunds\": 0.0, \"net_spend\": 67.5, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 1.749, \"litres\": 38.6, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2026-04\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 61.94, \"refunds\": 0.0, \"net_spend\": 61.94, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 1.76, \"litres\": 35.2, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2026-05\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 69.37, \"refunds\": 0.0, \"net_spend\": 69.37, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 1.906, \"litres\": 36.4, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2026-06\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 41.0, \"refunds\": 0.0, \"net_spend\": 41.0, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 1.886, \"litres\": 21.7, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2026-07\", \"km\": 52.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 42.59, \"refunds\": 0.0, \"net_spend\": 42.59, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 1.886, \"litres\": 22.6, \"l_per_100km\": 43.43, \"eur_per_100km\": 81.9, \"checks\": [\"consumo fuori 4\\u20139 l/100 km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2026-08\", \"km\": 140.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 73.67, \"refunds\": 0.0, \"net_spend\": 73.67, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 1.999, \"litres\": 36.9, \"l_per_100km\": 26.32, \"eur_per_100km\": 52.62, \"checks\": [\"consumo fuori 4\\u20139 l/100 km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2026-09\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 45.06, \"refunds\": 0.0, \"net_spend\": 45.06, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 2.104, \"litres\": 21.4, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2026-10\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 62.18, \"refunds\": 0.0, \"net_spend\": 62.18, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 2.029, \"litres\": 30.6, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2026-11\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 67.6, \"refunds\": 0.0, \"net_spend\": 67.6, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 2.001, \"litres\": 33.8, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}], \"years\": [{\"year\": \"2026\", \"km\": 192.0, \"net_spend\": 646.86, \"litres\": 347.8, \"fills\": 11, \"months_to_check\": 11, \"l_per_100km\": 181.15, \"eur_per_100km\": 336.91}, {\"year\": \"2025\", \"km\": 0.0, \"net_spend\": 96.99, \"litres\": 56.8, \"fills\": 2, \"months_to_check\": 2, \"l_per_100km\": null, \"eur_per_100km\": null}], \"exclude_flags\": true, \"consumption_range\": [4.0, 9.0]}",
+  "tool": "get_fuel_report"
+ },
+ {
+  "args": {
+   "exclude_flags": false,
+   "year": 2025
+  },
+  "content": "{\"months\": [{\"month\": \"2025-11\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 47.71, \"refunds\": 0.0, \"net_spend\": 47.71, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 1.713, \"litres\": 27.9, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}, {\"month\": \"2025-12\", \"km\": 0.0, \"km_excluded\": 0.0, \"km_abroad\": 0.0, \"spend\": 49.28, \"refunds\": 0.0, \"net_spend\": 49.28, \"spend_excluded\": 0.0, \"fills\": 1, \"eur_per_litre\": 1.705, \"litres\": 28.9, \"l_per_100km\": null, \"eur_per_100km\": null, \"checks\": [\"rifornimenti senza km\"], \"check\": true, \"reliable\": true}], \"years\": [{\"year\": \"2025\", \"km\": 0.0, \"net_spend\": 96.99, \"litres\": 56.8, \"fills\": 2, \"months_to_check\": 2, \"l_per_100km\": null, \"eur_per_100km\": null}], \"exclude_flags\": false, \"consumption_range\": [4.0, 9.0]}",
+  "tool": "get_fuel_report"
+ },
+ {
+  "args": {},
+  "content": "{\"suggestions\": [], \"existing\": []}",
+  "tool": "get_trip_flag_suggestions"
+ },
+ {
+  "args": {},
+  "content": "{\"ok\": true, \"total_changes\": 0, \"sample\": [], \"truncated\": false}",
+  "tool": "preview_reapply_keyword_rules"
+ },
+ {
+  "args": {
+   "limit": 1
+  },
+  "content": "{\"ok\": true, \"total_changes\": 0, \"sample\": [], \"truncated\": false}",
+  "tool": "preview_reapply_keyword_rules"
+ },
+ {
+  "args": {
+   "color": "#112233",
+   "is_income": false,
+   "name": "Animali"
+  },
+  "content": "{\"ok\": true, \"created\": true, \"category\": {\"id\": 19, \"name\": \"Animali\", \"color\": \"#112233\", \"is_income\": false, \"is_transfer\": false}}",
+  "tool": "create_category"
+ },
+ {
+  "args": {
+   "name": "animali"
+  },
+  "content": "{\"ok\": true, \"created\": false, \"category\": {\"id\": 19, \"name\": \"Animali\", \"color\": \"#112233\", \"is_income\": false, \"is_transfer\": false}}",
+  "tool": "create_category"
+ },
+ {
+  "args": {
+   "name": " "
+  },
+  "content": "{\"ok\": false, \"error\": \"Category name is required\"}",
+  "tool": "create_category"
+ },
+ {
+  "args": {
+   "color": "red",
+   "name": "Colore"
+  },
+  "content": "{\"ok\": false, \"error\": \"Color must be a hex value like #6b7280\"}",
+  "tool": "create_category"
+ },
+ {
+  "args": {
+   "category_name": "food",
+   "keyword": "TRATTORIA FINTA",
+   "match_field": "description",
+   "priority": 3
+  },
+  "content": "{\"ok\": true, \"created\": true, \"rule\": {\"id\": 2, \"keyword\": \"trattoria finta\", \"category_name\": \"Food\", \"match_field\": \"description\", \"priority\": 3}}",
+  "tool": "create_keyword_rule"
+ },
+ {
+  "args": {
+   "category_name": "Food",
+   "keyword": "trattoria finta",
+   "match_field": "description"
+  },
+  "content": "{\"ok\": true, \"created\": false, \"rule\": {\"id\": 2, \"keyword\": \"trattoria finta\", \"category_name\": \"Food\", \"match_field\": \"description\", \"priority\": 3}}",
+  "tool": "create_keyword_rule"
+ },
+ {
+  "args": {
+   "category_name": "Food",
+   "keyword": ""
+  },
+  "content": "{\"ok\": false, \"error\": \"Keyword is required\"}",
+  "tool": "create_keyword_rule"
+ },
+ {
+  "args": {
+   "category_name": "Missing",
+   "keyword": "x"
+  },
+  "content": "{\"ok\": false, \"error\": \"Category 'Missing' not found\"}",
+  "tool": "create_keyword_rule"
+ },
+ {
+  "args": {
+   "category_name": "Food",
+   "keyword": "x",
+   "match_field": "both"
+  },
+  "content": "{\"ok\": false, \"error\": \"match_field must be description, reference, or any\"}",
+  "tool": "create_keyword_rule"
+ },
+ {
+  "args": {
+   "category_name": "Animali",
+   "transaction_id": 9
+  },
+  "content": "{\"ok\": true, \"transaction\": {\"id\": 9, \"date\": \"2025-11-07\", \"description\": \"MERCATO RIONALE 4\", \"amount\": -23.68, \"old_category\": \"Groceries\", \"new_category\": \"Animali\"}}",
+  "tool": "update_transaction_category"
+ },
+ {
+  "args": {
+   "category_name": "Food",
+   "transaction_id": 99999
+  },
+  "content": "{\"ok\": false, \"error\": \"Transaction 99999 not found\"}",
+  "tool": "update_transaction_category"
+ },
+ {
+  "args": {
+   "category_name": "Missing",
+   "transaction_id": 9
+  },
+  "content": "{\"ok\": false, \"error\": \"Category 'Missing' not found\"}",
+  "tool": "update_transaction_category"
+ },
+ {
+  "args": {
+   "category_name": "animali",
+   "monthly_amount": 25,
+   "rollover": true
+  },
+  "content": "{\"ok\": true, \"created\": true, \"budget\": {\"id\": 6, \"category_name\": \"Animali\", \"monthly_amount\": 25.0, \"rollover\": true, \"start_month\": \"2026-11\", \"active\": true}}",
+  "tool": "create_budget"
+ },
+ {
+  "args": {
+   "category_name": "Animali",
+   "monthly_amount": 30
+  },
+  "content": "{\"ok\": true, \"created\": false, \"budget\": {\"id\": 6, \"category_name\": \"Animali\", \"monthly_amount\": 25.0, \"rollover\": true, \"start_month\": \"2026-11\", \"active\": true}}",
+  "tool": "create_budget"
+ },
+ {
+  "args": {
+   "category_name": "__total__",
+   "monthly_amount": 3000
+  },
+  "content": "{\"ok\": true, \"created\": true, \"budget\": {\"id\": 7, \"category_name\": \"__total__\", \"monthly_amount\": 3000.0, \"rollover\": false, \"start_month\": \"2026-11\", \"active\": true}}",
+  "tool": "create_budget"
+ },
+ {
+  "args": {
+   "category_name": "Income",
+   "monthly_amount": 30
+  },
+  "content": "{\"ok\": false, \"error\": \"Cannot budget an income/transfer category\"}",
+  "tool": "create_budget"
+ },
+ {
+  "args": {
+   "category_name": "Missing",
+   "monthly_amount": 30
+  },
+  "content": "{\"ok\": false, \"error\": \"Category 'Missing' not found\"}",
+  "tool": "create_budget"
+ },
+ {
+  "args": {
+   "category_name": "Bills",
+   "monthly_amount": 0
+  },
+  "content": "{\"ok\": false, \"error\": \"monthly_amount must be greater than 0\"}",
+  "tool": "create_budget"
+ },
+ {
+  "args": {
+   "category_name": "Entertainment",
+   "keyword": "bar demo",
+   "priority": 1
+  },
+  "content": "{\"ok\": true, \"created\": true, \"rule\": {\"id\": 3, \"keyword\": \"bar demo\", \"category_name\": \"Entertainment\", \"match_field\": \"any\", \"priority\": 1}}",
+  "tool": "create_keyword_rule"
+ },
+ {
+  "args": {
+   "limit": 2
+  },
+  "content": "{\"ok\": true, \"total_changes\": 31, \"sample\": [{\"id\": 473, \"date\": \"2026-11-09\", \"description\": \"BAR DEMO 1\", \"amount\": -6.07, \"old_category\": \"Food\", \"new_category\": \"Entertainment\"}, {\"id\": 445, \"date\": \"2026-10-14\", \"description\": \"BAR DEMO 1\", \"amount\": -7.87, \"old_category\": \"Food\", \"new_category\": \"Entertainment\"}], \"truncated\": true}",
+  "tool": "preview_reapply_keyword_rules"
+ },
+ {
+  "args": {},
+  "content": "{\"ok\": false, \"error\": \"Set confirm=true only after the user approves the preview\"}",
+  "tool": "reapply_keyword_rules"
+ },
+ {
+  "args": {
+   "confirm": true
+  },
+  "content": "{\"ok\": true, \"updated\": 31}",
+  "tool": "reapply_keyword_rules"
+ },
+ {
+  "args": {},
+  "content": "{\"ok\": true, \"total_changes\": 0, \"sample\": [], \"truncated\": false}",
+  "tool": "preview_reapply_keyword_rules"
+ },
+ {
+  "args": {},
+  "content": "{\"error\": \"Unknown tool: no_such_tool\"}",
+  "tool": "no_such_tool"
+ },
+ {
+  "args": {
+   "months": "many"
+  },
+  "content": "{\"error\": \"invalid literal for int() with base 10: 'many'\"}",
+  "tool": "get_spending_by_category"
+ },
+ {
+  "args": {
+   "category_name": "Food",
+   "transaction_id": "abc"
+  },
+  "content": "{\"ok\": false, \"error\": \"transaction_id must be an integer\"}",
+  "tool": "update_transaction_category"
+ },
+ {
+  "args": {
+   "category_name": "Bills",
+   "monthly_amount": "lots"
+  },
+  "content": "{\"ok\": false, \"error\": \"monthly_amount must be a number greater than 0\"}",
+  "tool": "create_budget"
+ },
+ {
+  "args": {
+   "level": "street"
+  },
+  "content": "{\"error\": \"level deve essere country, region o city\"}",
+  "tool": "get_movement_summary"
+ },
+ {
+  "args": {
+   "limit": "x"
+  },
+  "content": "{\"error\": \"invalid literal for int() with base 10: 'x'\"}",
+  "tool": "get_trips"
+ },
+ {
+  "args": {
+   "confirm": "yes"
+  },
+  "content": "{\"ok\": false, \"error\": \"Set confirm=true only after the user approves the preview\"}",
+  "tool": "reapply_keyword_rules"
+ }
+]

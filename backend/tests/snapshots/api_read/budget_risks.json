@@ -1,0 +1,9 @@
+{
+ "body": {
+  "currency": "EUR",
+  "month": "2026-11",
+  "risks": []
+ },
+ "content_type": "application/json",
+ "status": 200
+}

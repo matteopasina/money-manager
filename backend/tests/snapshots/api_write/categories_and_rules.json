@@ -1,0 +1,1222 @@
+[
+ {
+  "body": {
+   "color": "#123456",
+   "id": 19,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Animali"
+  },
+  "request": "POST /api/categories {\"color\": \"#123456\", \"name\": \"  Animali  \"}",
+  "status": 201
+ },
+ {
+  "body": {
+   "detail": "A category with this name already exists"
+  },
+  "request": "POST /api/categories {\"name\": \"Animali\"}",
+  "status": 409
+ },
+ {
+  "body": {
+   "detail": [
+    {
+     "ctx": {
+      "min_length": 1
+     },
+     "input": " ",
+     "loc": [
+      "body",
+      "name"
+     ],
+     "msg": "String should have at least 1 character",
+     "type": "string_too_short"
+    }
+   ]
+  },
+  "request": "POST /api/categories {\"name\": \" \"}",
+  "status": 422
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "PUT /api/categories/1 {\"color\": \"#000000\", \"is_income\": false, \"is_transfer\": false, \"name\": \"Spesa\"}",
+  "status": 200
+ },
+ {
+  "body": {
+   "detail": "A category with this name already exists"
+  },
+  "request": "PUT /api/categories/1 {\"name\": \"Food\"}",
+  "status": 409
+ },
+ {
+  "body": {
+   "detail": "Category not found"
+  },
+  "request": "PUT /api/categories/999 {\"name\": \"Nessuna\"}",
+  "status": 404
+ },
+ {
+  "body": {
+   "category_name": "Food",
+   "id": 2,
+   "keyword": "trattoria",
+   "match_field": "description",
+   "priority": 5
+  },
+  "request": "POST /api/categories/rules {\"category_name\": \"Food\", \"keyword\": \" Trattoria \", \"match_field\": \"description\", \"priority\": 5}",
+  "status": 201
+ },
+ {
+  "body": {
+   "category_name": "Transport",
+   "id": 3,
+   "keyword": "metro",
+   "match_field": "any",
+   "priority": 0
+  },
+  "request": "POST /api/categories/rules {\"category_name\": \"Transport\", \"keyword\": \"metro\"}",
+  "status": 201
+ },
+ {
+  "body": {
+   "detail": "Rule category not found"
+  },
+  "request": "POST /api/categories/rules {\"category_name\": \"Missing\", \"keyword\": \"x\"}",
+  "status": 400
+ },
+ {
+  "body": {
+   "detail": [
+    {
+     "ctx": {
+      "expected": "'description', 'reference' or 'any'"
+     },
+     "input": "both",
+     "loc": [
+      "body",
+      "match_field"
+     ],
+     "msg": "Input should be 'description', 'reference' or 'any'",
+     "type": "literal_error"
+    }
+   ]
+  },
+  "request": "POST /api/categories/rules {\"category_name\": \"Food\", \"keyword\": \"x\", \"match_field\": \"both\"}",
+  "status": 422
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "PUT /api/categories/rules/1 {\"category_name\": \"Spesa\", \"keyword\": \"SUPERMERCATO\", \"priority\": 20}",
+  "status": 200
+ },
+ {
+  "body": {
+   "detail": "Rule category not found"
+  },
+  "request": "PUT /api/categories/rules/1 {\"category_name\": \"Missing\", \"keyword\": \"x\"}",
+  "status": 400
+ },
+ {
+  "body": [
+   {
+    "category_name": "Spesa",
+    "id": 1,
+    "keyword": "supermercato",
+    "match_field": "any",
+    "priority": 20
+   },
+   {
+    "category_name": "Food",
+    "id": 2,
+    "keyword": "trattoria",
+    "match_field": "description",
+    "priority": 5
+   },
+   {
+    "category_name": "Transport",
+    "id": 3,
+    "keyword": "metro",
+    "match_field": "any",
+    "priority": 0
+   }
+  ],
+  "request": "GET /api/categories/rules",
+  "status": 200
+ },
+ {
+  "body": {
+   "updated": 0
+  },
+  "request": "POST /api/categories/rules/reapply",
+  "status": 200
+ },
+ {
+  "body": {
+   "inserted": 68,
+   "skipped": 1
+  },
+  "request": "POST /api/categories/rules/seed-defaults",
+  "status": 200
+ },
+ {
+  "body": {
+   "inserted": 0,
+   "skipped": 69
+  },
+  "request": "POST /api/categories/rules/seed-defaults",
+  "status": 200
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "DELETE /api/categories/rules/2",
+  "status": 200
+ },
+ {
+  "body": [
+   {
+    "category_name": "Spesa",
+    "id": 1,
+    "keyword": "supermercato",
+    "match_field": "any",
+    "priority": 20
+   },
+   {
+    "category_name": "Income",
+    "id": 68,
+    "keyword": "a fronte del saldo mensile",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Cash Withdrawal",
+    "id": 63,
+    "keyword": "cash at ",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Transfer",
+    "id": 66,
+    "keyword": "google pay top-up",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Bills",
+    "id": 58,
+    "keyword": "impuesto de timbre",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Bills",
+    "id": 57,
+    "keyword": "pago con tarjeta de tasa, seguros, impuestos",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Transport",
+    "id": 27,
+    "keyword": "pago con tarjeta en autopistas y peajes",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Shopping",
+    "id": 61,
+    "keyword": "pago con tarjeta en discos, libros, fotos y pc's",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Transport",
+    "id": 24,
+    "keyword": "pago con tarjeta en gasolineras",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Transport",
+    "id": 26,
+    "keyword": "pago con tarjeta en sector del automovil",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Groceries",
+    "id": 69,
+    "keyword": "pago con tarjeta en supermercados",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Transport",
+    "id": 25,
+    "keyword": "pago con tarjeta en transporte y alquiler de vehiculos",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Cash Withdrawal",
+    "id": 62,
+    "keyword": "ret. efectivo",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Cash Withdrawal",
+    "id": 64,
+    "keyword": "rit. contanti a debito con carta",
+    "match_field": "description",
+    "priority": 10
+   },
+   {
+    "category_name": "Income",
+    "id": 67,
+    "keyword": "abono de nomina",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Bills",
+    "id": 54,
+    "keyword": "addebito american express",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Transport",
+    "id": 23,
+    "keyword": "agip",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Travel",
+    "id": 37,
+    "keyword": "airbnb",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Groceries",
+    "id": 20,
+    "keyword": "aldi",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Shopping",
+    "id": 59,
+    "keyword": "amazon",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Travel",
+    "id": 36,
+    "keyword": "booking",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Food",
+    "id": 7,
+    "keyword": "braceria",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Food",
+    "id": 13,
+    "keyword": "buonissimo",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Food",
+    "id": 12,
+    "keyword": "burger",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Groceries",
+    "id": 17,
+    "keyword": "carrefour",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Dividends",
+    "id": 71,
+    "keyword": "cash dividend",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Entertainment",
+    "id": 48,
+    "keyword": "cinema",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Health",
+    "id": 50,
+    "keyword": "clinicsport",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Groceries",
+    "id": 18,
+    "keyword": "conad",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Sport",
+    "id": 28,
+    "keyword": "decathlon",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Transfer",
+    "id": 65,
+    "keyword": "deposits/withdrawals",
+    "match_field": "reference",
+    "priority": 0
+   },
+   {
+    "category_name": "Entertainment",
+    "id": 46,
+    "keyword": "disney",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Travel",
+    "id": 40,
+    "keyword": "easyjet",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Bills",
+    "id": 51,
+    "keyword": "enel",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Groceries",
+    "id": 16,
+    "keyword": "esselunga",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Groceries",
+    "id": 19,
+    "keyword": "eurospin",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Health",
+    "id": 49,
+    "keyword": "farmacia",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Bills",
+    "id": 53,
+    "keyword": "fastweb",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Sport",
+    "id": 33,
+    "keyword": "federcons",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Sport",
+    "id": 41,
+    "keyword": "funivia",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Sport",
+    "id": 42,
+    "keyword": "funivie",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Food",
+    "id": 9,
+    "keyword": "grill",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Travel",
+    "id": 35,
+    "keyword": "hotel",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Bills",
+    "id": 56,
+    "keyword": "iliad",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Food",
+    "id": 10,
+    "keyword": "kfc",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Groceries",
+    "id": 15,
+    "keyword": "lidl",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Food",
+    "id": 11,
+    "keyword": "mcdonald",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Groceries",
+    "id": 14,
+    "keyword": "mercadona",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Groceries",
+    "id": 21,
+    "keyword": "mercasosa",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Transport",
+    "id": 3,
+    "keyword": "metro",
+    "match_field": "any",
+    "priority": 0
+   },
+   {
+    "category_name": "Entertainment",
+    "id": 43,
+    "keyword": "netflix",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Investment",
+    "id": 70,
+    "keyword": "ordenes pago emitidas",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Food",
+    "id": 5,
+    "keyword": "osteria",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Sport",
+    "id": 30,
+    "keyword": "palestra",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Sport",
+    "id": 31,
+    "keyword": "piscina",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Food",
+    "id": 6,
+    "keyword": "pizzeria",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Sport",
+    "id": 29,
+    "keyword": "playtomic",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Entertainment",
+    "id": 45,
+    "keyword": "prime video",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Transport",
+    "id": 22,
+    "keyword": "repsol",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Food",
+    "id": 8,
+    "keyword": "rifugio",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Sport",
+    "id": 32,
+    "keyword": "rightfeeling",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Food",
+    "id": 4,
+    "keyword": "ristorante",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Travel",
+    "id": 39,
+    "keyword": "ryanair",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Sport",
+    "id": 34,
+    "keyword": "ski stop",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Entertainment",
+    "id": 44,
+    "keyword": "spotify",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Entertainment",
+    "id": 47,
+    "keyword": "starplex",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Travel",
+    "id": 38,
+    "keyword": "trenitalia",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Bills",
+    "id": 52,
+    "keyword": "vodafone",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Bills",
+    "id": 55,
+    "keyword": "wind tre",
+    "match_field": "description",
+    "priority": 0
+   },
+   {
+    "category_name": "Shopping",
+    "id": 60,
+    "keyword": "zara",
+    "match_field": "description",
+    "priority": 0
+   }
+  ],
+  "request": "GET /api/categories/rules",
+  "status": 200
+ },
+ {
+  "body": {
+   "updated": 17
+  },
+  "request": "POST /api/categories/reset-colors",
+  "status": 200
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "DELETE /api/categories/19",
+  "status": 200
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "DELETE /api/categories/999",
+  "status": 200
+ },
+ {
+  "body": [
+   {
+    "color": "#C97B4A",
+    "id": 5,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Bills"
+   },
+   {
+    "color": "#8A7864",
+    "id": 9,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Cash Withdrawal"
+   },
+   {
+    "color": "#4A6741",
+    "id": 17,
+    "is_income": true,
+    "is_transfer": false,
+    "name": "Dividends"
+   },
+   {
+    "color": "#B0915C",
+    "id": 11,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Entertainment"
+   },
+   {
+    "color": "#3F7A55",
+    "id": 2,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Food"
+   },
+   {
+    "color": "#9A6B4A",
+    "id": 7,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Health"
+   },
+   {
+    "color": "#8C9A6B",
+    "id": 6,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Housing"
+   },
+   {
+    "color": "#4A6741",
+    "id": 14,
+    "is_income": true,
+    "is_transfer": false,
+    "name": "Income"
+   },
+   {
+    "color": "#D4A24C",
+    "id": 13,
+    "is_income": false,
+    "is_transfer": true,
+    "name": "Investment"
+   },
+   {
+    "color": "#B0745C",
+    "id": 18,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Other"
+   },
+   {
+    "color": "#9A7B6A",
+    "id": 8,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Personal Care"
+   },
+   {
+    "color": "#6E5A3E",
+    "id": 3,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Shopping"
+   },
+   {
+    "color": "#000000",
+    "id": 1,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Spesa"
+   },
+   {
+    "color": "#5C7A6E",
+    "id": 12,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Sport"
+   },
+   {
+    "color": "#D4A24C",
+    "id": 16,
+    "is_income": false,
+    "is_transfer": true,
+    "name": "Trade"
+   },
+   {
+    "color": "#8B6F47",
+    "id": 15,
+    "is_income": false,
+    "is_transfer": true,
+    "name": "Transfer"
+   },
+   {
+    "color": "#A88B5C",
+    "id": 4,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Transport"
+   },
+   {
+    "color": "#7A8C6B",
+    "id": 10,
+    "is_income": false,
+    "is_transfer": false,
+    "name": "Travel"
+   }
+  ],
+  "request": "GET /api/categories",
+  "status": 200
+ },
+ {
+  "body": {
+   "budgets": [
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": "#B0915C",
+     "category_name": "Entertainment",
+     "effective": 60.0,
+     "id": 4,
+     "monthly_amount": 60.0,
+     "orphaned": false,
+     "pct": 45.2,
+     "remaining": 32.87,
+     "rollover": false,
+     "spent": 27.13,
+     "start_month": "2026-06"
+    },
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": "#3F7A55",
+     "category_name": "Food",
+     "effective": 220.0,
+     "id": 2,
+     "monthly_amount": 220.0,
+     "orphaned": false,
+     "pct": 21.6,
+     "remaining": 172.38,
+     "rollover": false,
+     "spent": 47.62,
+     "start_month": "2026-06"
+    },
+    {
+     "active": true,
+     "carry": -493.67,
+     "category_color": "#6E5A3E",
+     "category_name": "Shopping",
+     "effective": -343.67,
+     "id": 3,
+     "monthly_amount": 150.0,
+     "orphaned": false,
+     "pct": null,
+     "remaining": -593.02,
+     "rollover": true,
+     "spent": 249.35,
+     "start_month": "2026-06"
+    },
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": "#000000",
+     "category_name": "Spesa",
+     "effective": 380.0,
+     "id": 1,
+     "monthly_amount": 380.0,
+     "orphaned": false,
+     "pct": 31.7,
+     "remaining": 259.67,
+     "rollover": false,
+     "spent": 120.33,
+     "start_month": "2026-06"
+    },
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": "#A88B5C",
+     "category_name": "Transport",
+     "effective": 160.0,
+     "id": 5,
+     "monthly_amount": 160.0,
+     "orphaned": false,
+     "pct": 42.2,
+     "remaining": 92.4,
+     "rollover": false,
+     "spent": 67.6,
+     "start_month": "2026-06"
+    }
+   ],
+   "currency": "EUR",
+   "month": "2026-11",
+   "total_budget": null,
+   "totals": {
+    "budgeted": 970.0,
+    "effective": 476.33,
+    "remaining": -35.7,
+    "spent": 512.03
+   }
+  },
+  "request": "GET /api/budgets",
+  "status": 200
+ },
+ {
+  "body": [
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -45.0,
+    "amount_base": -45.0,
+    "balance": null,
+    "category": "Sport",
+    "date": "2026-11-13",
+    "description": "PALESTRA DEMO 1",
+    "id": 485,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -6.47,
+    "amount_base": -6.47,
+    "balance": null,
+    "category": "Health",
+    "date": "2026-11-13",
+    "description": "FARMACIA DEMO 2",
+    "id": 483,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -39.75,
+    "amount_base": -39.75,
+    "balance": null,
+    "category": "Travel",
+    "date": "2026-11-12",
+    "description": "TRENO DEMO 1",
+    "id": 486,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -28.88,
+    "amount_base": -28.88,
+    "balance": null,
+    "category": "Health",
+    "date": "2026-11-12",
+    "description": "FARMACIA DEMO 4",
+    "id": 484,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -9.07,
+    "amount_base": -9.07,
+    "balance": null,
+    "category": "Health",
+    "date": "2026-11-12",
+    "description": "FARMACIA DEMO 1",
+    "id": 482,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -62.36,
+    "amount_base": -62.36,
+    "balance": null,
+    "category": "Spesa",
+    "date": "2026-11-12",
+    "description": "SUPERMERCATO ESEMPIO 3",
+    "id": 470,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -15.0,
+    "amount_base": -15.0,
+    "balance": null,
+    "category": "Bills",
+    "date": "2026-11-11",
+    "description": "TELEFONO DEMO 1",
+    "id": 476,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -67.6,
+    "amount_base": -67.6,
+    "balance": null,
+    "category": "Transport",
+    "date": "2026-11-10",
+    "description": "CARBURANTE ESEMPIO 1",
+    "id": 474,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -21.69,
+    "amount_base": -21.69,
+    "balance": null,
+    "category": null,
+    "date": "2026-11-09",
+    "description": "PAGAMENTO SENZA CATEGORIA",
+    "id": 487,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Carta Demo",
+    "account_id": 3,
+    "amount": -129.69,
+    "amount_base": -129.69,
+    "balance": null,
+    "category": "Shopping",
+    "date": "2026-11-09",
+    "description": "NEGOZIO ESEMPIO 3",
+    "id": 479,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Carta Demo",
+    "account_id": 3,
+    "amount": -119.66,
+    "amount_base": -119.66,
+    "balance": null,
+    "category": "Shopping",
+    "date": "2026-11-09",
+    "description": "NEGOZIO ESEMPIO 2",
+    "id": 478,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Carta Demo",
+    "account_id": 3,
+    "amount": -6.07,
+    "amount_base": -6.07,
+    "balance": null,
+    "category": "Food",
+    "date": "2026-11-09",
+    "description": "BAR DEMO 1",
+    "id": 473,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -8.18,
+    "amount_base": -8.18,
+    "balance": null,
+    "category": "Spesa",
+    "date": "2026-11-09",
+    "description": "MERCATO RIONALE 1",
+    "id": 471,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Carta Demo",
+    "account_id": 3,
+    "amount": -41.55,
+    "amount_base": -41.55,
+    "balance": null,
+    "category": "Food",
+    "date": "2026-11-08",
+    "description": "TRATTORIA FINTA 3",
+    "id": 472,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -49.79,
+    "amount_base": -49.79,
+    "balance": null,
+    "category": "Spesa",
+    "date": "2026-11-08",
+    "description": "SUPERMERCATO ESEMPIO 2",
+    "id": 469,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -15.0,
+    "amount_base": -15.0,
+    "balance": null,
+    "category": "Bills",
+    "date": "2026-11-06",
+    "description": "TELEFONO DEMO 2",
+    "id": 477,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -64.51,
+    "amount_base": -64.51,
+    "balance": null,
+    "category": "Bills",
+    "date": "2026-11-05",
+    "description": "LUCE E GAS DEMO 1",
+    "id": 475,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -400.0,
+    "amount_base": -400.0,
+    "balance": null,
+    "category": "Investment",
+    "date": "2026-11-05",
+    "description": "BONIFICO BROKER DEMO",
+    "id": 468,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -16.02,
+    "amount_base": -16.02,
+    "balance": null,
+    "category": "Entertainment",
+    "date": "2026-11-04",
+    "description": "CINEMA DEMO 3",
+    "id": 480,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -11.11,
+    "amount_base": -11.11,
+    "balance": null,
+    "category": "Entertainment",
+    "date": "2026-11-03",
+    "description": "CINEMA DEMO 4",
+    "id": 481,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   },
+   {
+    "account": "Conto Demo",
+    "account_id": 1,
+    "amount": -850.0,
+    "amount_base": -850.0,
+    "balance": null,
+    "category": "Housing",
+    "date": "2026-11-02",
+    "description": "AFFITTO DEMO",
+    "id": 467,
+    "notes": null,
+    "reference": null,
+    "value_date": null
+   }
+  ],
+  "request": "GET /api/transactions?start=2026-11-01",
+  "status": 200
+ }
+]

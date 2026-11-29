@@ -1,0 +1,386 @@
+{
+ "disabled_but_forced": [
+  {
+   "id": "ib",
+   "message": "Transactions: 0 imported. NAV: 3 imported.",
+   "name": "Interactive Brokers",
+   "result": "success"
+  },
+  {
+   "id": "binance",
+   "message": "Transactions: 0 new. Portfolio: 1 snapshot.",
+   "name": "Binance",
+   "result": "success"
+  },
+  {
+   "id": "revolut",
+   "message": "Transactions: 0 imported. Balance: 1 imported.",
+   "name": "Revolut",
+   "result": "success"
+  },
+  {
+   "id": "bbva",
+   "message": "Transactions: 0 imported. Balance: 1 imported.",
+   "name": "BBVA",
+   "result": "success"
+  },
+  {
+   "id": "msft",
+   "message": "MSFT valuations updated for 1 accounts.",
+   "name": "Microsoft shares",
+   "result": "success"
+  }
+ ],
+ "disabled_skips_due": [
+  {
+   "id": "ib",
+   "name": "Interactive Brokers",
+   "result": "up_to_date"
+  },
+  {
+   "id": "binance",
+   "name": "Binance",
+   "result": "up_to_date"
+  },
+  {
+   "id": "revolut",
+   "name": "Revolut",
+   "result": "up_to_date"
+  },
+  {
+   "id": "bbva",
+   "name": "BBVA",
+   "result": "up_to_date"
+  },
+  {
+   "id": "msft",
+   "name": "Microsoft shares",
+   "result": "up_to_date"
+  }
+ ],
+ "first_run_all_due": [
+  {
+   "id": "ib",
+   "message": "Transactions: 4 imported. NAV: 3 imported.",
+   "name": "Interactive Brokers",
+   "result": "success"
+  },
+  {
+   "id": "binance",
+   "message": "Transactions: 4 new. Portfolio: 1 snapshot.",
+   "name": "Binance",
+   "result": "success"
+  },
+  {
+   "id": "revolut",
+   "message": "Transactions: 1 imported. Balance: 1 imported.",
+   "name": "Revolut",
+   "result": "success"
+  },
+  {
+   "id": "bbva",
+   "message": "Transactions: 0 imported. Balance: 1 imported.",
+   "name": "BBVA",
+   "result": "success"
+  },
+  {
+   "id": "msft",
+   "message": "MSFT valuations updated for 1 accounts.",
+   "name": "Microsoft shares",
+   "result": "success"
+  }
+ ],
+ "immediately_after_up_to_date": [
+  {
+   "id": "ib",
+   "name": "Interactive Brokers",
+   "result": "up_to_date"
+  },
+  {
+   "id": "binance",
+   "name": "Binance",
+   "result": "up_to_date"
+  },
+  {
+   "id": "revolut",
+   "name": "Revolut",
+   "result": "up_to_date"
+  },
+  {
+   "id": "bbva",
+   "name": "BBVA",
+   "result": "up_to_date"
+  },
+  {
+   "id": "msft",
+   "name": "Microsoft shares",
+   "result": "up_to_date"
+  }
+ ],
+ "interval_0.25": [
+  "success",
+  "success",
+  "success",
+  "success",
+  "success"
+ ],
+ "interval_2": [
+  "up_to_date",
+  "up_to_date",
+  "up_to_date",
+  "up_to_date",
+  "up_to_date"
+ ],
+ "interval_abc": [
+  "up_to_date",
+  "up_to_date",
+  "up_to_date",
+  "up_to_date",
+  "up_to_date"
+ ],
+ "partly_unconfigured": [
+  {
+   "id": "ib",
+   "name": "Interactive Brokers",
+   "result": "not_configured"
+  },
+  {
+   "id": "binance",
+   "message": "Transactions: 0 new. Portfolio: 1 snapshot.",
+   "name": "Binance",
+   "result": "success"
+  },
+  {
+   "id": "revolut",
+   "name": "Revolut",
+   "result": "not_configured"
+  },
+  {
+   "id": "bbva",
+   "message": "Transactions: 0 imported. Balance: 1 imported.",
+   "name": "BBVA",
+   "result": "success"
+  },
+  {
+   "id": "msft",
+   "name": "Microsoft shares",
+   "result": "not_configured"
+  }
+ ],
+ "status_at_interval": {
+  "enabled": true,
+  "integrations": [
+   {
+    "configured": true,
+    "due": true,
+    "id": "ib",
+    "last_message": "Transactions: 4 imported. NAV: 3 imported.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "Interactive Brokers"
+   },
+   {
+    "configured": true,
+    "due": true,
+    "id": "binance",
+    "last_message": "Transactions: 4 new. Portfolio: 1 snapshot.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "Binance"
+   },
+   {
+    "configured": true,
+    "due": true,
+    "id": "revolut",
+    "last_message": "Transactions: 1 imported. Balance: 1 imported.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "Revolut"
+   },
+   {
+    "configured": true,
+    "due": true,
+    "id": "bbva",
+    "last_message": "Transactions: 0 imported. Balance: 1 imported.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "BBVA"
+   },
+   {
+    "configured": true,
+    "due": true,
+    "id": "msft",
+    "last_message": "MSFT valuations updated for 1 accounts.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "Microsoft shares"
+   }
+  ],
+  "interval_hours": 24.0
+ },
+ "status_before_interval": {
+  "enabled": true,
+  "integrations": [
+   {
+    "configured": true,
+    "due": false,
+    "id": "ib",
+    "last_message": "Transactions: 4 imported. NAV: 3 imported.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "Interactive Brokers"
+   },
+   {
+    "configured": true,
+    "due": false,
+    "id": "binance",
+    "last_message": "Transactions: 4 new. Portfolio: 1 snapshot.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "Binance"
+   },
+   {
+    "configured": true,
+    "due": false,
+    "id": "revolut",
+    "last_message": "Transactions: 1 imported. Balance: 1 imported.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "Revolut"
+   },
+   {
+    "configured": true,
+    "due": false,
+    "id": "bbva",
+    "last_message": "Transactions: 0 imported. Balance: 1 imported.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "BBVA"
+   },
+   {
+    "configured": true,
+    "due": false,
+    "id": "msft",
+    "last_message": "MSFT valuations updated for 1 accounts.",
+    "last_run_at": "2026-11-15T12:00:00+00:00",
+    "last_status": "success",
+    "last_success_at": "2026-11-15T12:00:00+00:00",
+    "name": "Microsoft shares"
+   }
+  ],
+  "interval_hours": 24.0
+ },
+ "sync_log": [
+  [
+   "ib",
+   "success",
+   "Transactions: 4 imported. NAV: 3 imported.",
+   "2026-11-15T12:00:00+00:00"
+  ],
+  [
+   "binance",
+   "success",
+   "Transactions: 4 new. Portfolio: 1 snapshot.",
+   "2026-11-15T12:00:00+00:00"
+  ],
+  [
+   "revolut",
+   "success",
+   "Transactions: 1 imported. Balance: 1 imported.",
+   "2026-11-15T12:00:00+00:00"
+  ],
+  [
+   "bbva",
+   "success",
+   "Transactions: 0 imported. Balance: 1 imported.",
+   "2026-11-15T12:00:00+00:00"
+  ],
+  [
+   "msft",
+   "success",
+   "MSFT valuations updated for 1 accounts.",
+   "2026-11-15T12:00:00+00:00"
+  ],
+  [
+   "ib",
+   "success",
+   "Transactions: 0 imported. NAV: 3 imported.",
+   "2026-11-16T12:00:00+00:00"
+  ],
+  [
+   "binance",
+   "success",
+   "Transactions: 0 new. Portfolio: 1 snapshot.",
+   "2026-11-16T12:00:00+00:00"
+  ],
+  [
+   "revolut",
+   "success",
+   "Transactions: 0 imported. Balance: 1 imported.",
+   "2026-11-16T12:00:00+00:00"
+  ],
+  [
+   "bbva",
+   "success",
+   "Transactions: 0 imported. Balance: 1 imported.",
+   "2026-11-16T12:00:00+00:00"
+  ],
+  [
+   "msft",
+   "success",
+   "MSFT valuations updated for 1 accounts.",
+   "2026-11-16T12:00:00+00:00"
+  ],
+  [
+   "ib",
+   "success",
+   "Transactions: 0 imported. NAV: 3 imported.",
+   "2026-11-16T15:00:00+00:00"
+  ],
+  [
+   "binance",
+   "success",
+   "Transactions: 0 new. Portfolio: 1 snapshot.",
+   "2026-11-16T15:00:00+00:00"
+  ],
+  [
+   "revolut",
+   "success",
+   "Transactions: 0 imported. Balance: 1 imported.",
+   "2026-11-16T15:00:00+00:00"
+  ],
+  [
+   "bbva",
+   "success",
+   "Transactions: 0 imported. Balance: 1 imported.",
+   "2026-11-16T15:00:00+00:00"
+  ],
+  [
+   "msft",
+   "success",
+   "MSFT valuations updated for 1 accounts.",
+   "2026-11-16T15:00:00+00:00"
+  ],
+  [
+   "binance",
+   "success",
+   "Transactions: 0 new. Portfolio: 1 snapshot.",
+   "2026-11-16T16:30:00+00:00"
+  ],
+  [
+   "bbva",
+   "success",
+   "Transactions: 0 imported. Balance: 1 imported.",
+   "2026-11-16T16:30:00+00:00"
+  ]
+ ]
+}

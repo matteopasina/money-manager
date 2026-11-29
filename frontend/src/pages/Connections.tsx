@@ -110,14 +110,31 @@ export default function Connections({ embedded = false }: { embedded?: boolean }
     }
   }
 
+  // One request per integration: on Cloudflare each request has its own CPU
+  // allowance, and one slow integration cannot fail the others.
   async function syncNow() {
     setSyncingNow(true)
     try {
-      const res = await api.sync.runNow()
-      setSyncStatus(res)
+      const ids = (syncStatus?.integrations ?? []).filter(i => i.configured).map(i => i.id)
+      let res: SyncStatus | null = null
+      const results: NonNullable<SyncStatus['results']> = []
+      if (ids.length === 0) {
+        res = await api.sync.runNow()
+        results.push(...(res.results ?? []))
+      }
+      for (const id of ids) {
+        try {
+          res = await api.sync.runNow(id)
+          results.push(...(res.results ?? []))
+        } catch (e: unknown) {
+          results.push({ id, name: id, result: 'error', message: e instanceof Error ? e.message : String(e) })
+        }
+      }
+      if (!res) res = await api.sync.status()
+      setSyncStatus({ ...res, results })
       setSyncError(null)
-      const ran    = (res.results ?? []).filter(r => r.result === 'success').length
-      const failed = (res.results ?? []).filter(r => r.result === 'error').length
+      const ran    = results.filter(r => r.result === 'success').length
+      const failed = results.filter(r => r.result === 'error').length
       setMsg(failed > 0
         ? { type: 'error', text: `Sync finished: ${ran} ok, ${failed} failed — see status below.` }
         : { type: 'success', text: `Sync finished: ${ran} integration${ran === 1 ? '' : 's'} synced.` })

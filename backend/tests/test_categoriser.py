@@ -1,6 +1,5 @@
-import pytest
-from domain import KeywordRule
-from categoriser import categorise, matching_category, recategorise_all
+from backend.categoriser import categorise, matching_category, recategorise_all
+from backend.domain import KeywordRule
 
 
 def _rule(id, keyword, category, field="any", priority=10):
@@ -43,7 +42,7 @@ def test_categorise_priority_wins():
 
 
 def test_recategorise_all_updates_transactions(tmp_db):
-    import database as db
+    import dbhelpers as db
     acc = db.add_account("Test", "EUR", "liquid")
     db.insert_transactions([{
         "account_id": acc.id, "date": "2024-01-01", "description": "amazon purchase",
@@ -51,14 +50,13 @@ def test_recategorise_all_updates_transactions(tmp_db):
         "value_date": None, "reference": "", "balance": None, "notes": None,
     }])
     rules = [_rule(1, "amazon", "Shopping")]
-    count = recategorise_all(rules)
+    count = recategorise_all(_tx(), rules)
     assert count == 1
-    df = db.get_transactions_df()
-    assert df.iloc[0]["category"] == "Shopping"
+    assert db.container().transactions.rows()[0]["category"] == "Shopping"
 
 
 def test_recategorise_all_preserves_unmatched_adapter_and_manual_categories(tmp_db):
-    import database as db
+    import dbhelpers as db
     acc = db.add_account("Test", "EUR", "liquid")
     db.insert_transactions([
         {
@@ -71,12 +69,12 @@ def test_recategorise_all_preserves_unmatched_adapter_and_manual_categories(tmp_
         },
     ])
 
-    assert recategorise_all([_rule(1, "amazon", "Shopping")]) == 0
-    assert set(db.get_transactions_df()["category"]) == {"Trade", "Food"}
+    assert recategorise_all(_tx(), [_rule(1, "amazon", "Shopping")]) == 0
+    assert {r["category"] for r in db.container().transactions.rows()} == {"Trade", "Food"}
 
 
 def test_recategorise_all_counts_only_rows_that_change(tmp_db):
-    import database as db
+    import dbhelpers as db
     acc = db.add_account("Test", "EUR", "liquid")
     db.insert_transactions([
         {
@@ -89,4 +87,9 @@ def test_recategorise_all_counts_only_rows_that_change(tmp_db):
         },
     ])
 
-    assert recategorise_all([_rule(1, "amazon", "Shopping")]) == 1
+    assert recategorise_all(_tx(), [_rule(1, "amazon", "Shopping")]) == 1
+
+
+def _tx():
+    import dbhelpers as db
+    return db.container().transactions

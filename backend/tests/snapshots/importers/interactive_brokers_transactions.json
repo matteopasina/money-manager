@@ -1,0 +1,106 @@
+{
+ "confirm": {
+  "body": {
+   "inserted": 4,
+   "skipped": 0
+  },
+  "status": 200
+ },
+ "preview": {
+  "body": {
+   "imports": "transactions",
+   "preview": [
+    {
+     "amount": 12.34,
+     "category": "Other",
+     "date": "2026-11-01",
+     "description": "DEMO CASH DIVIDEND",
+     "reference": "Dividends"
+    },
+    {
+     "amount": -1.5,
+     "category": "Other",
+     "date": "2026-11-02",
+     "description": "DEMO FEE",
+     "reference": "Other Fees"
+    },
+    {
+     "amount": 1000.0,
+     "category": "Other",
+     "date": "2026-11-03",
+     "description": "DEMO DEPOSIT",
+     "reference": "Deposits/Withdrawals"
+    },
+    {
+     "amount": -31.5,
+     "category": "Trade",
+     "date": "2026-11-04",
+     "description": "BUY 3 DEMO @ 10.5",
+     "reference": "DEMO"
+    }
+   ],
+   "total": 4
+  },
+  "status": 200
+ },
+ "reimport": {
+  "body": {
+   "inserted": 0,
+   "skipped": 4
+  },
+  "status": 200
+ },
+ "written": {
+  "balances": [],
+  "transactions": [
+   {
+    "account_id": 4,
+    "amount": 12.34,
+    "amount_base": 11.3528,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-11-01",
+    "description": "DEMO CASH DIVIDEND",
+    "notes": null,
+    "reference": "Dividends",
+    "value_date": null
+   },
+   {
+    "account_id": 4,
+    "amount": -1.5,
+    "amount_base": -1.5,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-11-02",
+    "description": "DEMO FEE",
+    "notes": null,
+    "reference": "Other Fees",
+    "value_date": null
+   },
+   {
+    "account_id": 4,
+    "amount": 1000.0,
+    "amount_base": 1000.0,
+    "balance": null,
+    "category": "Other",
+    "date": "2026-11-03",
+    "description": "DEMO DEPOSIT",
+    "notes": null,
+    "reference": "Deposits/Withdrawals",
+    "value_date": null
+   },
+   {
+    "account_id": 4,
+    "amount": -31.5,
+    "amount_base": -28.98,
+    "balance": null,
+    "category": "Trade",
+    "date": "2026-11-04",
+    "description": "BUY 3 DEMO @ 10.5",
+    "notes": null,
+    "reference": "DEMO",
+    "value_date": null
+   }
+  ]
+ }
+}

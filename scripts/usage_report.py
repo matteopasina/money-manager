@@ -17,10 +17,11 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "backend"))
+sys.path.insert(0, str(ROOT))
 
-import database as db  # noqa: E402
-import usage_tools  # noqa: E402
+from backend.config import Settings  # noqa: E402
+from backend.container import Container  # noqa: E402
+from backend.services import usage  # noqa: E402
 
 
 def main() -> None:
@@ -28,11 +29,12 @@ def main() -> None:
     parser.add_argument("--days", type=int, default=90)
     parser.add_argument("--stdout", action="store_true", help="print instead of writing a file")
     args = parser.parse_args()
-    db.DB_PATH = os.environ.get("DB_PATH", str(ROOT / "finances.db"))
-    if not Path(db.DB_PATH).exists():
-        sys.exit(f"No database at {db.DB_PATH}")
-    db.init_db()  # creates ui_events if the app hasn't been started since the upgrade
-    report = usage_tools.summary_markdown(args.days)
+    path = os.environ.get("DB_PATH", str(ROOT / "finances.db"))
+    if not Path(path).exists():
+        sys.exit(f"No database at {path}")
+    container = Container(Settings(db_path=path))
+    container.init_db()  # creates ui_events if the app hasn't been started since the upgrade
+    report = usage.summary_markdown(container, args.days)
     if args.stdout:
         print(report)
         return

@@ -1,0 +1,132 @@
+{
+ "body": [
+  {
+   "color": "#C97B4A",
+   "id": 5,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Bills"
+  },
+  {
+   "color": "#8A7864",
+   "id": 9,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Cash Withdrawal"
+  },
+  {
+   "color": "#4A6741",
+   "id": 17,
+   "is_income": true,
+   "is_transfer": false,
+   "name": "Dividends"
+  },
+  {
+   "color": "#B0915C",
+   "id": 11,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Entertainment"
+  },
+  {
+   "color": "#3F7A55",
+   "id": 2,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Food"
+  },
+  {
+   "color": "#B8842B",
+   "id": 1,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Groceries"
+  },
+  {
+   "color": "#9A6B4A",
+   "id": 7,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Health"
+  },
+  {
+   "color": "#8C9A6B",
+   "id": 6,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Housing"
+  },
+  {
+   "color": "#4A6741",
+   "id": 14,
+   "is_income": true,
+   "is_transfer": false,
+   "name": "Income"
+  },
+  {
+   "color": "#D4A24C",
+   "id": 13,
+   "is_income": false,
+   "is_transfer": true,
+   "name": "Investment"
+  },
+  {
+   "color": "#B0745C",
+   "id": 18,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Other"
+  },
+  {
+   "color": "#9A7B6A",
+   "id": 8,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Personal Care"
+  },
+  {
+   "color": "#6E5A3E",
+   "id": 3,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Shopping"
+  },
+  {
+   "color": "#5C7A6E",
+   "id": 12,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Sport"
+  },
+  {
+   "color": "#D4A24C",
+   "id": 16,
+   "is_income": false,
+   "is_transfer": true,
+   "name": "Trade"
+  },
+  {
+   "color": "#8B6F47",
+   "id": 15,
+   "is_income": false,
+   "is_transfer": true,
+   "name": "Transfer"
+  },
+  {
+   "color": "#A88B5C",
+   "id": 4,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Transport"
+  },
+  {
+   "color": "#7A8C6B",
+   "id": 10,
+   "is_income": false,
+   "is_transfer": false,
+   "name": "Travel"
+  }
+ ],
+ "content_type": "application/json",
+ "status": 200
+}

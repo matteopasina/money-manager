@@ -1,0 +1,54 @@
+{
+ "body": [
+  {
+   "abroad": true,
+   "cities": [
+    "Berlin"
+   ],
+   "countries": [
+    "Germania"
+   ],
+   "days": 1,
+   "end_date": "2026-10-24",
+   "id": "2026-10-24",
+   "km": 840,
+   "km_by_mode": {
+    "FLYING": 840
+   },
+   "name": "Germania",
+   "spend": 0,
+   "spend_by_category": {},
+   "spend_on_spot": 0,
+   "spend_travel": 0,
+   "start_date": "2026-10-24",
+   "travel_costs": []
+  },
+  {
+   "abroad": true,
+   "cities": [
+    "Lisbon"
+   ],
+   "countries": [
+    "Portogallo"
+   ],
+   "days": 1,
+   "end_date": "2026-09-26",
+   "id": "2026-09-26",
+   "km": 1680,
+   "km_by_mode": {
+    "FLYING": 1680
+   },
+   "name": "Portogallo",
+   "spend": 12.0,
+   "spend_by_category": {
+    "Entertainment": 12.0
+   },
+   "spend_on_spot": 12.0,
+   "spend_travel": 0,
+   "start_date": "2026-09-26",
+   "travel_costs": []
+  }
+ ],
+ "content_type": "application/json",
+ "status": 200
+}

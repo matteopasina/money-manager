@@ -1,0 +1,19 @@
+{
+ "body": {
+  "arcs": [],
+  "bubbles": [],
+  "geo_available": true,
+  "level": "city",
+  "spending": [],
+  "totals": {
+   "km": 0,
+   "km_by_mode": {},
+   "seconds": 0,
+   "spend": 0.0,
+   "spend_by_category": {},
+   "visits": 0
+  }
+ },
+ "content_type": "application/json",
+ "status": 200
+}

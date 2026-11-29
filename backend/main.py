@@ -1,20 +1,10 @@
+"""The local server: uvicorn backend.main:app (SQLite file, sync thread)."""
 import logging
-import sys
-from pathlib import Path
 
-# Ensure backend/ is on the Python path when run from project root
-sys.path.insert(0, str(Path(__file__).parent))
-
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-
-import database as db
-import scheduler
-import usage_tools
-from routers import accounts, balances, budgets, transactions, categories, import_, settings, analytics, chat, assistant, ib, binance, bbva, revolut, sync
-from routers import stock_positions, movements, usage
+from backend.app import create_app
+from backend.config import Settings
+from backend.container import Container
+from backend.services import usage as usage_service
 
 
 class _RedactMovementQueries(logging.Filter):
@@ -30,56 +20,18 @@ class _RedactMovementQueries(logging.Filter):
 
 logging.getLogger("uvicorn.access").addFilter(_RedactMovementQueries())
 
-app = FastAPI(title="Money Manager API")
+app = create_app()
+app.state.container = Container(Settings.from_env())
 
-# Allow Vite dev server to talk to this backend
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173", "https://localhost:5173", "http://localhost:3000"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
-# Register all routers
-app.include_router(accounts.router)
-app.include_router(balances.router)
-app.include_router(transactions.router)
-app.include_router(categories.router)
-app.include_router(import_.router)
-app.include_router(settings.router)
-app.include_router(analytics.router)
-app.include_router(chat.router)
-app.include_router(assistant.router)
-app.include_router(ib.router)
-app.include_router(binance.router)
-app.include_router(bbva.router)
-app.include_router(revolut.router)
-app.include_router(sync.router)
-app.include_router(budgets.router)
-app.include_router(stock_positions.router)
-app.include_router(movements.router)
-app.include_router(usage.router)
-
-# Initialise DB on startup
 @app.on_event("startup")
 def startup():
-    db.init_db()
-    usage_tools.purge_old()
-    scheduler.init_scheduler()
+    container = app.state.container
+    container.init_db()
+    usage_service.purge_old(container)
+    container.sync_scheduler.start()
 
 
 @app.on_event("shutdown")
 def shutdown():
-    scheduler.shutdown_scheduler()
-
-
-# Serve React SPA in production (after `npm run build`)
-_STATIC = Path(__file__).parent / "static" / "dist"
-if _STATIC.exists():
-    app.mount("/assets", StaticFiles(directory=str(_STATIC / "assets")), name="assets")
-
-    @app.get("/{full_path:path}", include_in_schema=False)
-    async def spa_fallback(full_path: str):
-        index = _STATIC / "index.html"
-        return FileResponse(str(index))
+    app.state.container.sync_scheduler.stop()

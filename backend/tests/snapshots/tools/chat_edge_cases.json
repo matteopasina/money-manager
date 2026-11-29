@@ -1,0 +1,71 @@
+{
+ "client_api_key_ignored": {
+  "api_key_sent": "test-not-a-real-key",
+  "status": 200
+ },
+ "luna_with_key_and_context": {
+  "allowed_openai_params": [
+   "reasoning_effort",
+   "tool_choice"
+  ],
+  "api_key_sent": true,
+  "body": {
+   "messages": [
+    {
+     "content": "ciao",
+     "role": "user"
+    }
+   ],
+   "reply": ""
+  },
+  "kwargs": [
+   "allowed_openai_params",
+   "api_key",
+   "messages",
+   "model",
+   "reasoning_effort",
+   "tool_choice",
+   "tools"
+  ],
+  "reasoning_effort": "none",
+  "status": 200,
+  "system": "You are a personal finance assistant. Today is 2026-11-15. You have tools to query the user's financial data. Always call a tool to fetch data before answering. Prefer the specific tools (net worth, balances, spending, cash flow, transactions, trend) for common questions. For anything they don't cover, use run_sql with a read-only SELECT — call get_schema first if you're unsure of the exact table or column names. Some tools can write data. Never call a WRITE tool unless the user explicitly asks you to make that change or has approved a specific proposed change. For bulk recategorization, always preview first. Be concise: 1-3 short paragraphs or a bullet list. Use the base currency symbol for amounts.\n\nThe user is currently viewing this page data:\nPagina: Budget (dati di prova)"
+ },
+ "missing_messages": {
+  "body": {
+   "detail": [
+    {
+     "input": {
+      "model": "x"
+     },
+     "loc": [
+      "body",
+      "messages"
+     ],
+     "msg": "Field required",
+     "type": "missing"
+    }
+   ]
+  },
+  "status": 422
+ },
+ "provider_error": {
+  "body": {
+   "detail": "provider down"
+  },
+  "status": 502
+ },
+ "ran_out_of_rounds": {
+  "body": {
+   "messages": [
+    {
+     "content": "loop",
+     "role": "user"
+    }
+   ],
+   "reply": "Sorry, I ran out of tool rounds."
+  },
+  "llm_calls": 8,
+  "status": 200
+ }
+}

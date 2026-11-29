@@ -1,8 +1,7 @@
-import sqlite3
-
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, field_validator
-import database as db
+
+from backend.routers.deps import Ctr
 
 router = APIRouter(prefix="/api/accounts", tags=["accounts"])
 
@@ -45,28 +44,22 @@ def _account_out(a) -> dict:
 
 
 @router.get("")
-def list_accounts(active_only: bool = False):
-    return [_account_out(a) for a in db.get_accounts(active_only=active_only)]
+def list_accounts(c: Ctr, active_only: bool = False):
+    return [_account_out(a) for a in c.accounts.all(active_only=active_only)]
 
 
 @router.post("", status_code=201)
-def create_account(body: AccountIn):
-    try:
-        return _account_out(db.add_account(body.name, body.currency, body.account_type))
-    except sqlite3.IntegrityError as exc:
-        if "accounts.name" in str(exc):
-            raise HTTPException(status_code=409, detail="Account name already exists") from exc
-        raise
+def create_account(body: AccountIn, c: Ctr):
+    return _account_out(c.accounts.add(body.name, body.currency, body.account_type))
 
 
 @router.patch("/{account_id}")
-def update_account(account_id: int, body: AccountUpdate):
-    current = next((a for a in db.get_accounts() if a.id == account_id), None)
+def update_account(account_id: int, body: AccountUpdate, c: Ctr):
+    current = c.accounts.get(account_id)
     if current is None:
         raise HTTPException(status_code=404, detail="Account not found")
-
     changes = body.model_dump(exclude_unset=True, exclude_none=True)
-    db.update_account(
+    c.accounts.update(
         account_id,
         changes.get("name", current.name),
         changes.get("currency", current.currency),
@@ -77,13 +70,11 @@ def update_account(account_id: int, body: AccountUpdate):
 
 
 @router.get("/fx-rates")
-def list_fx_rates():
-    rates = db.get_fx_rates()
-    return [{"currency": r["currency"], "rate_to_base": r["rate_to_base"],
-             "updated_at": r["updated_at"]} for r in rates]
+def list_fx_rates(c: Ctr):
+    return c.fx.all()
 
 
 @router.put("/fx-rates/{currency}")
-def upsert_fx_rate(currency: str, body: FxRateIn):
-    db.upsert_fx_rate(currency, body.rate)
+def upsert_fx_rate(currency: str, body: FxRateIn, c: Ctr):
+    c.fx.upsert(currency, body.rate, c.clock.now().isoformat())
     return {"ok": True}

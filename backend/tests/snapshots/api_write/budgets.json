@@ -1,0 +1,588 @@
+[
+ {
+  "body": {
+   "active": true,
+   "carry": 0.0,
+   "category_color": "#9A6B4A",
+   "category_name": "Health",
+   "effective": 40.0,
+   "id": 6,
+   "monthly_amount": 40.0,
+   "orphaned": false,
+   "pct": 111.1,
+   "remaining": -4.42,
+   "rollover": false,
+   "spent": 44.42,
+   "start_month": "2026-11"
+  },
+  "request": "POST /api/budgets {\"category_name\": \"Health\", \"monthly_amount\": 40}",
+  "status": 201
+ },
+ {
+  "body": {
+   "detail": "A budget for 'Health' already exists"
+  },
+  "request": "POST /api/budgets {\"category_name\": \"Health\", \"monthly_amount\": 50}",
+  "status": 409
+ },
+ {
+  "body": {
+   "detail": "Cannot budget an income/transfer category — budgets are spending caps"
+  },
+  "request": "POST /api/budgets {\"category_name\": \"Income\", \"monthly_amount\": 50}",
+  "status": 400
+ },
+ {
+  "body": {
+   "detail": "Cannot budget an income/transfer category — budgets are spending caps"
+  },
+  "request": "POST /api/budgets {\"category_name\": \"Transfer\", \"monthly_amount\": 50}",
+  "status": 400
+ },
+ {
+  "body": {
+   "detail": "Category 'Nope' not found"
+  },
+  "request": "POST /api/budgets {\"category_name\": \"Nope\", \"monthly_amount\": 50}",
+  "status": 404
+ },
+ {
+  "body": {
+   "detail": [
+    {
+     "ctx": {
+      "gt": 0.0
+     },
+     "input": 0,
+     "loc": [
+      "body",
+      "monthly_amount"
+     ],
+     "msg": "Input should be greater than 0",
+     "type": "greater_than"
+    }
+   ]
+  },
+  "request": "POST /api/budgets {\"category_name\": \"Bills\", \"monthly_amount\": 0}",
+  "status": 422
+ },
+ {
+  "body": {
+   "active": true,
+   "carry": 0.0,
+   "category_color": null,
+   "category_name": "__total__",
+   "effective": 2500.0,
+   "id": 7,
+   "monthly_amount": 2500.0,
+   "orphaned": false,
+   "pct": 64.3,
+   "remaining": 892.6,
+   "rollover": true,
+   "spent": 1607.4,
+   "start_month": "2026-11"
+  },
+  "request": "POST /api/budgets {\"category_name\": \"__total__\", \"monthly_amount\": 2500, \"rollover\": true}",
+  "status": 201
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "PUT /api/budgets/1 {\"active\": true, \"category_name\": \"Groceries\", \"monthly_amount\": 300, \"rollover\": true}",
+  "status": 200
+ },
+ {
+  "body": {
+   "detail": "A budget for 'Food' already exists"
+  },
+  "request": "PUT /api/budgets/1 {\"category_name\": \"Food\", \"monthly_amount\": 300}",
+  "status": 409
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "PUT /api/budgets/1 {\"category_name\": \"Bills\", \"monthly_amount\": 300}",
+  "status": 200
+ },
+ {
+  "body": {
+   "detail": "Cannot budget an income/transfer category — budgets are spending caps"
+  },
+  "request": "PUT /api/budgets/1 {\"category_name\": \"Income\", \"monthly_amount\": 300}",
+  "status": 400
+ },
+ {
+  "body": {
+   "detail": "Budget 999 not found"
+  },
+  "request": "PUT /api/budgets/999 {\"category_name\": \"Bills\", \"monthly_amount\": 300}",
+  "status": 404
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "PUT /api/budgets/2 {\"active\": false, \"category_name\": \"Food\", \"monthly_amount\": 220}",
+  "status": 200
+ },
+ {
+  "body": {
+   "budgets": [
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": "#C97B4A",
+     "category_name": "Bills",
+     "effective": 300.0,
+     "id": 1,
+     "monthly_amount": 300.0,
+     "orphaned": false,
+     "pct": 31.5,
+     "remaining": 205.49,
+     "rollover": false,
+     "spent": 94.51,
+     "start_month": "2026-06"
+    },
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": "#B0915C",
+     "category_name": "Entertainment",
+     "effective": 60.0,
+     "id": 4,
+     "monthly_amount": 60.0,
+     "orphaned": false,
+     "pct": 45.2,
+     "remaining": 32.87,
+     "rollover": false,
+     "spent": 27.13,
+     "start_month": "2026-06"
+    },
+    {
+     "active": false,
+     "carry": 0.0,
+     "category_color": "#3F7A55",
+     "category_name": "Food",
+     "effective": 220.0,
+     "id": 2,
+     "monthly_amount": 220.0,
+     "orphaned": false,
+     "pct": 21.6,
+     "remaining": 172.38,
+     "rollover": false,
+     "spent": 47.62,
+     "start_month": "2026-06"
+    },
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": "#9A6B4A",
+     "category_name": "Health",
+     "effective": 40.0,
+     "id": 6,
+     "monthly_amount": 40.0,
+     "orphaned": false,
+     "pct": 111.1,
+     "remaining": -4.42,
+     "rollover": false,
+     "spent": 44.42,
+     "start_month": "2026-11"
+    },
+    {
+     "active": true,
+     "carry": -493.67,
+     "category_color": "#6E5A3E",
+     "category_name": "Shopping",
+     "effective": -343.67,
+     "id": 3,
+     "monthly_amount": 150.0,
+     "orphaned": false,
+     "pct": null,
+     "remaining": -593.02,
+     "rollover": true,
+     "spent": 249.35,
+     "start_month": "2026-06"
+    },
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": "#A88B5C",
+     "category_name": "Transport",
+     "effective": 160.0,
+     "id": 5,
+     "monthly_amount": 160.0,
+     "orphaned": false,
+     "pct": 42.2,
+     "remaining": 92.4,
+     "rollover": false,
+     "spent": 67.6,
+     "start_month": "2026-06"
+    },
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": null,
+     "category_name": "__total__",
+     "effective": 2500.0,
+     "id": 7,
+     "monthly_amount": 2500.0,
+     "orphaned": false,
+     "pct": 64.3,
+     "remaining": 892.6,
+     "rollover": true,
+     "spent": 1607.4,
+     "start_month": "2026-11"
+    }
+   ],
+   "currency": "EUR",
+   "month": "2026-11",
+   "total_budget": {
+    "active": true,
+    "carry": 0.0,
+    "category_color": null,
+    "category_name": "__total__",
+    "effective": 2500.0,
+    "id": 7,
+    "monthly_amount": 2500.0,
+    "orphaned": false,
+    "pct": 64.3,
+    "remaining": 892.6,
+    "rollover": true,
+    "spent": 1607.4,
+    "start_month": "2026-11"
+   },
+   "totals": {
+    "budgeted": 710.0,
+    "effective": 216.33,
+    "remaining": -266.68,
+    "spent": 483.01
+   }
+  },
+  "request": "GET /api/budgets",
+  "status": 200
+ },
+ {
+  "body": {
+   "currency": "EUR",
+   "months": [
+    "2026-09",
+    "2026-10",
+    "2026-11"
+   ],
+   "series": [
+    {
+     "active": true,
+     "budget": [
+      300.0,
+      300.0,
+      300.0
+     ],
+     "category_name": "Bills",
+     "effective": [
+      300.0,
+      300.0,
+      300.0
+     ],
+     "id": 1,
+     "rollover": false,
+     "spent": [
+      158.63,
+      120.17,
+      94.51
+     ]
+    },
+    {
+     "active": true,
+     "budget": [
+      60.0,
+      60.0,
+      60.0
+     ],
+     "category_name": "Entertainment",
+     "effective": [
+      60.0,
+      60.0,
+      60.0
+     ],
+     "id": 4,
+     "rollover": false,
+     "spent": [
+      84.91,
+      93.69,
+      27.13
+     ]
+    },
+    {
+     "active": false,
+     "budget": [
+      220.0,
+      220.0,
+      220.0
+     ],
+     "category_name": "Food",
+     "effective": [
+      220.0,
+      220.0,
+      220.0
+     ],
+     "id": 2,
+     "rollover": false,
+     "spent": [
+      244.27,
+      164.64,
+      47.62
+     ]
+    },
+    {
+     "active": true,
+     "budget": [
+      null,
+      null,
+      40.0
+     ],
+     "category_name": "Health",
+     "effective": [
+      null,
+      null,
+      40.0
+     ],
+     "id": 6,
+     "rollover": false,
+     "spent": [
+      null,
+      null,
+      44.42
+     ]
+    },
+    {
+     "active": true,
+     "budget": [
+      150.0,
+      150.0,
+      150.0
+     ],
+     "category_name": "Shopping",
+     "effective": [
+      -41.54,
+      -291.48,
+      -343.67
+     ],
+     "id": 3,
+     "rollover": true,
+     "spent": [
+      399.94,
+      202.19,
+      249.35
+     ]
+    },
+    {
+     "active": true,
+     "budget": [
+      160.0,
+      160.0,
+      160.0
+     ],
+     "category_name": "Transport",
+     "effective": [
+      160.0,
+      160.0,
+      160.0
+     ],
+     "id": 5,
+     "rollover": false,
+     "spent": [
+      49.06,
+      64.18,
+      67.6
+     ]
+    },
+    {
+     "active": true,
+     "budget": [
+      null,
+      null,
+      2500.0
+     ],
+     "category_name": "__total__",
+     "effective": [
+      null,
+      null,
+      2500.0
+     ],
+     "id": 7,
+     "rollover": true,
+     "spent": [
+      null,
+      null,
+      1607.4
+     ]
+    }
+   ]
+  },
+  "request": "GET /api/budgets/history?months=3",
+  "status": 200
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "DELETE /api/budgets/3",
+  "status": 200
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "DELETE /api/budgets/999",
+  "status": 200
+ },
+ {
+  "body": {
+   "budgets": [
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": "#C97B4A",
+     "category_name": "Bills",
+     "effective": 300.0,
+     "id": 1,
+     "monthly_amount": 300.0,
+     "orphaned": false,
+     "pct": 31.5,
+     "remaining": 205.49,
+     "rollover": false,
+     "spent": 94.51,
+     "start_month": "2026-06"
+    },
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": "#B0915C",
+     "category_name": "Entertainment",
+     "effective": 60.0,
+     "id": 4,
+     "monthly_amount": 60.0,
+     "orphaned": false,
+     "pct": 45.2,
+     "remaining": 32.87,
+     "rollover": false,
+     "spent": 27.13,
+     "start_month": "2026-06"
+    },
+    {
+     "active": false,
+     "carry": 0.0,
+     "category_color": "#3F7A55",
+     "category_name": "Food",
+     "effective": 220.0,
+     "id": 2,
+     "monthly_amount": 220.0,
+     "orphaned": false,
+     "pct": 21.6,
+     "remaining": 172.38,
+     "rollover": false,
+     "spent": 47.62,
+     "start_month": "2026-06"
+    },
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": "#9A6B4A",
+     "category_name": "Health",
+     "effective": 40.0,
+     "id": 6,
+     "monthly_amount": 40.0,
+     "orphaned": false,
+     "pct": 111.1,
+     "remaining": -4.42,
+     "rollover": false,
+     "spent": 44.42,
+     "start_month": "2026-11"
+    },
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": "#A88B5C",
+     "category_name": "Transport",
+     "effective": 160.0,
+     "id": 5,
+     "monthly_amount": 160.0,
+     "orphaned": false,
+     "pct": 42.2,
+     "remaining": 92.4,
+     "rollover": false,
+     "spent": 67.6,
+     "start_month": "2026-06"
+    },
+    {
+     "active": true,
+     "carry": 0.0,
+     "category_color": null,
+     "category_name": "__total__",
+     "effective": 2500.0,
+     "id": 7,
+     "monthly_amount": 2500.0,
+     "orphaned": false,
+     "pct": 64.3,
+     "remaining": 892.6,
+     "rollover": true,
+     "spent": 1607.4,
+     "start_month": "2026-11"
+    }
+   ],
+   "currency": "EUR",
+   "month": "2026-11",
+   "total_budget": {
+    "active": true,
+    "carry": 0.0,
+    "category_color": null,
+    "category_name": "__total__",
+    "effective": 2500.0,
+    "id": 7,
+    "monthly_amount": 2500.0,
+    "orphaned": false,
+    "pct": 64.3,
+    "remaining": 892.6,
+    "rollover": true,
+    "spent": 1607.4,
+    "start_month": "2026-11"
+   },
+   "totals": {
+    "budgeted": 560.0,
+    "effective": 560.0,
+    "remaining": 326.34,
+    "spent": 233.66
+   }
+  },
+  "request": "GET /api/budgets",
+  "status": 200
+ },
+ {
+  "body": {
+   "currency": "EUR",
+   "month": "2026-11",
+   "risks": [
+    {
+     "action": {
+      "label": "Rivedi i movimenti Health",
+      "payload": {
+       "category_name": "Health",
+       "month": "2026-11"
+      },
+      "type": "review_budget"
+     },
+     "category_name": "Health",
+     "monthly_amount": 40.0,
+     "pct": 111.1,
+     "remaining": -4.42,
+     "severity": "over",
+     "spent": 44.42
+    }
+   ]
+  },
+  "request": "GET /api/assistant/budget-risks",
+  "status": 200
+ }
+]

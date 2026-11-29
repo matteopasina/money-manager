@@ -1,0 +1,23 @@
+{
+ "body": {
+  "count": 1,
+  "key": "city:IT|Lombardy|Bergamo~city:IT|Lombardy|Milan",
+  "km": 52.0,
+  "modes": {
+   "IN_PASSENGER_VEHICLE": 1
+  },
+  "trips": [
+   {
+    "date": "2026-07-08",
+    "duration_s": 7200,
+    "from": "Milan",
+    "km": 52.0,
+    "mode": "IN_PASSENGER_VEHICLE",
+    "start_time": "2026-07-08T08:00:00.000+01:00",
+    "to": "Bergamo"
+   }
+  ]
+ },
+ "content_type": "application/json",
+ "status": 200
+}

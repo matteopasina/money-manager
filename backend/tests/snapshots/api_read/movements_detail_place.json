@@ -1,0 +1,1998 @@
+{
+ "body": {
+  "children": [],
+  "country": "IT",
+  "days_with_spend": 92,
+  "first": "2026-06-18",
+  "found": true,
+  "key": "place:45.460,9.190",
+  "km": 3528.0,
+  "km_by_mode": {
+   "FLYING": 3000.0,
+   "IN_BUS": 336.0,
+   "IN_PASSENGER_VEHICLE": 192.0
+  },
+  "label": null,
+  "last": "2026-11-14",
+  "lat": 45.46,
+  "level": "place",
+  "lon": 9.19,
+  "name": "",
+  "seconds": 4176000,
+  "semantic_types": {
+   "HOME": 145
+  },
+  "spend": 5360.7,
+  "spend_by_category": {
+   "Entertainment": 338.66,
+   "Food": 767.45,
+   "Groceries": 1562.39,
+   "Health": 404.36,
+   "Shopping": 1222.03,
+   "Sport": 270.0,
+   "Transport": 309.1,
+   "Travel": 377.1,
+   "Uncategorized": 109.61
+  },
+  "transactions_by_day": [
+   {
+    "date": "2026-11-13",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 51.47,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -45.0,
+      "category": "Sport",
+      "description": "PALESTRA DEMO 1",
+      "id": 485
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -6.47,
+      "category": "Health",
+      "description": "FARMACIA DEMO 2",
+      "id": 483
+     }
+    ]
+   },
+   {
+    "date": "2026-11-12",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 140.06,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -39.75,
+      "category": "Travel",
+      "description": "TRENO DEMO 1",
+      "id": 486
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -28.88,
+      "category": "Health",
+      "description": "FARMACIA DEMO 4",
+      "id": 484
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -9.07,
+      "category": "Health",
+      "description": "FARMACIA DEMO 1",
+      "id": 482
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -62.36,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 3",
+      "id": 470
+     }
+    ]
+   },
+   {
+    "date": "2026-11-10",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 67.6,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -67.6,
+      "category": "Transport",
+      "description": "CARBURANTE ESEMPIO 1",
+      "id": 474
+     }
+    ]
+   },
+   {
+    "date": "2026-11-09",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 285.29,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -21.69,
+      "category": "Uncategorized",
+      "description": "PAGAMENTO SENZA CATEGORIA",
+      "id": 487
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -129.69,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 3",
+      "id": 479
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -119.66,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 2",
+      "id": 478
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -6.07,
+      "category": "Food",
+      "description": "BAR DEMO 1",
+      "id": 473
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -8.18,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 1",
+      "id": 471
+     }
+    ]
+   },
+   {
+    "date": "2026-11-08",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 91.34,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -41.55,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 3",
+      "id": 472
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -49.79,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 2",
+      "id": 469
+     }
+    ]
+   },
+   {
+    "date": "2026-11-04",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 16.02,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -16.02,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 3",
+      "id": 480
+     }
+    ]
+   },
+   {
+    "date": "2026-11-03",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 11.11,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -11.11,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 4",
+      "id": 481
+     }
+    ]
+   },
+   {
+    "date": "2026-10-28",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 57.76,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -38.02,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 1",
+      "id": 441
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -19.74,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 3",
+      "id": 439
+     }
+    ]
+   },
+   {
+    "date": "2026-10-25",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 62.18,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -62.18,
+      "category": "Transport",
+      "description": "CARBURANTE ESEMPIO 1",
+      "id": 446
+     }
+    ]
+   },
+   {
+    "date": "2026-10-22",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 12.0,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.0,
+      "category": "Entertainment",
+      "description": "STREAMING DEMO 1",
+      "id": 455
+     }
+    ]
+   },
+   {
+    "date": "2026-10-21",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 141.14,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -43.32,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 3",
+      "id": 443
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -9.77,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 1",
+      "id": 437
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -88.05,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 3",
+      "id": 434
+     }
+    ]
+   },
+   {
+    "date": "2026-10-20",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 42.59,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -22.06,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 2",
+      "id": 454
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -20.53,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 2",
+      "id": 442
+     }
+    ]
+   },
+   {
+    "date": "2026-10-19",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 12.0,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.0,
+      "category": "Entertainment",
+      "description": "STREAMING DEMO 2",
+      "id": 456
+     }
+    ]
+   },
+   {
+    "date": "2026-10-15",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 158.08,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -106.08,
+      "category": "Travel",
+      "description": "TRENO DEMO 1",
+      "id": 465
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -12.0,
+      "category": "Entertainment",
+      "description": "STREAMING DEMO 4",
+      "id": 458
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -12.0,
+      "category": "Entertainment",
+      "description": "STREAMING DEMO 3",
+      "id": 457
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -2.0,
+      "category": "Transport",
+      "description": "METRO DEMO 1",
+      "id": 447
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -26.0,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 1",
+      "id": 432
+     }
+    ]
+   },
+   {
+    "date": "2026-10-14",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 140.78,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -45.0,
+      "category": "Sport",
+      "description": "PALESTRA DEMO 1",
+      "id": 464
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -87.91,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 3",
+      "id": 452
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -7.87,
+      "category": "Food",
+      "description": "BAR DEMO 1",
+      "id": 445
+     }
+    ]
+   },
+   {
+    "date": "2026-10-12",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 104.56,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -39.58,
+      "category": "Health",
+      "description": "FARMACIA DEMO 3",
+      "id": 462
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -64.98,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 1",
+      "id": 450
+     }
+    ]
+   },
+   {
+    "date": "2026-10-11",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 48.54,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -21.79,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 4",
+      "id": 440
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -26.75,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 2",
+      "id": 438
+     }
+    ]
+   },
+   {
+    "date": "2026-10-10",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 111.66,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -27.72,
+      "category": "Health",
+      "description": "FARMACIA DEMO 4",
+      "id": 463
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -29.04,
+      "category": "Health",
+      "description": "FARMACIA DEMO 1",
+      "id": 460
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -54.9,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 4",
+      "id": 444
+     }
+    ]
+   },
+   {
+    "date": "2026-10-09",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 66.97,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -19.96,
+      "category": "Uncategorized",
+      "description": "PAGAMENTO SENZA CATEGORIA",
+      "id": 466
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -47.01,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 5",
+      "id": 436
+     }
+    ]
+   },
+   {
+    "date": "2026-10-06",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 20.14,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -8.51,
+      "category": "Health",
+      "description": "FARMACIA DEMO 2",
+      "id": 461
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -11.63,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 1",
+      "id": 453
+     }
+    ]
+   },
+   {
+    "date": "2026-10-05",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 100.95,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -49.3,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 2",
+      "id": 451
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -51.65,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 2",
+      "id": 433
+     }
+    ]
+   },
+   {
+    "date": "2026-10-03",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 55.52,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -55.52,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 4",
+      "id": 435
+     }
+    ]
+   },
+   {
+    "date": "2026-10-01",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 12.0,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.0,
+      "category": "Entertainment",
+      "description": "STREAMING DEMO 5",
+      "id": 459
+     }
+    ]
+   },
+   {
+    "date": "2026-09-28",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 11.83,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -11.83,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 1",
+      "id": 417
+     }
+    ]
+   },
+   {
+    "date": "2026-09-27",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 51.78,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -51.78,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 2",
+      "id": 397
+     }
+    ]
+   },
+   {
+    "date": "2026-09-25",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 28.35,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -28.35,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 3",
+      "id": 389
+     }
+    ]
+   },
+   {
+    "date": "2026-09-23",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 12.58,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.58,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 2",
+      "id": 418
+     }
+    ]
+   },
+   {
+    "date": "2026-09-22",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 90.76,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.0,
+      "category": "Entertainment",
+      "description": "STREAMING DEMO 4",
+      "id": 423
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -78.76,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 1",
+      "id": 412
+     }
+    ]
+   },
+   {
+    "date": "2026-09-21",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 70.19,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -48.79,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 4",
+      "id": 399
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -21.4,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 2",
+      "id": 393
+     }
+    ]
+   },
+   {
+    "date": "2026-09-20",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 2.0,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -2.0,
+      "category": "Transport",
+      "description": "METRO DEMO 1",
+      "id": 405
+     }
+    ]
+   },
+   {
+    "date": "2026-09-19",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 45.0,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -45.0,
+      "category": "Sport",
+      "description": "PALESTRA DEMO 1",
+      "id": 426
+     }
+    ]
+   },
+   {
+    "date": "2026-09-18",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 156.6,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -111.54,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 4",
+      "id": 415
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -45.06,
+      "category": "Transport",
+      "description": "CARBURANTE ESEMPIO 1",
+      "id": 404
+     }
+    ]
+   },
+   {
+    "date": "2026-09-17",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 6.23,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -6.23,
+      "category": "Food",
+      "description": "BAR DEMO 1",
+      "id": 401
+     }
+    ]
+   },
+   {
+    "date": "2026-09-16",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 233.83,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -38.8,
+      "category": "Health",
+      "description": "FARMACIA DEMO 1",
+      "id": 424
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -12.0,
+      "category": "Entertainment",
+      "description": "STREAMING DEMO 2",
+      "id": 421
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -61.41,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 3",
+      "id": 414
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -3.46,
+      "category": "Food",
+      "description": "BAR DEMO 3",
+      "id": 403
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -52.51,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 5",
+      "id": 400
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -65.65,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 2",
+      "id": 388
+     }
+    ]
+   },
+   {
+    "date": "2026-09-15",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 53.04,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -53.04,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 3",
+      "id": 398
+     }
+    ]
+   },
+   {
+    "date": "2026-09-14",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 28.46,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -7.01,
+      "category": "Food",
+      "description": "BAR DEMO 2",
+      "id": 402
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -21.45,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 1",
+      "id": 396
+     }
+    ]
+   },
+   {
+    "date": "2026-09-13",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 87.14,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.5,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 3",
+      "id": 419
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -74.64,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 5",
+      "id": 416
+     }
+    ]
+   },
+   {
+    "date": "2026-09-12",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 65.47,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -65.47,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 1",
+      "id": 387
+     }
+    ]
+   },
+   {
+    "date": "2026-09-10",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 73.6,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -20.12,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 4",
+      "id": 395
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -53.48,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 5",
+      "id": 391
+     }
+    ]
+   },
+   {
+    "date": "2026-09-09",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 92.72,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -32.02,
+      "category": "Uncategorized",
+      "description": "PAGAMENTO SENZA CATEGORIA",
+      "id": 428
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -60.7,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 4",
+      "id": 390
+     }
+    ]
+   },
+   {
+    "date": "2026-09-08",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 23.62,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -23.62,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 3",
+      "id": 394
+     }
+    ]
+   },
+   {
+    "date": "2026-09-05",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 98.67,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -23.08,
+      "category": "Health",
+      "description": "FARMACIA DEMO 2",
+      "id": 425
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -73.59,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 2",
+      "id": 413
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -2.0,
+      "category": "Transport",
+      "description": "METRO DEMO 2",
+      "id": 406
+     }
+    ]
+   },
+   {
+    "date": "2026-09-04",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 117.32,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -108.68,
+      "category": "Travel",
+      "description": "TRENO DEMO 1",
+      "id": 427
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -8.64,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 1",
+      "id": 392
+     }
+    ]
+   },
+   {
+    "date": "2026-09-02",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 12.0,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.0,
+      "category": "Entertainment",
+      "description": "STREAMING DEMO 1",
+      "id": 420
+     }
+    ]
+   },
+   {
+    "date": "2026-08-28",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 11.41,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -11.41,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 2",
+      "id": 373
+     }
+    ]
+   },
+   {
+    "date": "2026-08-25",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 23.74,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -19.74,
+      "category": "Health",
+      "description": "FARMACIA DEMO 2",
+      "id": 379
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -2.0,
+      "category": "Transport",
+      "description": "METRO DEMO 4",
+      "id": 366
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -2.0,
+      "category": "Transport",
+      "description": "METRO DEMO 2",
+      "id": 364
+     }
+    ]
+   },
+   {
+    "date": "2026-08-24",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 52.43,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -3.93,
+      "category": "Food",
+      "description": "BAR DEMO 3",
+      "id": 360
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -48.5,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 1",
+      "id": 353
+     }
+    ]
+   },
+   {
+    "date": "2026-08-23",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 32.89,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -32.89,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 4",
+      "id": 356
+     }
+    ]
+   },
+   {
+    "date": "2026-08-22",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 89.25,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.0,
+      "category": "Entertainment",
+      "description": "STREAMING DEMO 1",
+      "id": 375
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -77.25,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 1",
+      "id": 347
+     }
+    ]
+   },
+   {
+    "date": "2026-08-19",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 2.0,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -2.0,
+      "category": "Transport",
+      "description": "METRO DEMO 1",
+      "id": 363
+     }
+    ]
+   },
+   {
+    "date": "2026-08-18",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 111.19,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -71.58,
+      "category": "Travel",
+      "description": "TRENO DEMO 1",
+      "id": 382
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -39.61,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 3",
+      "id": 349
+     }
+    ]
+   },
+   {
+    "date": "2026-08-17",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 34.05,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -34.05,
+      "category": "Health",
+      "description": "FARMACIA DEMO 3",
+      "id": 380
+     }
+    ]
+   },
+   {
+    "date": "2026-08-16",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 63.76,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -61.76,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 1",
+      "id": 371
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -2.0,
+      "category": "Transport",
+      "description": "METRO DEMO 5",
+      "id": 367
+     }
+    ]
+   },
+   {
+    "date": "2026-08-15",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 45.96,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -2.48,
+      "category": "Food",
+      "description": "BAR DEMO 1",
+      "id": 358
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -43.48,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 3",
+      "id": 355
+     }
+    ]
+   },
+   {
+    "date": "2026-08-14",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 19.41,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -19.41,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 3",
+      "id": 374
+     }
+    ]
+   },
+   {
+    "date": "2026-08-11",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 19.05,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -19.05,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 1",
+      "id": 372
+     }
+    ]
+   },
+   {
+    "date": "2026-08-10",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 34.25,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -34.25,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 2",
+      "id": 354
+     }
+    ]
+   },
+   {
+    "date": "2026-08-09",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 70.38,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.71,
+      "category": "Uncategorized",
+      "description": "PAGAMENTO SENZA CATEGORIA",
+      "id": 383
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -16.99,
+      "category": "Health",
+      "description": "FARMACIA DEMO 1",
+      "id": 378
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -2.0,
+      "category": "Transport",
+      "description": "METRO DEMO 3",
+      "id": 365
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -2.16,
+      "category": "Food",
+      "description": "BAR DEMO 4",
+      "id": 361
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -36.52,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 5",
+      "id": 357
+     }
+    ]
+   },
+   {
+    "date": "2026-08-08",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 73.67,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -73.67,
+      "category": "Transport",
+      "description": "CARBURANTE ESEMPIO 1",
+      "id": 362
+     }
+    ]
+   },
+   {
+    "date": "2026-08-07",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 52.63,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -52.63,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 2",
+      "id": 348
+     }
+    ]
+   },
+   {
+    "date": "2026-08-06",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 25.44,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -25.44,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 1",
+      "id": 352
+     }
+    ]
+   },
+   {
+    "date": "2026-08-05",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 84.05,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -84.05,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 4",
+      "id": 350
+     }
+    ]
+   },
+   {
+    "date": "2026-08-01",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 45.0,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -45.0,
+      "category": "Sport",
+      "description": "PALESTRA DEMO 1",
+      "id": 381
+     }
+    ]
+   },
+   {
+    "date": "2026-07-28",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 49.87,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -45.0,
+      "category": "Sport",
+      "description": "PALESTRA DEMO 1",
+      "id": 341
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -4.87,
+      "category": "Food",
+      "description": "BAR DEMO 3",
+      "id": 320
+     }
+    ]
+   },
+   {
+    "date": "2026-07-27",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 40.01,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -2.39,
+      "category": "Food",
+      "description": "BAR DEMO 4",
+      "id": 321
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -37.62,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 3",
+      "id": 309
+     }
+    ]
+   },
+   {
+    "date": "2026-07-25",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 71.22,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.12,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 4",
+      "id": 333
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -59.1,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 1",
+      "id": 307
+     }
+    ]
+   },
+   {
+    "date": "2026-07-24",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 10.49,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -10.49,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 3",
+      "id": 332
+     }
+    ]
+   },
+   {
+    "date": "2026-07-23",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 44.38,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -15.61,
+      "category": "Health",
+      "description": "FARMACIA DEMO 5",
+      "id": 340
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -28.77,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 3",
+      "id": 314
+     }
+    ]
+   },
+   {
+    "date": "2026-07-22",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 51.01,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -51.01,
+      "category": "Travel",
+      "description": "TRENO DEMO 1",
+      "id": 342
+     }
+    ]
+   },
+   {
+    "date": "2026-07-21",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 27.11,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -27.11,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 4",
+      "id": 315
+     }
+    ]
+   },
+   {
+    "date": "2026-07-20",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 170.5,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -21.98,
+      "category": "Health",
+      "description": "FARMACIA DEMO 3",
+      "id": 338
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -9.9,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 2",
+      "id": 331
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -47.08,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 2",
+      "id": 327
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -91.54,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 1",
+      "id": 326
+     }
+    ]
+   },
+   {
+    "date": "2026-07-19",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 28.52,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -28.52,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 1",
+      "id": 317
+     }
+    ]
+   },
+   {
+    "date": "2026-07-17",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 65.65,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -65.65,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 3",
+      "id": 328
+     }
+    ]
+   },
+   {
+    "date": "2026-07-16",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 52.85,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -42.59,
+      "category": "Transport",
+      "description": "CARBURANTE ESEMPIO 1",
+      "id": 322
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -10.26,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 5",
+      "id": 316
+     }
+    ]
+   },
+   {
+    "date": "2026-07-15",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 59.72,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -55.68,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 4",
+      "id": 329
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -4.04,
+      "category": "Food",
+      "description": "BAR DEMO 1",
+      "id": 318
+     }
+    ]
+   },
+   {
+    "date": "2026-07-14",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 34.9,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -21.32,
+      "category": "Health",
+      "description": "FARMACIA DEMO 2",
+      "id": 337
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -13.58,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 1",
+      "id": 330
+     }
+    ]
+   },
+   {
+    "date": "2026-07-10",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 114.65,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -25.92,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 5",
+      "id": 311
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -88.73,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 2",
+      "id": 308
+     }
+    ]
+   },
+   {
+    "date": "2026-07-09",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 23.23,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -23.23,
+      "category": "Uncategorized",
+      "description": "PAGAMENTO SENZA CATEGORIA",
+      "id": 343
+     }
+    ]
+   },
+   {
+    "date": "2026-07-07",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 12.97,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.97,
+      "category": "Entertainment",
+      "description": "CINEMA DEMO 5",
+      "id": 334
+     }
+    ]
+   },
+   {
+    "date": "2026-07-06",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 12.0,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.0,
+      "category": "Entertainment",
+      "description": "STREAMING DEMO 1",
+      "id": 335
+     }
+    ]
+   },
+   {
+    "date": "2026-07-05",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 16.03,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -2.0,
+      "category": "Transport",
+      "description": "METRO DEMO 1",
+      "id": 323
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -14.03,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 1",
+      "id": 312
+     }
+    ]
+   },
+   {
+    "date": "2026-07-03",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 11.32,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -11.32,
+      "category": "Health",
+      "description": "FARMACIA DEMO 1",
+      "id": 336
+     }
+    ]
+   },
+   {
+    "date": "2026-07-02",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 37.55,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -13.87,
+      "category": "Health",
+      "description": "FARMACIA DEMO 4",
+      "id": 339
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -3.51,
+      "category": "Food",
+      "description": "BAR DEMO 2",
+      "id": 319
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -20.17,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 2",
+      "id": 313
+     }
+    ]
+   },
+   {
+    "date": "2026-06-27",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 52.58,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -52.58,
+      "category": "Food",
+      "description": "TRATTORIA FINTA 1",
+      "id": 275
+     }
+    ]
+   },
+   {
+    "date": "2026-06-26",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 28.23,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -28.23,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 2",
+      "id": 271
+     }
+    ]
+   },
+   {
+    "date": "2026-06-25",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 72.27,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -48.84,
+      "category": "Shopping",
+      "description": "NEGOZIO ESEMPIO 1",
+      "id": 287
+     },
+     {
+      "account": "Carta Demo",
+      "amount": -4.79,
+      "category": "Food",
+      "description": "BAR DEMO 1",
+      "id": 277
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -18.64,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 3",
+      "id": 272
+     }
+    ]
+   },
+   {
+    "date": "2026-06-24",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 12.0,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -12.0,
+      "category": "Entertainment",
+      "description": "STREAMING DEMO 2",
+      "id": 295
+     }
+    ]
+   },
+   {
+    "date": "2026-06-23",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 45.0,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -45.0,
+      "category": "Sport",
+      "description": "PALESTRA DEMO 1",
+      "id": 301
+     }
+    ]
+   },
+   {
+    "date": "2026-06-21",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 96.89,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -13.94,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 1",
+      "id": 270
+     },
+     {
+      "account": "Conto Demo",
+      "amount": -82.95,
+      "category": "Groceries",
+      "description": "SUPERMERCATO ESEMPIO 1",
+      "id": 267
+     }
+    ]
+   },
+   {
+    "date": "2026-06-20",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 6.01,
+    "transactions": [
+     {
+      "account": "Carta Demo",
+      "amount": -6.01,
+      "category": "Food",
+      "description": "BAR DEMO 2",
+      "id": 278
+     }
+    ]
+   },
+   {
+    "date": "2026-06-19",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 13.9,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -13.9,
+      "category": "Groceries",
+      "description": "MERCATO RIONALE 5",
+      "id": 274
+     }
+    ]
+   },
+   {
+    "date": "2026-06-18",
+    "lat": 45.46,
+    "lon": 9.19,
+    "place": "Milan",
+    "total": 38.33,
+    "transactions": [
+     {
+      "account": "Conto Demo",
+      "amount": -38.33,
+      "category": "Health",
+      "description": "FARMACIA DEMO 2",
+      "id": 300
+     }
+    ]
+   }
+  ],
+  "visits": 145
+ },
+ "content_type": "application/json",
+ "status": 200
+}

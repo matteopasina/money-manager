@@ -1,0 +1,10 @@
+{
+ "calls": [
+  "init",
+  "shutdown"
+ ],
+ "remaining_events": [
+  "/new"
+ ],
+ "status": 200
+}

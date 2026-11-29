@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-import finance_tools
-import usage_tools
+from backend.services import usage as usage_tools
+from backend.tools import finance as finance_tools
 
 FRONTEND_SRC = Path(__file__).resolve().parents[2] / "frontend" / "src"
 
@@ -18,7 +18,7 @@ def ev(**kw):
 
 
 def rows(tmp_db):
-    import database as db
+    import dbhelpers as db
     with db.get_connection() as conn:
         return [dict(r) for r in conn.execute("SELECT * FROM ui_events ORDER BY id")]
 
@@ -46,7 +46,7 @@ def test_private_targets_are_dropped(tmp_db, target):
 
 
 def test_unknown_fields_and_kinds_never_stored(tmp_db):
-    result = usage_tools.record_events([
+    result = usage_tools.record_events(_c(), [
         ev(kind="action", target="stale.save", amount=1491.5, description="AFFITTO", lat=45.46, query="?q=x"),
         ev(kind="keystroke", target="a"),
         {"kind": "page_view", "page": "not-a-path"},
@@ -74,10 +74,10 @@ def test_errors_keep_only_kind_source_and_status(tmp_db):
 
 
 def test_retention_deletes_events_older_than_180_days(tmp_db):
-    import database as db
+    import dbhelpers as db
     with db.get_connection() as conn:
         conn.execute("INSERT INTO ui_events (ts, kind, page) VALUES ('2000-01-01T00:00:00+00:00', 'page_view', '/budgets')")
-    usage_tools.record_events([ev()])
+    usage_tools.record_events(_c(), [ev()])
     assert [r["page"] for r in rows(tmp_db)] == ["/dashboard"]
 
 
@@ -122,16 +122,17 @@ def test_batch_size_is_capped(client):
 
 
 def test_ui_events_hidden_from_sql_tools(tmp_db):
-    usage_tools.record_events([ev()])
-    schema = json.loads(finance_tools.get_schema({}))
+    usage_tools.record_events(_c(), [ev()])
+    schema = finance_tools.get_schema(_c(), {})
     assert "ui_events" not in {t["name"] for t in schema["tables"]}
     for q in ("SELECT * FROM ui_events", "WITH x AS (SELECT page FROM UI_EVENTS) SELECT * FROM x"):
-        assert "not accessible" in json.loads(finance_tools.run_sql({"query": q}))["error"]
+        assert "not accessible" in finance_tools.run_sql(_c(), {"query": q})["error"]
 
 
 def test_no_chat_or_mcp_tool_reads_usage():
     backend = Path(__file__).resolve().parents[1]
-    for name in ("routers/chat.py", "mcp_server.py", "finance_tools.py", "write_tools.py", "movement_tools.py"):
+    for name in ("routers/chat.py", "mcp_server.py", "tools/finance.py", "tools/writes.py", "services/movements/tools.py",
+                 "tools/catalog.py", "tools/registry.py"):
         source = (backend / name).read_text()
         assert not re.search(r"(from|join)\s+ui_events", source, re.I) and "usage_tools" not in source, name
 
@@ -149,3 +150,8 @@ def test_frontend_track_ids_are_in_the_catalog():
     assert actions, "no data-track attributes found"
     assert actions <= set(usage_tools.ACTIONS), actions - set(usage_tools.ACTIONS)
     assert forms <= set(usage_tools.FORMS), forms - set(usage_tools.FORMS)
+
+
+def _c():
+    import dbhelpers as db
+    return db.container()

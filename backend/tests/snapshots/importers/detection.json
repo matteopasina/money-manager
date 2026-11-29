@@ -1,0 +1,72 @@
+{
+ "American Express (Italy)": {
+  "amex.csv": true,
+  "bbva.xlsx": false,
+  "binance.json": false,
+  "flex.xml": false,
+  "garbage.bin": false,
+  "nav.xml": false,
+  "portfolio.json": false,
+  "snapshot.csv": false
+ },
+ "BBVA (Spain)": {
+  "amex.csv": false,
+  "bbva.xlsx": true,
+  "binance.json": false,
+  "flex.xml": false,
+  "garbage.bin": false,
+  "nav.xml": false,
+  "portfolio.json": false,
+  "snapshot.csv": false
+ },
+ "Binance (Portfolio)": {
+  "amex.csv": false,
+  "bbva.xlsx": false,
+  "binance.json": false,
+  "flex.xml": false,
+  "garbage.bin": false,
+  "nav.xml": false,
+  "portfolio.json": true,
+  "snapshot.csv": false
+ },
+ "Binance (Transactions)": {
+  "amex.csv": false,
+  "bbva.xlsx": false,
+  "binance.json": true,
+  "flex.xml": false,
+  "garbage.bin": false,
+  "nav.xml": false,
+  "portfolio.json": false,
+  "snapshot.csv": false
+ },
+ "Interactive Brokers (NAV)": {
+  "amex.csv": false,
+  "bbva.xlsx": false,
+  "binance.json": false,
+  "flex.xml": true,
+  "garbage.bin": false,
+  "nav.xml": true,
+  "portfolio.json": false,
+  "snapshot.csv": false
+ },
+ "Interactive Brokers (Transactions)": {
+  "amex.csv": false,
+  "bbva.xlsx": false,
+  "binance.json": false,
+  "flex.xml": true,
+  "garbage.bin": false,
+  "nav.xml": true,
+  "portfolio.json": false,
+  "snapshot.csv": false
+ },
+ "Wide-format Snapshot CSV": {
+  "amex.csv": false,
+  "bbva.xlsx": false,
+  "binance.json": false,
+  "flex.xml": false,
+  "garbage.bin": false,
+  "nav.xml": false,
+  "portfolio.json": false,
+  "snapshot.csv": false
+ }
+}

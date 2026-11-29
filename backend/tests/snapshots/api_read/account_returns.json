@@ -1,0 +1,42 @@
+{
+ "body": {
+  "accounts": [],
+  "by_type": [],
+  "currency": "EUR",
+  "excluded": [
+   {
+    "account": "Conto Demo",
+    "account_type": "liquid",
+    "reason": "short_history"
+   },
+   {
+    "account": "Risparmio Demo",
+    "account_type": "liquid",
+    "reason": "no_transactions"
+   },
+   {
+    "account": "Carta Demo",
+    "account_type": "credit_card",
+    "reason": "short_history"
+   },
+   {
+    "account": "Broker Demo",
+    "account_type": "stocks",
+    "reason": "no_transactions"
+   },
+   {
+    "account": "Wallet Demo",
+    "account_type": "crypto",
+    "reason": "no_transactions"
+   },
+   {
+    "account": "Pensione Demo",
+    "account_type": "pension",
+    "reason": "no_transactions"
+   }
+  ],
+  "weighted_annual_return_pct": 0.0
+ },
+ "content_type": "application/json",
+ "status": 200
+}

@@ -1,10 +1,11 @@
-import sqlite3
 from typing import Annotated, Literal
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, StringConstraints
-import database as db
-from categoriser import recategorise_all
-from domain import Category, KeywordRule
+
+from backend.categoriser import recategorise_all
+from backend.domain import Category, KeywordRule
+from backend.routers.deps import Ctr
 
 router = APIRouter(prefix="/api/categories", tags=["categories"])
 
@@ -33,90 +34,75 @@ def _rule_out(r: KeywordRule):
             "match_field": r.match_field, "priority": r.priority}
 
 
-# ── Categories ─────────────────────────────────────────────────────────────────
+def _category(body: CategoryIn, category_id: int | None = None) -> Category:
+    return Category(id=category_id, name=body.name, color=body.color,
+                    is_income=body.is_income, is_transfer=body.is_transfer)
+
+
+def _rule(body: KeywordRuleIn, c, rule_id: int | None = None) -> KeywordRule:
+    if body.category_name not in {cat.name for cat in c.categories.all()}:
+        raise HTTPException(400, "Rule category not found")
+    return KeywordRule(id=rule_id, keyword=body.keyword, category_name=body.category_name,
+                       match_field=body.match_field, priority=body.priority)
+
 
 @router.get("")
-def list_categories():
-    return [_cat_out(c) for c in db.get_categories()]
+def list_categories(c: Ctr):
+    return [_cat_out(cat) for cat in c.categories.all()]
 
 
 @router.post("", status_code=201)
-def create_category(body: CategoryIn):
-    try:
-        cat = db.upsert_category(Category(id=None, name=body.name, color=body.color,
-                                          is_income=body.is_income, is_transfer=body.is_transfer))
-    except sqlite3.IntegrityError:
-        raise HTTPException(409, "A category with this name already exists")
-    return _cat_out(cat)
+def create_category(body: CategoryIn, c: Ctr):
+    return _cat_out(c.categories.upsert(_category(body)))
 
 
 @router.put("/{category_id}")
-def update_category(category_id: int, body: CategoryIn):
-    try:
-        db.upsert_category(Category(id=category_id, name=body.name, color=body.color,
-                                    is_income=body.is_income, is_transfer=body.is_transfer))
-    except ValueError:
-        raise HTTPException(404, "Category not found")
-    except sqlite3.IntegrityError:
-        raise HTTPException(409, "A category with this name already exists")
+def update_category(category_id: int, body: CategoryIn, c: Ctr):
+    c.categories.upsert(_category(body, category_id))
     return {"ok": True}
 
 
 @router.delete("/{category_id}")
-def delete_category(category_id: int):
-    db.delete_category(category_id)
+def delete_category(category_id: int, c: Ctr):
+    c.categories.delete(category_id)
     return {"ok": True}
 
 
 @router.post("/reset-colors")
-def reset_colors():
-    updated = db.reset_default_category_colors()
-    return {"updated": updated}
+def reset_colors(c: Ctr):
+    return {"updated": c.categories.reset_default_colors()}
 
 
 # ── Keyword rules ──────────────────────────────────────────────────────────────
 
 @router.get("/rules")
-def list_rules():
-    return [_rule_out(r) for r in db.get_keyword_rules()]
+def list_rules(c: Ctr):
+    return [_rule_out(r) for r in c.categories.rules()]
 
 
 @router.post("/rules", status_code=201)
-def create_rule(body: KeywordRuleIn):
-    if body.category_name not in {c.name for c in db.get_categories()}:
-        raise HTTPException(400, "Rule category not found")
-    rule = db.upsert_keyword_rule(KeywordRule(id=None, keyword=body.keyword,
-                                              category_name=body.category_name,
-                                              match_field=body.match_field,
-                                              priority=body.priority))
-    return _rule_out(rule)
+def create_rule(body: KeywordRuleIn, c: Ctr):
+    return _rule_out(c.categories.upsert_rule(_rule(body, c)))
 
 
 @router.put("/rules/{rule_id}")
-def update_rule(rule_id: int, body: KeywordRuleIn):
-    if body.category_name not in {c.name for c in db.get_categories()}:
-        raise HTTPException(400, "Rule category not found")
-    db.upsert_keyword_rule(KeywordRule(id=rule_id, keyword=body.keyword,
-                                       category_name=body.category_name,
-                                       match_field=body.match_field,
-                                       priority=body.priority))
+def update_rule(rule_id: int, body: KeywordRuleIn, c: Ctr):
+    c.categories.upsert_rule(_rule(body, c, rule_id))
     return {"ok": True}
 
 
 @router.delete("/rules/{rule_id}")
-def delete_rule(rule_id: int):
-    db.delete_keyword_rule(rule_id)
+def delete_rule(rule_id: int, c: Ctr):
+    c.categories.delete_rule(rule_id)
     return {"ok": True}
 
 
 @router.post("/rules/reapply")
-def reapply_rules():
-    rules = db.get_keyword_rules()
-    count = recategorise_all(rules)
-    return {"updated": count}
+def reapply_rules(c: Ctr):
+    return {"updated": recategorise_all(c.transactions, c.categories.rules())}
 
 
 @router.post("/rules/seed-defaults")
-def seed_default_rules():
-    inserted, skipped = db.seed_keyword_rules_defaults()
+def seed_default_rules(c: Ctr):
+    inserted, skipped = c.categories.seed_default_rules()
     return {"inserted": inserted, "skipped": skipped}

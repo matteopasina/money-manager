@@ -20,7 +20,7 @@ def add_tx(account_id: int, date: str, amount: float, category: str, amount_base
     """Insert a transaction directly; unique description dodges the dedup constraint."""
     global _tx_counter
     _tx_counter += 1
-    import database as db
+    import dbhelpers as db
     db.insert_transactions([{
         "account_id": account_id, "date": date,
         "description": f"tx {_tx_counter} {date} {amount}",
@@ -29,13 +29,13 @@ def add_tx(account_id: int, date: str, amount: float, category: str, amount_base
 
 
 def make_account() -> int:
-    import database as db
+    import dbhelpers as db
     return db.add_account(f"Test account {_tx_counter}", "EUR", "liquid").id
 
 
 def backdate_budget(budget_id: int, start_month: str):
     """POST correctly refuses client-set start_month; direct SQL is the test seam."""
-    import database as db
+    import dbhelpers as db
     with db.get_connection() as conn:
         conn.execute("UPDATE budgets SET start_month = ? WHERE id = ?", (start_month, budget_id))
 

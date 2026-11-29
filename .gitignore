@@ -83,3 +83,17 @@ Records.json
 
 # Local usage summaries (aggregated, but personal usage patterns)
 /usage-reports/
+
+# Cloudflare Worker build and local state (make worker-build, wrangler dev)
+cloudflare/src/backend/
+cloudflare/python_modules/
+cloudflare/.venv*/
+cloudflare/.wrangler/
+cloudflare/node_modules/
+cloudflare/.dev.vars
+cloudflare/wrangler.toml
+cloudflare/pylock.toml
+
+# SQL dumps for D1 imports hold all the data (scripts/export_d1.py)
+*.sql
+!cloudflare/migrations/*.sql

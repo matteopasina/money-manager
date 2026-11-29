@@ -1,8 +1,7 @@
 """All surfaces that report 'spending' — the AI chat/MCP tools, the Financial
 Helper insights, and the Budgets page — must agree on the same figure for the
 same month. This guards against the three of them drifting out of sync again
-(see domain.spending_frame / domain.base_amount, the shared definition)."""
-import json
+(see TransactionRepository and domain.base_amount, the shared definition)."""
 from datetime import date
 
 import pytest
@@ -10,7 +9,7 @@ import pytest
 
 @pytest.fixture
 def mixed_spending(client):
-    import database as db
+    import dbhelpers as db
 
     db.upsert_fx_rate("USDT", 0.92)
     eur = db.add_account("Checking", "EUR", "liquid").id
@@ -37,16 +36,17 @@ def mixed_spending(client):
 
 
 def test_finance_tools_spending_excludes_transfers(client, mixed_spending):
-    import finance_tools
-    out = json.loads(finance_tools.get_spending_by_category({"months": 1}))
+    from backend.tools import finance as finance_tools
+    out = finance_tools.get_spending_by_category(_c(), {"months": 1})
     assert out["total"] == pytest.approx(mixed_spending["expected_spend"])
     categories = {c["category"] for c in out["categories"]}
     assert categories == {"Groceries"}
 
 
 def test_assistant_monthly_review_matches(client, mixed_spending):
-    import assistant_tools
-    out = assistant_tools.monthly_review()
+
+    from backend.services import assistant as assistant_tools
+    out = assistant_tools.monthly_review(_c())
     assert out["summary"]["spending"] == pytest.approx(mixed_spending["expected_spend"])
 
 
@@ -63,11 +63,11 @@ def test_budgets_page_matches(client, mixed_spending):
 
 
 def test_all_three_surfaces_agree(client, mixed_spending):
-    import finance_tools
-    import assistant_tools
+    from backend.services import assistant as assistant_tools
+    from backend.tools import finance as finance_tools
 
-    chat_total = json.loads(finance_tools.get_spending_by_category({"months": 1}))["total"]
-    helper_total = assistant_tools.monthly_review()["summary"]["spending"]
+    chat_total = finance_tools.get_spending_by_category(_c(), {"months": 1})["total"]
+    helper_total = assistant_tools.monthly_review(_c())["summary"]["spending"]
 
     client.post("/api/budgets", json={
         "category_name": "Groceries", "monthly_amount": 500, "rollover": False,
@@ -76,3 +76,8 @@ def test_all_three_surfaces_agree(client, mixed_spending):
 
     assert chat_total == pytest.approx(helper_total)
     assert helper_total == pytest.approx(budgets_total)
+
+
+def _c():
+    import dbhelpers as db
+    return db.container()

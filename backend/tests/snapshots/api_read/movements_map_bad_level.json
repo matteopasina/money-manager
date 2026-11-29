@@ -1,0 +1,7 @@
+{
+ "body": {
+  "detail": "Livello non valido"
+ },
+ "content_type": "application/json",
+ "status": 400
+}

@@ -5,13 +5,12 @@ import csv
 import json
 import re
 from collections import Counter
+from collections.abc import Callable
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
-from typing import Callable
 
-from adapters.base import BaseAdapter
-from domain import Transaction
+from backend.adapters.base import BaseAdapter, Source, text
+from backend.domain import Transaction
 
 
 class AmericanExpressAdapter(BaseAdapter):
@@ -23,7 +22,7 @@ class AmericanExpressAdapter(BaseAdapter):
               "Città/Stato", "CAP", "Paese", "Riferimento", "Categoria"]
 
     def parse(
-        self, filepath: str, account_id: int, account_currency: str,
+        self, source: Source, account_id: int, account_currency: str,
         base_currency: str, get_rate: Callable[[str], float],
         categorise: Callable[[str, str], str] | None = None,
     ) -> list[Transaction]:
@@ -31,8 +30,8 @@ class AmericanExpressAdapter(BaseAdapter):
             raise ValueError("American Express Italy CSV requires an EUR account")
         rate = get_rate(account_currency)
         records = []
-        with Path(filepath).open(encoding="utf-8-sig", newline="") as source:
-            reader = csv.reader(source)
+        with text(source) as lines:
+            reader = csv.reader(lines)
             header = next(reader, None)
             if header not in (self._HEADER, self._HEADER + self._EXTRA):
                 raise ValueError("Expected Amex CSV columns: Data,Descrizione,Importo")
@@ -54,7 +53,7 @@ class AmericanExpressAdapter(BaseAdapter):
                     # Do not echo private statement contents in errors or logs.
                     raise ValueError(f"Invalid Amex transaction at CSV line {line}") from None
                 normalised = " ".join(description.upper().split())
-                extras = dict(zip(header[3:], row[3:]))
+                extras = dict(zip(header[3:], row[3:], strict=False))
                 reference = extras.get("Riferimento", "").strip() or None
                 if normalised == "ADDEBITO IN C/C SALVO BUON FINE":
                     if amount <= 0:
@@ -63,7 +62,7 @@ class AmericanExpressAdapter(BaseAdapter):
                 elif normalised in {"IMPOSTA DI BOLLO", "QUOTA ASSOCIATIVA MENSILE ESENTE DA IVA"}:
                     category = "Bills"
                 else:
-                    category = categorise(description, reference or "") if categorise else None
+                    category = categorise(description, reference or "") if categorise else None  # type: ignore[assignment]
                 records.append(Transaction(
                     account_id=account_id, date=date, description=description,
                     amount=float(amount), amount_base=round(float(amount) * rate, 4),
@@ -80,9 +79,9 @@ class AmericanExpressAdapter(BaseAdapter):
                 record.description += f" [Amex: {record.reference}]"
         return records
 
-    def detect(self, filepath: str) -> bool:
+    def detect(self, source: Source) -> bool:
         try:
-            with Path(filepath).open(encoding="utf-8-sig", newline="") as source:
-                return next(csv.reader(source), None) in (self._HEADER, self._HEADER + self._EXTRA)
+            with text(source) as lines:
+                return next(csv.reader(lines), None) in (self._HEADER, self._HEADER + self._EXTRA)
         except (OSError, UnicodeError, csv.Error):
             return False

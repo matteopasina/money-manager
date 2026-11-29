@@ -14,19 +14,18 @@ names, or any particular column structure beyond the wide-format convention.
 """
 from __future__ import annotations
 
-from typing import Callable
+import csv
+from collections.abc import Callable
 
-import pandas as pd
-
-from adapters.base import BaseAdapter
-from domain import Balance
+from backend.adapters.base import BaseAdapter, Source, text
+from backend.domain import Balance
 
 # Row names to skip (section headers / totals rows)
 _SKIP_NAMES = {"Totale", "Date", "", "Total", "Cambi", "Liquidi", "Stocks", "Crypto"}
 
 
 def _parse_amount(s) -> float | None:
-    if pd.isna(s):
+    if s is None:
         return None
     s = str(s).strip().replace("€", "").replace("$", "").replace(" ", "")
     if not s or s.lower() in ("nan", "n/a", "-"):
@@ -58,7 +57,7 @@ class SnapshotCSVAdapter(BaseAdapter):
 
     def parse(
         self,
-        filepath: str,
+        source: Source,
         account_id: int,
         account_currency: str,
         base_currency: str,
@@ -73,11 +72,10 @@ class SnapshotCSVAdapter(BaseAdapter):
         """
         _skip = _SKIP_NAMES | (skip_names or set())
 
-        raw = pd.read_csv(filepath, header=None, dtype=str)
+        raw = _read_rows(source)
 
         # Row 1 is the date header
-        date_row = raw.iloc[1]
-        headers = [str(x).strip() if pd.notna(x) else "" for x in date_row]
+        headers = [(x or "").strip() for x in raw[1]]
 
         # Build column map: list of (date_iso, native_col_idx_or_None, base_col_idx)
         column_map: list[tuple[str, int | None, int]] = []
@@ -105,24 +103,23 @@ class SnapshotCSVAdapter(BaseAdapter):
                 i += 1
 
         balances = []
-        for row_idx in range(2, len(raw)):
-            name_cell = raw.iloc[row_idx, 0]
-            if pd.isna(name_cell):
+        for row in raw[2:]:
+            name_cell = row[0]
+            if name_cell is None:
                 continue
-            row_name = str(name_cell).strip()
+            row_name = name_cell.strip()
             if not row_name or row_name in _skip:
                 continue
             if account_name and row_name != account_name:
                 continue
 
-            row = raw.iloc[row_idx]
             for date_iso, native_col, base_col in column_map:
-                base_val = _parse_amount(row.iloc[base_col])
+                base_val = _parse_amount(row[base_col])
                 if base_val is None or base_val == 0:
                     continue
 
                 if native_col is not None:
-                    native_val = _parse_amount(row.iloc[native_col])
+                    native_val = _parse_amount(row[native_col])
                     if native_val is None:
                         native_val = base_val
                 else:
@@ -136,3 +133,17 @@ class SnapshotCSVAdapter(BaseAdapter):
                 ))
 
         return balances
+
+
+def _read_rows(source: Source) -> list[list[str | None]]:
+    """Rows as text, empty cells None, padded to the first row's width; blank
+    lines skipped and longer rows rejected — like pandas.read_csv(header=None)."""
+    with text(source) as f:
+        rows = [r for r in csv.reader(f) if r]
+    width = len(rows[0]) if rows else 0
+    out = []
+    for n, r in enumerate(rows, start=1):
+        if len(r) > width:
+            raise ValueError(f"Error tokenizing data. Expected {width} fields in line {n}, saw {len(r)}")
+        out.append([c if c != "" else None for c in r] + [None] * (width - len(r)))
+    return out

@@ -1,0 +1,59 @@
+{
+ "body": {
+  "suggestions": [
+   {
+    "avg_monthly_spend": 850.0,
+    "category_name": "Housing",
+    "months_with_data": 6
+   },
+   {
+    "avg_monthly_spend": 313.15,
+    "category_name": "Groceries",
+    "months_with_data": 6
+   },
+   {
+    "avg_monthly_spend": 248.3,
+    "category_name": "Shopping",
+    "months_with_data": 6
+   },
+   {
+    "avg_monthly_spend": 153.62,
+    "category_name": "Food",
+    "months_with_data": 6
+   },
+   {
+    "avg_monthly_spend": 130.41,
+    "category_name": "Bills",
+    "months_with_data": 6
+   },
+   {
+    "avg_monthly_spend": 84.66,
+    "category_name": "Travel",
+    "months_with_data": 6
+   },
+   {
+    "avg_monthly_spend": 80.58,
+    "category_name": "Health",
+    "months_with_data": 6
+   },
+   {
+    "avg_monthly_spend": 79.81,
+    "category_name": "Entertainment",
+    "months_with_data": 6
+   },
+   {
+    "avg_monthly_spend": 61.31,
+    "category_name": "Transport",
+    "months_with_data": 6
+   },
+   {
+    "avg_monthly_spend": 45.0,
+    "category_name": "Sport",
+    "months_with_data": 6
+   }
+  ],
+  "window_months": 6
+ },
+ "content_type": "application/json",
+ "status": 200
+}

@@ -1,0 +1,236 @@
+[
+ {
+  "body": {
+   "enabled": false,
+   "integrations": [
+    {
+     "configured": false,
+     "due": false,
+     "id": "ib",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "Interactive Brokers"
+    },
+    {
+     "configured": false,
+     "due": false,
+     "id": "binance",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "Binance"
+    },
+    {
+     "configured": false,
+     "due": false,
+     "id": "revolut",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "Revolut"
+    },
+    {
+     "configured": false,
+     "due": false,
+     "id": "bbva",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "BBVA"
+    },
+    {
+     "configured": false,
+     "due": false,
+     "id": "msft",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "Microsoft shares"
+    }
+   ],
+   "interval_hours": 24.0
+  },
+  "request": "GET /api/sync/status",
+  "status": 200
+ },
+ {
+  "body": {
+   "ok": true
+  },
+  "request": "PUT /api/sync/settings {\"enabled\": true, \"interval_hours\": 6}",
+  "status": 200
+ },
+ {
+  "body": {
+   "detail": [
+    {
+     "ctx": {
+      "error": {}
+     },
+     "input": 0.5,
+     "loc": [
+      "body",
+      "interval_hours"
+     ],
+     "msg": "Value error, interval_hours must be >= 1",
+     "type": "value_error"
+    }
+   ]
+  },
+  "request": "PUT /api/sync/settings {\"enabled\": true, \"interval_hours\": 0.5}",
+  "status": 422
+ },
+ {
+  "body": {
+   "enabled": true,
+   "integrations": [
+    {
+     "configured": false,
+     "due": false,
+     "id": "ib",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "Interactive Brokers"
+    },
+    {
+     "configured": false,
+     "due": false,
+     "id": "binance",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "Binance"
+    },
+    {
+     "configured": false,
+     "due": false,
+     "id": "revolut",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "Revolut"
+    },
+    {
+     "configured": false,
+     "due": false,
+     "id": "bbva",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "BBVA"
+    },
+    {
+     "configured": false,
+     "due": false,
+     "id": "msft",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "Microsoft shares"
+    }
+   ],
+   "interval_hours": 6.0
+  },
+  "request": "GET /api/sync/status",
+  "status": 200
+ },
+ {
+  "body": {
+   "enabled": true,
+   "integrations": [
+    {
+     "configured": false,
+     "due": false,
+     "id": "ib",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "Interactive Brokers"
+    },
+    {
+     "configured": false,
+     "due": false,
+     "id": "binance",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "Binance"
+    },
+    {
+     "configured": false,
+     "due": false,
+     "id": "revolut",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "Revolut"
+    },
+    {
+     "configured": false,
+     "due": false,
+     "id": "bbva",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "BBVA"
+    },
+    {
+     "configured": false,
+     "due": false,
+     "id": "msft",
+     "last_message": null,
+     "last_run_at": null,
+     "last_status": null,
+     "last_success_at": null,
+     "name": "Microsoft shares"
+    }
+   ],
+   "interval_hours": 6.0,
+   "results": [
+    {
+     "id": "ib",
+     "name": "Interactive Brokers",
+     "result": "not_configured"
+    },
+    {
+     "id": "binance",
+     "name": "Binance",
+     "result": "not_configured"
+    },
+    {
+     "id": "revolut",
+     "name": "Revolut",
+     "result": "not_configured"
+    },
+    {
+     "id": "bbva",
+     "name": "BBVA",
+     "result": "not_configured"
+    },
+    {
+     "id": "msft",
+     "name": "Microsoft shares",
+     "result": "not_configured"
+    }
+   ]
+  },
+  "request": "POST /api/sync/run-now",
+  "status": 200
+ }
+]

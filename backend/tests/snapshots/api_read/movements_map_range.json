@@ -1,0 +1,134 @@
+{
+ "body": {
+  "arcs": [
+   {
+    "first": "2026-09-26",
+    "from": [
+     9.19,
+     45.46
+    ],
+    "from_name": "Milan",
+    "key": "city:IT|Lombardy|Milan~city:PT|Lisbon|Lisbon",
+    "km": 1680.0,
+    "last": "2026-09-26",
+    "modes": {
+     "FLYING": 1
+    },
+    "to": [
+     -9.14,
+     38.72
+    ],
+    "to_name": "Lisbon",
+    "trips": 1
+   }
+  ],
+  "bubbles": [
+   {
+    "country": "IT",
+    "first": "2026-09-01",
+    "key": "country:IT",
+    "km": 1750.4,
+    "km_by_mode": {
+     "FLYING": 1680.0,
+     "IN_BUS": 70.4
+    },
+    "last": "2026-09-30",
+    "lat": 45.46,
+    "lon": 9.19,
+    "name": "Italia",
+    "seconds": 835200,
+    "spend": 1361.19,
+    "spend_by_category": {
+     "Entertainment": 72.91,
+     "Food": 244.27,
+     "Groceries": 347.43,
+     "Health": 61.88,
+     "Shopping": 399.94,
+     "Sport": 45.0,
+     "Transport": 49.06,
+     "Travel": 108.68,
+     "Uncategorized": 32.02
+    },
+    "visits": 29
+   },
+   {
+    "country": "PT",
+    "first": "2026-09-26",
+    "key": "country:PT",
+    "km": 0,
+    "km_by_mode": {},
+    "last": "2026-09-26",
+    "lat": 38.72,
+    "lon": -9.14,
+    "name": "Portogallo",
+    "seconds": 41400,
+    "spend": 12.0,
+    "spend_by_category": {
+     "Entertainment": 12.0
+    },
+    "visits": 1
+   }
+  ],
+  "geo_available": true,
+  "level": "country",
+  "spending": [
+   {
+    "amount": 1361.19,
+    "by_category": {
+     "Entertainment": 72.91,
+     "Food": 244.27,
+     "Groceries": 347.43,
+     "Health": 61.88,
+     "Shopping": 399.94,
+     "Sport": 45.0,
+     "Transport": 49.06,
+     "Travel": 108.68,
+     "Uncategorized": 32.02
+    },
+    "color": "#6E5A3E",
+    "days": 21,
+    "key": "country:IT",
+    "lat": 45.46,
+    "lon": 9.19,
+    "name": "Italia",
+    "top_category": "Shopping"
+   },
+   {
+    "amount": 12.0,
+    "by_category": {
+     "Entertainment": 12.0
+    },
+    "color": "#B0915C",
+    "days": 1,
+    "key": "country:PT",
+    "lat": 38.72,
+    "lon": -9.14,
+    "name": "Portogallo",
+    "top_category": "Entertainment"
+   }
+  ],
+  "totals": {
+   "km": 1750.4,
+   "km_by_mode": {
+    "FLYING": 1680.0,
+    "IN_BUS": 70.4
+   },
+   "seconds": 876600,
+   "spend": 1373.19,
+   "spend_by_category": {
+    "Entertainment": 84.91,
+    "Food": 244.27,
+    "Groceries": 347.43,
+    "Health": 61.88,
+    "Shopping": 399.94,
+    "Sport": 45.0,
+    "Transport": 49.06,
+    "Travel": 108.68,
+    "Uncategorized": 32.02
+   },
+   "visits": 30
+  }
+ },
+ "content_type": "application/json",
+ "status": 200
+}

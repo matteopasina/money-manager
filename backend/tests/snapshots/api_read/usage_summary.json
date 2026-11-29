@@ -1,0 +1,382 @@
+{
+ "body": {
+  "actions": [
+   {
+    "action": "accounts.create",
+    "count": 0,
+    "label": "Conti → Nuovo conto"
+   },
+   {
+    "action": "assistant.clear",
+    "count": 0,
+    "label": "Assistente → Svuota chat"
+   },
+   {
+    "action": "assistant.send",
+    "count": 0,
+    "label": "Assistente → Invia messaggio"
+   },
+   {
+    "action": "assistant.tab",
+    "count": 0,
+    "label": "Assistente → Cambia scheda"
+   },
+   {
+    "action": "budgets.create",
+    "count": 0,
+    "label": "Budget → Crea budget"
+   },
+   {
+    "action": "budgets.delete",
+    "count": 0,
+    "label": "Budget → Elimina"
+   },
+   {
+    "action": "budgets.edit",
+    "count": 0,
+    "label": "Budget → Modifica"
+   },
+   {
+    "action": "budgets.toggle",
+    "count": 0,
+    "label": "Budget → Attiva/Disattiva"
+   },
+   {
+    "action": "categories.create",
+    "count": 0,
+    "label": "Categorie → Crea categoria"
+   },
+   {
+    "action": "categories.delete",
+    "count": 0,
+    "label": "Categorie → Elimina categoria"
+   },
+   {
+    "action": "connections.save",
+    "count": 0,
+    "label": "Connessioni → Salva credenziali"
+   },
+   {
+    "action": "connections.sync-now",
+    "count": 0,
+    "label": "Connessioni → Sincronizza ora"
+   },
+   {
+    "action": "dashboard.ask",
+    "count": 0,
+    "label": "Quadro → Chiedi all’assistente"
+   },
+   {
+    "action": "dashboard.explore-future",
+    "count": 0,
+    "label": "Quadro → Esplora il tuo futuro"
+   },
+   {
+    "action": "dashboard.update-stale",
+    "count": 0,
+    "label": "Quadro → Aggiorna saldi scaduti"
+   },
+   {
+    "action": "goals.reset",
+    "count": 0,
+    "label": "Obiettivi → Ripristina parametri"
+   },
+   {
+    "action": "import.confirm",
+    "count": 0,
+    "label": "Importa → Conferma importazione"
+   },
+   {
+    "action": "import.preview",
+    "count": 0,
+    "label": "Importa → Mostra anteprima"
+   },
+   {
+    "action": "movements.import",
+    "count": 0,
+    "label": "Spostamenti → Importa Timeline"
+   },
+   {
+    "action": "movements.period",
+    "count": 0,
+    "label": "Spostamenti → Cambia periodo"
+   },
+   {
+    "action": "nav.more",
+    "count": 0,
+    "label": "Navigazione → Altro"
+   },
+   {
+    "action": "preferences.mode",
+    "count": 0,
+    "label": "Preferenze → Chiaro/Scuro"
+   },
+   {
+    "action": "preferences.save-assistant",
+    "count": 0,
+    "label": "Preferenze → Salva assistente"
+   },
+   {
+    "action": "preferences.theme",
+    "count": 0,
+    "label": "Preferenze → Tema"
+   },
+   {
+    "action": "projections.ask",
+    "count": 0,
+    "label": "Previsioni → Approfondisci con Fuoco"
+   },
+   {
+    "action": "projections.horizon",
+    "count": 0,
+    "label": "Previsioni → Cambia orizzonte"
+   },
+   {
+    "action": "rules.create",
+    "count": 0,
+    "label": "Regole → Crea regola"
+   },
+   {
+    "action": "stale.all-unchanged",
+    "count": 0,
+    "label": "Saldi da aggiornare → Tutti invariati"
+   },
+   {
+    "action": "stale.save",
+    "count": 0,
+    "label": "Saldi da aggiornare → Salva"
+   },
+   {
+    "action": "stale.unchanged",
+    "count": 0,
+    "label": "Saldi da aggiornare → Invariato"
+   },
+   {
+    "action": "transactions.filters-toggle",
+    "count": 0,
+    "label": "Movimenti → Mostra filtri"
+   },
+   {
+    "action": "transactions.import",
+    "count": 0,
+    "label": "Movimenti → Importa movimenti"
+   },
+   {
+    "action": "transactions.recategorise",
+    "count": 0,
+    "label": "Movimenti → Cambia categoria"
+   },
+   {
+    "action": "usage.clear",
+    "count": 0,
+    "label": "Utilizzo → Cancella dati"
+   },
+   {
+    "action": "usage.export",
+    "count": 0,
+    "label": "Utilizzo → Scarica riepilogo"
+   },
+   {
+    "action": "usage.toggle",
+    "count": 0,
+    "label": "Utilizzo → Attiva/disattiva raccolta"
+   },
+   {
+    "action": "wealth.add-balance",
+    "count": 0,
+    "label": "Patrimonio → Aggiungi saldo"
+   },
+   {
+    "action": "wealth.import-balances",
+    "count": 0,
+    "label": "Patrimonio → Importa saldi"
+   }
+  ],
+  "days": 90,
+  "enabled": true,
+  "error_total": 0,
+  "errors": [],
+  "events": 0,
+  "first_event": null,
+  "forms": [],
+  "never_used_actions": [
+   "Conti → Nuovo conto",
+   "Assistente → Svuota chat",
+   "Assistente → Invia messaggio",
+   "Assistente → Cambia scheda",
+   "Budget → Crea budget",
+   "Budget → Elimina",
+   "Budget → Modifica",
+   "Budget → Attiva/Disattiva",
+   "Categorie → Crea categoria",
+   "Categorie → Elimina categoria",
+   "Connessioni → Salva credenziali",
+   "Connessioni → Sincronizza ora",
+   "Quadro → Chiedi all’assistente",
+   "Quadro → Esplora il tuo futuro",
+   "Quadro → Aggiorna saldi scaduti",
+   "Obiettivi → Ripristina parametri",
+   "Importa → Conferma importazione",
+   "Importa → Mostra anteprima",
+   "Spostamenti → Importa Timeline",
+   "Spostamenti → Cambia periodo",
+   "Navigazione → Altro",
+   "Preferenze → Chiaro/Scuro",
+   "Preferenze → Salva assistente",
+   "Preferenze → Tema",
+   "Previsioni → Approfondisci con Fuoco",
+   "Previsioni → Cambia orizzonte",
+   "Regole → Crea regola",
+   "Saldi da aggiornare → Tutti invariati",
+   "Saldi da aggiornare → Salva",
+   "Saldi da aggiornare → Invariato",
+   "Movimenti → Mostra filtri",
+   "Movimenti → Importa movimenti",
+   "Movimenti → Cambia categoria",
+   "Utilizzo → Cancella dati",
+   "Utilizzo → Scarica riepilogo",
+   "Utilizzo → Attiva/disattiva raccolta",
+   "Patrimonio → Aggiungi saldo",
+   "Patrimonio → Importa saldi"
+  ],
+  "never_visited": [
+   "Budget",
+   "Il tuo quadro",
+   "Assistente",
+   "Importa",
+   "Spostamenti",
+   "Futuro · Previsioni",
+   "Futuro · Obiettivi",
+   "Impostazioni · Connessioni",
+   "Impostazioni · Valute e cambi",
+   "Impostazioni · Preferenze",
+   "Impostazioni · Utilizzo",
+   "Movimenti",
+   "Categorie e regole",
+   "Patrimonio · Vista d’insieme",
+   "Patrimonio · Conti e saldi",
+   "Patrimonio · Investimenti"
+  ],
+  "pages": [
+   {
+    "avg_seconds": null,
+    "label": "Budget",
+    "page": "/budgets",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Il tuo quadro",
+    "page": "/dashboard",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Assistente",
+    "page": "/financial-helper",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Importa",
+    "page": "/import",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Spostamenti",
+    "page": "/movements",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Futuro · Previsioni",
+    "page": "/projections",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Futuro · Obiettivi",
+    "page": "/projections/goals",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Impostazioni · Connessioni",
+    "page": "/settings/connections",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Impostazioni · Valute e cambi",
+    "page": "/settings/currencies",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Impostazioni · Preferenze",
+    "page": "/settings/preferences",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Impostazioni · Utilizzo",
+    "page": "/settings/usage",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Movimenti",
+    "page": "/transactions",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Categorie e regole",
+    "page": "/transactions/categories",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Patrimonio · Vista d’insieme",
+    "page": "/wealth",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Patrimonio · Conti e saldi",
+    "page": "/wealth/accounts",
+    "total_seconds": 0,
+    "views": 0
+   },
+   {
+    "avg_seconds": null,
+    "label": "Patrimonio · Investimenti",
+    "page": "/wealth/investments",
+    "total_seconds": 0,
+    "views": 0
+   }
+  ],
+  "paths": [],
+  "sessions": 0,
+  "themes": [],
+  "transitions": [],
+  "viewports": []
+ },
+ "content_type": "application/json",
+ "status": 200
+}

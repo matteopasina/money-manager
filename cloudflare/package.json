@@ -1,0 +1,8 @@
+{
+  "name": "fuoco-worker",
+  "private": true,
+  "description": "Pins wrangler for pywrangler (it runs npx wrangler from this folder)",
+  "devDependencies": {
+    "wrangler": "4.169.0"
+  }
+}

@@ -1,8 +1,8 @@
-import io
-import pytest
-import openpyxl
-import tempfile
 import os
+import tempfile
+
+import openpyxl
+import pytest
 
 
 def _make_bbva_xlsx(rows: list[dict]) -> str:
@@ -27,7 +27,7 @@ def _get_rate(currency: str) -> float:
 
 class TestBBVAAdapter:
     def test_parse_basic_transactions(self):
-        from adapters.bbva import BBVAAdapter
+        from backend.adapters.bbva import BBVAAdapter
         path = _make_bbva_xlsx([
             {"date": "01/01/2024", "desc": "Amazon", "amount": -50.0},
             {"date": "02/01/2024", "desc": "Salary", "amount": 2000.0},
@@ -44,7 +44,7 @@ class TestBBVAAdapter:
             os.unlink(path)
 
     def test_parse_date_format(self):
-        from adapters.bbva import BBVAAdapter
+        from backend.adapters.bbva import BBVAAdapter
         path = _make_bbva_xlsx([{"date": "15/03/2024", "desc": "Test", "amount": -10.0}])
         try:
             adapter = BBVAAdapter()
@@ -55,7 +55,7 @@ class TestBBVAAdapter:
             os.unlink(path)
 
     def test_parse_skips_row_with_bad_date(self):
-        from adapters.bbva import BBVAAdapter
+        from backend.adapters.bbva import BBVAAdapter
         path = _make_bbva_xlsx([
             {"date": "INVALID_DATE", "desc": "Bad", "amount": -10.0},
             {"date": "01/01/2024", "desc": "Good", "amount": -20.0},
@@ -70,7 +70,7 @@ class TestBBVAAdapter:
             os.unlink(path)
 
     def test_detect_returns_true_for_bbva_file(self):
-        from adapters.bbva import BBVAAdapter
+        from backend.adapters.bbva import BBVAAdapter
         path = _make_bbva_xlsx([{"date": "01/01/2024", "desc": "Test", "amount": -10.0}])
         try:
             assert BBVAAdapter().detect(path) is True
@@ -78,7 +78,7 @@ class TestBBVAAdapter:
             os.unlink(path)
 
     def test_detect_returns_false_for_random_file(self, tmp_path):
-        from adapters.bbva import BBVAAdapter
+        from backend.adapters.bbva import BBVAAdapter
         wb = openpyxl.Workbook()
         wb.active.append(["Hello", "World"])
         path = str(tmp_path / "other.xlsx")
@@ -86,9 +86,9 @@ class TestBBVAAdapter:
         assert BBVAAdapter().detect(path) is False
 
     def test_categorise_applied(self):
-        from adapters.bbva import BBVAAdapter
-        from domain import KeywordRule
-        from categoriser import categorise
+        from backend.adapters.bbva import BBVAAdapter
+        from backend.categoriser import categorise
+        from backend.domain import KeywordRule
         path = _make_bbva_xlsx([{"date": "01/01/2024", "desc": "Supermercado", "amount": -30.0}])
         rules = [KeywordRule(id=1, keyword="supermercado", category_name="Groceries",
                              match_field="description", priority=10)]

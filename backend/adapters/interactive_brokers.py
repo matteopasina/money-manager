@@ -1,10 +1,10 @@
 import logging
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from datetime import datetime
-from typing import Callable, Optional
 
-from adapters.base import BaseAdapter
-from domain import Balance, Transaction
+from backend.adapters.base import BaseAdapter, Source, binary
+from backend.domain import Balance, Transaction
 
 logger = logging.getLogger(__name__)
 
@@ -21,14 +21,14 @@ class IBTransactionsAdapter(BaseAdapter):
 
     def parse(
         self,
-        filepath: str,
+        source: Source,
         account_id: int,
         account_currency: str,
         base_currency: str,
         get_rate: Callable[[str], float],
-        categorise: Optional[Callable[[str, str], str]] = None,
+        categorise: Callable[[str, str], str] | None = None,
     ) -> list[Transaction]:
-        tree = ET.parse(filepath)
+        tree = ET.parse(binary(source))
         root = tree.getroot()
         txns: list[Transaction] = []
 
@@ -77,9 +77,9 @@ class IBTransactionsAdapter(BaseAdapter):
 
         return txns
 
-    def detect(self, filepath: str) -> bool:
+    def detect(self, source: Source) -> bool:
         try:
-            return ET.parse(filepath).getroot().tag == "FlexQueryResponse"
+            return ET.parse(binary(source)).getroot().tag == "FlexQueryResponse"
         except Exception:
             return False
 
@@ -91,13 +91,13 @@ class IBBalancesAdapter(BaseAdapter):
 
     def parse(
         self,
-        filepath: str,
+        source: Source,
         account_id: int,
         account_currency: str,
         base_currency: str,
         get_rate: Callable[[str], float],
     ) -> list[Balance]:
-        tree = ET.parse(filepath)
+        tree = ET.parse(binary(source))
         root = tree.getroot()
         balances: list[Balance] = []
 
@@ -167,8 +167,8 @@ class IBBalancesAdapter(BaseAdapter):
 
         return balances
 
-    def detect(self, filepath: str) -> bool:
+    def detect(self, source: Source) -> bool:
         try:
-            return ET.parse(filepath).getroot().tag == "FlexQueryResponse"
+            return ET.parse(binary(source)).getroot().tag == "FlexQueryResponse"
         except Exception:
             return False
