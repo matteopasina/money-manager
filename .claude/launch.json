@@ -29,6 +29,20 @@
       },
       "port": 5174,
       "url": "https://localhost:5174"
+    },
+    {
+      "name": "backend-demo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "local"
+      ],
+      "cwd": "backend",
+      "env": {
+        "DB_PATH": "/tmp/fuoco-demo.db",
+        "PORT": "8010"
+      },
+      "port": 8010
     }
   ]
 }

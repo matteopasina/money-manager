@@ -1,5 +1,7 @@
 # Backend refactor — baseline (Phase 0)
 
+> **Historical.** This describes the Python backend, which was replaced by the TypeScript backend in `backend/` and removed on 2026-11-30 (see `docs/refactor/typescript-port.md`). Paths and commands below no longer exist.
+
 Measured on 2026-11-27 at commit `e27e8cf` (before any production change), on
 macOS, Python 3.14.6, in a fresh worktree venv. All data synthetic.
 

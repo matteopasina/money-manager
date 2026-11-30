@@ -1,5 +1,7 @@
 # Fuoco — UI modulare e navigazione
 
+> **Historical.** This describes the Python backend, which was replaced by the TypeScript backend in `backend/` and removed on 2026-11-30 (see `docs/refactor/typescript-port.md`). Paths and commands below no longer exist.
+
 Implementazione del piano del 19 ottobre 2026. Solo frontend e documentazione: nessuna modifica ai sorgenti backend, agli endpoint o allo schema del database durante questo intervento.
 
 ## Cosa cambia

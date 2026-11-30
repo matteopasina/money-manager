@@ -2,167 +2,155 @@
 
 This file provides guidance to Claude Code when working with code in this repository.
 
-## Running the app
+## One backend, two places
+
+`backend/` is a TypeScript app (Hono) that runs unchanged in two places:
+
+- **Online:** a Cloudflare Worker on D1, behind Cloudflare Access. This is the source of truth for the user's data. Steps are in `docs/cloudflare-deploy.md`.
+- **Locally:** Node 22.13+ on a SQLite file through `node:sqlite`. `src/local/sqlite.ts` gives that file the D1 binding's surface, so the code is identical.
+
+`frontend/` is React 19 + TypeScript + Vite. `npm run build` writes to `backend/public/`. The Worker serves that folder as static assets, and so does the local server.
+
+There is no Python any more. The backend began as a FastAPI app, and its behaviour is pinned by the golden snapshots described below.
+
+## Running
 
 ```bash
-# Start both backend and frontend with one command
-make dev
+make install
+make local                    # http://127.0.0.1:8787 on ./finances.db (DB_PATH=... for another file)
+make dev                      # backend + Vite dev server on :5173 (proxies /api to :8787)
+make mcp                      # MCP over stdio on the local database
+make demo-db DB=/tmp/fuoco-demo.db    # invented demo data (never the user's)
+cd backend && npx wrangler dev        # the Worker locally (local D1; set ALLOW_UNAUTHENTICATED=true in .dev.vars)
+make deploy                           # builds the frontend, deploys the Worker (needs backend/wrangler.toml)
 ```
 
-This runs:
-- **Backend** (FastAPI on :8000): `.venv/bin/uvicorn backend.main:app --reload --reload-dir backend`
-- **Frontend** (Vite on :5173): `cd frontend && npm install && npm run dev`
+Never use port 8000.
+
+For browser testing and screenshots, use the synthetic DB: `make demo-db DB=/tmp/fuoco-demo.db`, then the `backend-demo` (:8010) and `frontend-demo` (:5174) launch configs.
+
+## Tests
 
 ```bash
-# Or run separately:
-
-# Backend
-source .venv/bin/activate
-# --reload-dir backend limits the file watcher to backend/ only (~20 files vs 9500+ in the full project)
-uvicorn backend.main:app --reload --reload-dir backend
-
-# Frontend — npm install is safe to re-run; skips if already up to date
-cd frontend && npm install && npm run dev
-
-# Production build (outputs to backend/static/dist/, served by FastAPI)
-cd frontend && npm run build
-
-# Docker — mount the .key file too: secret settings are encrypted at rest and
-# unreadable without it (auto-created next to the DB on first run)
-docker build -t money-manager .
-docker run -p 8000:8000 -v $(pwd)/finances.db:/app/finances.db -v $(pwd)/finances.db.key:/app/finances.db.key money-manager
+make check                    # backend tsc + vitest (workerd + D1), frontend tsc, vitest, lint
+cd backend && npx vitest run test/golden.read.test.ts     # one file
 ```
 
-## Running tests
+- `backend/test/snapshots/` holds golden snapshots: every API response, importer, integration, scheduler run and chat/MCP tool, all on the invented demo DB (`test/fixtures/demo.json`, "today" = 2026-11-15).
+  - A snapshot diff is a behaviour change. Fix the code; don't edit the snapshot unless the change is intended, and then say so.
+- `test/demo.ts` holds the test world: the demo DB, and fakes for every port.
+  - `FakeWeb` stands in for HTTP and records outbound calls.
+  - `FakeLlm` stands in for the model and records the kwargs it receives.
+  - `FakeBinance` stands in for the Binance client.
+  - The clock can be moved forward.
+  - Network tests use these fakes, never real HTTP.
 
-```bash
-# Dev tools (pytest, coverage, freezegun, ruff, mypy, vulture)
-.venv/bin/pip install -r requirements-dev.txt
+## Architecture (`backend/src/`)
 
-# Everything the backend must pass: ruff + mypy + pytest with the coverage floor (95%) + the same suite on D1
-make check
+**Entry points and assembly**
+- `app.ts` builds the Hono app.
+  - It checks Cloudflare Access on `/api/*`, then builds a `Container` per request.
+  - Start-up (`init.ts`: seed defaults once per version, encrypt plaintext secrets, purge old usage events) runs once per isolate.
+  - It maps `DomainError` (`errors.ts`) to HTTP and validation errors to FastAPI-style 422 bodies (`validation.ts`, `body.ts`).
+- `index.ts` is the Worker entry: `fetch`, plus `scheduled` (the cron every 30 minutes syncs one due integration).
+- `local/` is the Node entry: `server.ts` (HTTP + static frontend + 30-minute auto-sync), `mcp.ts` (stdio), `demo.ts` (demo DB) and `runtime.ts`.
+- `context.ts` is the composition root. `Container` holds the repositories, integrations and sync service. `Ports` are the platform adapters: clock, secrets (Fernet), http, llm, rs256, binanceClient, resources (geodata) and sleep.
 
-# Backend (pytest) — run from repo root
-source .venv/bin/activate
-pytest backend/tests/ -v
+**Data**
+- `db.ts` wraps D1 (`all`, `first`, `value`, `run`, atomic `batch`, `executeMany` packed into multi-row INSERTs).
+- `repositories/` holds all SQL. Services and routes never write SQL.
+- The schema is `migrations/*.sql`. Wrangler applies it on D1, and `LocalD1.migrate` applies it locally. For a schema change, add a new numbered migration file.
 
-# Single backend test file / test
-pytest backend/tests/test_write_tools.py -v
-pytest backend/tests/test_write_tools.py::test_create_category -v
+**Logic**
+- `services/`: business logic (`analytics`, `assistant`, `budgets`, `sync`, `usage`, `movements/*`).
+- `routes/`: thin: validate, call a service or repository, serialise.
+- `integrations/`: Enable Banking (BBVA, Revolut), IB Flex, Binance (signed REST), MSFT valuations. They implement `Integration` (`id`, `name`, `isConfigured()`, `sync()`), make HTTP calls through `c.http` and raise `IntegrationError`.
+- `adapters/`: file importers behind `Adapter` (`parse`/`detect` on the uploaded bytes), listed in `registry.ts`. They include a small xlsx reader, a Python-compatible CSV reader and an XML reader.
 
-# Golden snapshots (backend/tests/snapshots/) pin every API route, tool, importer
-# and integration. A diff there is a behaviour change: fix the code, don't regenerate.
-# test_zz_route_coverage.py fails if a new /api route has no golden test.
+**Assistant tools**
+- `tools/`: handlers in `catalog.ts` (`HANDLERS`).
+- Schemas are declared once in `data/toolSchemas.ts` (chat) and `data/mcpTools.ts` (MCP listing).
+- `routes/chat.ts` runs the tool loop. `mcp.ts` serves the same handlers over MCP: `POST /api/mcp` on the Worker and the local server, and stdio locally.
+- To add a tool: write the handler, then add it to `HANDLERS`, `toolSchemas.ts` and `mcpTools.ts`. The tools golden test then needs its snapshot.
 
-# Frontend (vitest)
-cd frontend && npm test
+**Python semantics**
+- `py.ts` keeps the number and string semantics the API has always had:
+  - compensated float `sum`;
+  - `round` half-even;
+  - float `repr`;
+  - `float`/`int` parsing;
+  - Unicode `\b` in regexes;
+  - `Counter` ordering.
+- Use these helpers where the existing code does: the snapshots depend on them.
 
-# Frontend lint / typecheck
-cd frontend && npm run lint
-cd frontend && npx tsc -b
-```
+No pandas-style frames: aggregate in SQL or plain TypeScript.
 
-## Architecture
+## Performance (Workers free plan: ~10 ms CPU per request, enforced loosely)
 
-**Backend**: FastAPI app at `backend/main.py`, layered so routers stay thin:
-
-- `backend/container.py` — the composition root. `Container(Settings.from_env())` (DB path from `DB_PATH`, default `finances.db`) builds the `Database`, every repository, the integrations and the sync service, once at startup (`app.state.container`). Routes get it with `c: Ctr` (`routers/deps.py`); tests point it at a temp DB through the `tmp_db`/`demo_db` fixtures, never by patching globals.
-- `backend/ports.py` + `backend/infra.py` — small `Protocol` interfaces to the platform and their local adapters: `Clock` (use `c.clock`, never `datetime.now()`/`date.today()`), `SecretStore` (Fernet), `HttpClient` (httpx/urllib), `SyncScheduler` (a thread), `ResourceLoader` (`geodata/`). They are the seams for the planned Cloudflare Workers + D1 move (`docs/refactor/next-cloudflare.md`).
-- `backend/db/` — **all SQL lives here.** `connection.py` (`Database.connect/connect_readonly/batch`), `schema.py`, `migrations.py` (versioned via `PRAGMA user_version`; append `(n, sql)` to `MIGRATIONS` for a schema change), `seed.py`, and `repositories/` (accounts, balances, transactions, categories+rules, budgets, settings+FX+sync log, movements, usage). Routers and services never open a connection; bulk writes use `executemany`/`batch()`.
-- `backend/services/` — business logic: `analytics` (CAGR, forecast, FIRE), `assistant` (insights, cleanup, review), `budgets`, `sync` (`SyncService`), `usage`, and `movements/` (one module per feature).
-- `backend/integrations/` — bank/broker connections behind one `Integration` protocol (`integrations/base.py`): `enable_banking` (Revolut and BBVA as two configured `Bank`s), `binance`, `ib_flex`, `msft`.
-- `backend/tools/` — the assistant tools (see below). `backend/errors.py` — `DomainError` subclasses (`InvalidInput` 400, `NotFound` 404, `Conflict` 409, `NotEnoughData` 422, `IntegrationError`), mapped to HTTP by one handler in `main.py`; raise these from services instead of `HTTPException`.
-- `backend/routers/` — one per resource (`accounts`, `balances`, `transactions`, `categories`, `budgets`, `import_`, `sync`, `enable_banking` (a factory that makes the `/api/bbva` and `/api/revolut` routers), `binance`, `ib`, `stock_positions`, `settings`, `chat`, `assistant`, `analytics`, `movements`, `usage`): validate, call a repository/service, serialise.
-
-No pandas/numpy: aggregate in SQL or plain Python.
-
-**Frontend**: React 19 + TypeScript + Vite at `frontend/`. API client at `frontend/src/api/client.ts`. Pages in `frontend/src/pages/`. Shared UI components in `frontend/src/components/` (including `LoadingSpinner` and `Alert`). Theme (light/dark) is driven by `frontend/src/theme.ts` + `useTheme.ts`/`ThemeContext.tsx`, not raw CSS media queries.
-
-**Single-process deployment**: `npm run build` outputs to `backend/static/dist/`; FastAPI serves it as static files. One Docker container.
-
-**Assistant tools are declared once**: `backend/tools/catalog.py` lists every tool as a `Tool(name, description, handler, params)` (`tools/registry.py`). The registry generates both the LiteLLM schemas for the in-app chat (`routers/chat.py`) and the MCP functions (`backend/mcp_server.py`), so both surfaces always offer the same tools. Handlers take `(c: Container, inputs: dict)` and return a dict; JSON happens at the edge. Read-only handlers live in `tools/finance.py` (net worth, spending, cash flow, schema, `run_sql`), guarded mutations in `tools/writes.py` (categories, keyword rules, budgets, recategorisation), movement summaries in `services/movements/tools.py` (coordinates stripped). **To add a tool**: write the handler, add one `Tool(...)` entry to `TOOLS`; the golden tool test then needs a snapshot for it. `services/assistant.py` backs the proactive insights in `routers/assistant.py` (surfaced in `FinancialHelper.tsx`), separate from the tool-calling path.
-
-**To add an integration**: implement the `Integration` protocol (`id`, `name`, `is_configured()`, `sync() -> str`) in `backend/integrations/`, using `c.http` for network calls and `c.clock` for time and raising `IntegrationError`; build it in `Container.__init__` and add it to the `SyncService([...])` list there (that list is the auto-sync order); add a thin router for its connect/status endpoints. Another Enable Banking bank is just a new `Bank(...)` in `integrations/enable_banking.py` plus an entry in `routers/enable_banking.routers`. Network tests use the `fake_web` fixture (`conftest.py`), never real HTTP.
-
-## Cloudflare (Python Worker + D1)
-
-The same backend also runs as a Cloudflare Python Worker on D1. Steps:
-`docs/cloudflare-deploy.md`. Status and limits: `docs/refactor/next-cloudflare.md`.
-
-- `backend/cloudflare/` holds the Workers adapters: `d1.py`, `fetch.py`, `llm.py` (OpenAI-compatible HTTP instead of LiteLLM), `binance_rest.py` (instead of python-binance), `access.py` (Cloudflare Access check, fails closed) and `worker.py` (builds the Container from the Worker `env`; cron runs `sync.run_all`).
-- `backend/app.py` is the FastAPI factory shared by `main.py` (local) and `worker.py`. Put app-wide setup there; local-only startup belongs in `main.py`.
-- `cloudflare/` is the wrangler project. `make worker-build` copies `backend/` into `cloudflare/src/backend/` (gitignored; never edit the copy) and regenerates `cloudflare/migrations/0001_init.sql` from `db/schema.py`. A test fails if that file is stale. `make worker-dev` runs it locally. The config is `cloudflare/wrangler.example.toml`; `make worker-build` copies it to `cloudflare/wrangler.toml` (gitignored), which holds the real D1 `database_id`. Account identifiers (database id, Access team domain and AUD) never go in the repo, which is public: the team domain and AUD are Worker secrets.
-- Code must keep working on D1:
-  - no SQL outside repositories;
-  - no `open()` or temp files (use `ResourceLoader` or bytes);
-  - no threads, no direct httpx/urllib (use `c.http`);
-  - no direct litellm or python-binance (use `c.llm`, `c.binance_client`).
-- `make test-d1` runs the whole suite through the D1 adapter, and `make check` includes it.
-- Never use `ALLOW_UNAUTHENTICATED` outside `wrangler dev`, and keep `cloudflare/.dev.vars` and SQL dumps out of git (gitignored).
+- Keep per-request work small. Push aggregation into SQL, and avoid loading whole tables into the Worker.
+- Every D1 statement counts toward the per-request query limit. Batch writes with `executeMany`/`batchMany`, and avoid one query per row.
+- The country names are a bundled module (`data/countryNames.ts`). The full geodata (`geodata/`, 2 MB) loads only for reverse geocoding, city search and borders.
+- All trips (with travel costs) are cached per isolate and stored in an internal setting, keyed by a SQL fingerprint of the data. Read that cache, don't recompute.
 
 ## Key tables
 
-- `accounts` — name, currency, account_type (free-form), active flag
-- `balances` — (account_id, date) unique; amount_native + amount_base (in base currency)
-- `transactions` — date, description, amount, category, account_id
-- `categories` — name, color, is_income, is_transfer
-- `keyword_rules` — keyword → category mapping with priority and match_field
-- `fx_rates` — currency → rate_to_base (how many base-currency units per 1 foreign unit)
-- `app_settings` — key/value store (base_currency defaults to EUR, llm_model, llm_api_key)
-- `sync_log` — auto-sync history + cache; `SyncService` (`backend/services/sync.py`, run by `ThreadSyncScheduler`) syncs each configured integration on startup and every `auto_sync_interval_hours`, skipping any with a success newer than the interval
-- `movement_segments` / `movement_visits` — Google Timeline import (activities with type/distance/start-end coords; visits with semantic type), each tagged offline with country/region/city
-- `movement_days` — derived on import: the ~100 m place where most of each local day was spent; spending is linked to places through it (per day, not per shop)
-- `trip_flags` — date ranges whose car km aren't the user's own car (rental, taxi); `movement_places` — user labels (Casa, Ufficio…) on places rounded to 3 decimals; `fuel_prices` — monthly national €/l (seeded from `fuel_prices_seed.py`, user-editable)
-- `ui_events` — local usage monitoring (page views, tracked actions, forms, error kinds, viewport/theme); private like `movement_*`, 180-day retention — see `docs/usage-monitoring.md`
-- `budgets` — per-category monthly spending caps (expense categories only, linked by name); optional rollover carry is derived on read from `start_month`, never stored
+- `accounts`: name, currency, account_type (free-form), active.
+- `balances`: one snapshot per (account_id, date); amount_native and amount_base.
+- `transactions`: date, value_date, description, reference, amount, amount_base, category, account_id.
+  - Re-importing is idempotent (`INSERT OR IGNORE` on account/date/description/amount).
+- `categories`: name, color, is_income, is_transfer.
+- `keyword_rules`: keyword → category, with priority and match_field.
+- `fx_rates`: currency → rate_to_base (> 0).
+- `budgets`: per-category monthly caps, or `__total__` for all spending.
+  - Expense categories only, linked by name.
+  - Rollover carry is derived on read from `start_month`, never stored.
+- `app_settings`: key/value (`base_currency`, `llm_model`, `llm_api_key`, credentials).
+  - Keys starting with `_` are internal (seed marker, trips cache, home countries) and hidden from `GET /api/settings`.
+- `sync_log`: auto-sync history. The last success is the cache marker for "due".
+- `movement_segments` / `movement_visits`: Timeline import, tagged offline with country/region/city.
+- `movement_days`: the ~100 m place where most of each local day was spent. Spending links to places through it.
+- `movement_places`: place labels.
+- `movement_homes`: homes over time.
+- `trip_flags`: not-my-car ranges.
+- `fuel_prices`: monthly national €/l.
+- `ui_events`: local usage monitoring. Private like `movement_*`, 180-day retention; see `docs/usage-monitoring.md`.
 
-## Usage data and UX reviews
+## Privacy and secrets
 
-The app records how it is used, locally (`backend/services/usage.py`, `ui_events`, `frontend/src/usage/`). Start every UX review from the aggregated summary instead of guessing:
+**Location history** is as private as the financial data:
+- every API response is aggregated;
+- chat and MCP tool output strips coordinates (`services/movements/tools.ts`);
+- `run_sql` and `get_schema` can't see `app_settings`, `ui_events` or `movement_*` (`tools/finance.ts`);
+- error messages never echo coordinates;
+- area selections are POSTed;
+- no external geocoding.
 
-```bash
-.venv/bin/python scripts/usage_report.py   # writes usage-reports/usage-summary-YYYY-MM-DD.md (gitignored)
-```
+**Credential settings** (`secrets.ts` `SECRET_SETTINGS`: EB private key, Binance secret, IB token, LLM key):
+- They are Fernet-encrypted at rest, with the `FERNET_KEY` Worker secret online and `<database>.key` (0600) locally.
+- `GET /api/settings` masks them as `__secret__`, so they're write-only from the browser.
+- Writing `__secret__` back means "unchanged".
+- To add a credential setting, add it to `SECRET_SETTINGS` and use the frontend's write-only `SecretField` pattern.
 
-It is also downloadable from Impostazioni → Utilizzo (`GET /api/usage/summary.md`). Previous reviews live in `docs/ux-review/`. Never record amounts, names, free text, query strings or coordinates; new primary actions get a `data-track` id registered in `services/usage.ACTIONS` (the backend test checks this). For screenshots and browser testing use a synthetic DB: `DB_PATH=/tmp/fuoco-demo.db .venv/bin/python scripts/seed_demo_db.py`, then run a backend on that DB_PATH (e.g. port 8010) and the `frontend-demo` launch config.
+**Usage events** never record amounts, names, free text, query strings or coordinates. A new primary action gets a `data-track` id in `data/usageCatalog.ts`; a test checks the frontend against it.
 
-## Adapters
-
-Drop a `.py` file in `backend/adapters/` implementing `BaseAdapter` (see `backend/adapters/base.py`). It auto-discovers on startup and appears in the Import UI. Each adapter declares `NAME`, `FILE_TYPES`, and `IMPORTS` (typed as `Literal["transactions", "balances"]`). `parse()`/`detect()` receive a `Source`: the uploaded bytes (from `/api/import`) or a path (tests); read it with the `read_bytes`/`text`/`binary` helpers in `base.py`, never `open()`, and take time from `self.clock`. Built-in adapters: `bbva.py`, `binance.py`, `interactive_brokers.py`, `snapshot_csv.py`.
-
-## Spostamenti (movements)
-
-`/movements` is a MapLibre globe (`frontend/src/pages/movements/`). `backend/services/movements/importer.py` streams the Timeline JSON (only `semanticSegments`; `timelinePath`/`rawSignals` are discarded) and writes it in one transaction (`MovementRepository.importing()`), `backend/geo.py` reverse-geocodes offline from `backend/geodata/` (Natural Earth countries + GeoNames cities15000, read through the `ResourceLoader` port; falls back to a coordinate grid), and `backend/services/movements/` holds the aggregation by feature (`core`, `map`, `places`, `flags`, `fuel`, `homes`, `travel`, and `tools` for the chat/MCP summaries). Their SQL is in `db/repositories/movements.py`; raw rows never leave the services unaggregated.
-
-Location history is as private as the financial data:
-- every API response is aggregated; the chat/MCP tools strip coordinates, and `run_sql`/`get_schema` can't see the raw `movement_*` tables (their output goes to the LLM provider)
-- `/api/movements` query strings are redacted from the uvicorn access log; error messages never echo coordinates; area selections are POSTed
-- no external geocoding; the OSM raster background is optional ("Senza sfondo" uses local borders and makes no external requests)
-- Timeline exports are gitignored and blocked by the hooks and `.gitleaks.toml` rules — tests use invented coordinates only
-
-## AI Chat
-
-Configured via app settings (`llm_model`, `llm_api_key`). Uses LiteLLM so any provider works (e.g. `gemini/gemini-2.0-flash`, `gpt-4o`, `claude-3-5-sonnet-20241022`). The chat endpoint is stateless — client sends full message history each request. The API key is read server-side from `app_settings`; it is never sent by the frontend. Tool calling in `chat.py` dispatches through the tool registry described above, including a guarded `run_sql` tool (single `SELECT`/`WITH` only, blocks `app_settings`, `ui_events` and `movement_*` via `tools/finance.SQL_BLOCKED_TABLES`, read-only SQLite connection, 200-row cap).
-
-## MCP server
-
-`backend/mcp_server.py` exposes the same registry tools over MCP (stdio) for external AI assistants, independent of the in-app chat. Run with `make mcp` or `python -m backend.mcp_server`; point an MCP client at that stdio command with `DB_PATH` set if the DB isn't in the cwd. The main app should create/migrate the database first — the MCP process only opens it.
+**The repository is public:**
+- Account identifiers (D1 database id, Access team domain and AUD) never go in it. `backend/wrangler.toml` is gitignored; copy `wrangler.example.toml`. The team domain and AUD are Worker secrets.
+- Never use `ALLOW_UNAUTHENTICATED` outside `wrangler dev`.
+- Never commit `.dev.vars`, databases, keys, SQL dumps or Timeline exports.
 
 ## Key constraints
 
-- `BalanceRepository.upsert` / `TransactionRepository.insert` use `INSERT OR IGNORE ON CONFLICT` — re-importing is safe (idempotent)
-- Do NOT add daily forward-fill/resampling to balance data — it causes stepped lines in charts
-- Non-base-currency accounts store both native amount and base-currency equivalent; FX rates are manually maintained in `fx_rates`
-- FX rates must be `> 0` — the API enforces this with a Pydantic validator
-- `withdrawal_rate_pct` in the FIRE calculator must be `> 0` — validated at the API layer
-- Credential settings (`backend/security/secrets.SECRET_SETTINGS`: EB private key, Binance secret, IB token, LLM key) are encrypted at rest (Fernet key in `finances.db.key`, 0600) and masked as `__secret__` by `GET /api/settings` — they are write-only from the browser. When adding a new credential setting, add it to `SECRET_SETTINGS` and follow the write-only pattern in `frontend/src/pages/connections/SecretField.tsx` (used by the IB/Binance cards; Revolut/BBVA's Enable Banking private key is a multi-line textarea with the same write-only masking, inlined in `RevolutCard.tsx`/`BbvaCard.tsx`)
+- Do NOT add daily forward-fill/resampling to balance data: it causes stepped lines in charts.
+- Non-base-currency accounts store both the native and the base-currency amount. FX rates are maintained by hand.
+- `withdrawal_rate_pct` in the goal calculator must be > 0.
 
 ## Git hooks
 
-A pre-commit hook scans staged changes for secrets with [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`) before every commit. It's opt-in per clone:
+`make install-hooks` enables the hooks in `.githooks/`:
+- The pre-commit hook scans staged changes with gitleaks and rejects databases, credentials and local audit evidence.
+- The pre-push hook scans every outgoing commit.
+- Both block when gitleaks is missing.
 
-```bash
-git config core.hooksPath .githooks
-```
+To scan by hand: `gitleaks git --no-banner --redact .`
 
-The commit and push hooks block publication if `gitleaks` is missing or finds secrets. The commit hook also rejects databases, credentials and local audit evidence. To scan the full history by hand: `gitleaks git --no-banner --redact .`. Never commit personal financial records, even inside tests, screenshots or documentation; use synthetic fixtures and review staged content before every push.
+Use synthetic data in tests, screenshots and docs, and review staged content before every push.

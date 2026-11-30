@@ -7,7 +7,7 @@ Remove dead code, unused variables, and other clutter from the codebase (or the 
 - **Dead code** — unreachable branches, functions never called, commented-out blocks left over from old features
 - **Redundant type casts** — `as never`, `as any`, `as object` where proper types exist
 - **Stale comments** — `# TODO: fix this` that's been there forever, comments describing deleted logic
-- **Empty files / empty `__init__.py`** with no content worth keeping
+- **Empty files** with no content worth keeping
 
 ## Process
 
@@ -18,7 +18,7 @@ Remove dead code, unused variables, and other clutter from the codebase (or the 
 
 2. **Present** — Show a grouped list of findings:
    ```
-   backend/routers/chat.py:14   — unused import: `from typing import List`
+   backend/src/routes/chat.ts:14   — unused import: `HttpError`
    frontend/src/pages/Accounts.tsx:9  — unused state: `setFxRates` set but never read
    ...
    ```
@@ -30,12 +30,11 @@ Remove dead code, unused variables, and other clutter from the codebase (or the 
 
 4. **Verify** — When all removals are done:
    - `cd frontend && npm run build` — clean build
-   - `source .venv/bin/activate && python -c "import backend.main"` — backend imports cleanly
+   - `cd backend && npx tsc --noEmit && npm test` — backend typechecks and its tests pass
    - Report how many items were removed
 
 ## Rules
 - Do NOT change behaviour — only delete things that are provably unused
 - Do NOT remove a symbol just because it looks unused — check all call sites first (grep for it)
-- Do NOT remove `__init__.py` files that make a directory a Python package
 - If unsure whether something is truly dead, leave it and flag it for the user
 - Prefer deleting whole lines over replacing with `pass` or empty blocks

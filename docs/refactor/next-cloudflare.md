@@ -1,5 +1,7 @@
 # Cloudflare Python Workers and D1: status
 
+> **Historical.** This describes the Python backend, which was replaced by the TypeScript backend in `backend/` and removed on 2026-11-30 (see `docs/refactor/typescript-port.md`). Paths and commands below no longer exist.
+
 The backend now builds and runs as a Cloudflare Python Worker on D1. The
 deploy steps are in [../cloudflare-deploy.md](../cloudflare-deploy.md). This
 page records what the spike found, what was built, and what is left. All
