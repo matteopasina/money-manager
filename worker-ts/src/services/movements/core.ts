@@ -3,7 +3,7 @@
  * package ungrouped. */
 import type { Container } from "../../context";
 import { InvalidInput } from "../../errors";
-import { type Geo, pointInRing } from "../../geo";
+import { type CountryNames, pointInRing } from "../../geo";
 import { fixed, fromDays, fsum, isoDays, pyFloat, pyRe, pyRound, PyValueError } from "../../py";
 import { CAR, type Expense, type MovementRepository, type Segment, type Visit } from "../../repositories/movements";
 
@@ -84,7 +84,7 @@ const gridKey = (level: string, lat: number, lon: number): [string, string] => {
 };
 
 /** [key, display name] of the group a point belongs to at `level`. */
-export function groupKey(geo: Geo, level: string, country: string, region: string, city: string, lat: number, lon: number): [string, string] {
+export function groupKey(geo: CountryNames, level: string, country: string, region: string, city: string, lat: number, lon: number): [string, string] {
   if (level === "place") return [`place:${fixed(pyRound(lat, 3), 3)},${fixed(pyRound(lon, 3), 3)}`, ""];
   if (!country) return gridKey(level, lat, lon);
   const cname = geo.countryNames().get(country) ?? country;
@@ -93,7 +93,7 @@ export function groupKey(geo: Geo, level: string, country: string, region: strin
   return city ? [`city:${country}|${region}|${city}`, city] : gridKey(level, lat, lon);
 }
 
-export const keyMatches = (geo: Geo, level: string, key: string, country: string, region: string, city: string, lat: number, lon: number) =>
+export const keyMatches = (geo: CountryNames, level: string, key: string, country: string, region: string, city: string, lat: number, lon: number) =>
   groupKey(geo, level, country, region, city, lat, lon)[0] === key;
 
 export function levelOfKey(key: string): string {
@@ -178,7 +178,7 @@ export class Acc {
   }
 }
 
-export async function groupsOf(geo: Geo, level: string, f: Filters, repo: MovementRepository, withSpend: boolean): Promise<Map<string, Acc>> {
+export async function groupsOf(geo: CountryNames, level: string, f: Filters, repo: MovementRepository, withSpend: boolean): Promise<Map<string, Acc>> {
   const groups = new Map<string, Acc>();
   const acc = (country: string, region: string, city: string, lat: number, lon: number): Acc => {
     const [key, name] = groupKey(geo, level, country, region, city, lat, lon);

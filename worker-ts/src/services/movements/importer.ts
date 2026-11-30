@@ -218,7 +218,7 @@ function segmentRow(geo: Geo, seg: J, stats: Stats): ["segment" | "visit", unkno
 
 /** Stream-import a Timeline export. Returns read/imported/discarded counts. */
 export async function importTimeline(c: Container, chunks: AsyncIterable<string>, batchSize = 2000) {
-  const geo = await geoOf(c);
+  const geo = await (await geoOf(c)).full();
   const repo = c.movements;
   const stats = new Stats();
   const segs: unknown[][] = [];

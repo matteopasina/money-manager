@@ -2,11 +2,11 @@
  * costs that belong to them, and the headline highlights (port of travel.py). */
 import type { Container } from "../../context";
 import { InvalidInput } from "../../errors";
-import { type Geo, haversineKm } from "../../geo";
+import { type CountryNames, haversineKm } from "../../geo";
 import { fsum, maxBy, pyRe, pyRound, pyTitle } from "../../py";
 import type { Expense, MovementRepository, Segment, Visit } from "../../repositories/movements";
 import { daysBetween, expensesOf, Filters, segmentsOf, shift, TRAVEL_CATEGORY, transactionsByDay, validRange, visitsOf } from "./core";
-import { HomeTimeline, homesOf } from "./homes";
+import { type HomeTimeline, homesOf, homeTimeline } from "./homes";
 import { geoOf } from "./map";
 
 const LEG_MATCH_KM = 150;
@@ -97,7 +97,7 @@ class Preloaded {
   }
 }
 
-async function tripSummary(geo: Geo, repo: MovementRepository, start: string, end: string, timeline: HomeTimeline,
+async function tripSummary(geo: CountryNames, repo: MovementRepository, start: string, end: string, timeline: HomeTimeline,
                            detail = false, pre: Preloaded | null = null): Promise<Trip | null> {
   const names = geo.countryNames();
   let rawVisits: Visit[];
@@ -203,7 +203,7 @@ function travelKind(description: string | null, category: string): string | null
   return "other";
 }
 
-function destinationWords(geo: Geo, trip: Trip): string[] {
+function destinationWords(geo: CountryNames, trip: Trip): string[] {
   const en = geo.countryNamesEn();
   const words = new Set<string>([...trip.cities.map((w: string) => w.toLowerCase()), ...trip.countries.map((c: string) => c.toLowerCase()),
     ...trip.country_codes.map((c: string) => (en.get(c) ?? "").toLowerCase())]);
@@ -216,7 +216,7 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Each flight/hotel/rental purchase goes to at most one trip: paid during it,
  * names its destination, or bought shortly before the next trip that fits. */
-function assignTravelCosts(geo: Geo, allTrips: Trip[], expenses: Expense[]): Map<string, any[]> {
+function assignTravelCosts(geo: CountryNames, allTrips: Trip[], expenses: Expense[]): Map<string, any[]> {
   const byStart = [...allTrips].sort(byStr((t) => t.start_date));
   const words = new Map(byStart.map((t) => [t.id, destinationWords(geo, t)]));
   const windows = new Map([0, 1].map((pad) => [pad, byStart.map((t) => [shift(t.start_date, -pad), shift(t.end_date, pad), t] as [string, string, Trip])]));
@@ -278,7 +278,7 @@ function attachTravel(trip: Trip, costs: any[]): Trip {
   return trip;
 }
 
-async function allTrips(geo: Geo, repo: MovementRepository, timeline: HomeTimeline, expenses: Expense[]): Promise<Trip[]> {
+async function allTrips(geo: CountryNames, repo: MovementRepository, timeline: HomeTimeline, expenses: Expense[]): Promise<Trip[]> {
   const runs = await tripRuns(repo, new Filters(), timeline);
   const pre = await Preloaded.load(repo, runs, expenses);
   const out: Trip[] = [];
@@ -296,15 +296,30 @@ async function allTrips(geo: Geo, repo: MovementRepository, timeline: HomeTimeli
  * isolate and reused while the data it reads is unchanged. */
 const tripCache = new Map<string, Promise<Trip[]>>();
 
-async function allTripsWithCosts(geo: Geo, repo: MovementRepository, timeline: HomeTimeline): Promise<Trip[]> {
+const STORED_TRIPS = "_trips_cache";
+
+/** A new isolate starts with an empty memory cache (tests simulate one). */
+export const forgetTripsInMemory = () => tripCache.clear();
+
+async function allTripsWithCosts(c: Container, geo: CountryNames, repo: MovementRepository, timeline: HomeTimeline): Promise<Trip[]> {
   const key = await repo.tripsFingerprint();
   let found = tripCache.get(key);
   if (!found) {
     found = (async () => {
+      // A cold isolate first tries the copy kept in an internal setting
+      // (hidden from the settings API and from run_sql, like all of app_settings).
+      try {
+        const stored = JSON.parse(await c.settings.get(STORED_TRIPS, "null"));
+        if (stored && stored.key === key) return stored.trips as Trip[];
+      } catch {
+        // unreadable copy: recompute
+      }
       const expenses = await expensesOf(new Filters(), repo);
       const all = await allTrips(geo, repo, timeline, expenses);
       const costs = assignTravelCosts(geo, all, expenses);
-      return all.map((t) => attachTravel(t, costs.get(t.id) ?? []));
+      const result = all.map((t) => attachTravel(t, costs.get(t.id) ?? []));
+      await c.settings.set(STORED_TRIPS, JSON.stringify({ key, trips: result }));
+      return result;
     })();
     tripCache.clear();   // only the current data is worth keeping
     tripCache.set(key, found);
@@ -313,23 +328,23 @@ async function allTripsWithCosts(geo: Geo, repo: MovementRepository, timeline: H
   return structuredClone(await found);
 }
 
-async function summaries(geo: Geo, repo: MovementRepository, f: Filters, timeline: HomeTimeline): Promise<Trip[]> {
-  return (await allTripsWithCosts(geo, repo, timeline))
+async function summaries(c: Container, geo: CountryNames, repo: MovementRepository, f: Filters, timeline: HomeTimeline): Promise<Trip[]> {
+  return (await allTripsWithCosts(c, geo, repo, timeline))
     .filter((t) => !((f.dateFrom && t.end_date < f.dateFrom) || (f.dateTo && t.start_date > f.dateTo)));
 }
 
 export async function trips(c: Container, f: Filters): Promise<Trip[]> {
   const geo = await geoOf(c);
-  const timeline = new HomeTimeline(await homesOf(c.movements), geo);
+  const timeline = await homeTimeline(c, await homesOf(c.movements));
   if (!timeline.homes.length) return [];
-  return (await summaries(geo, c.movements, f, timeline)).sort(byStr((t) => t.start_date, true));
+  return (await summaries(c, geo, c.movements, f, timeline)).sort(byStr((t) => t.start_date, true));
 }
 
 export async function tripDetail(c: Container, start: string, end: string): Promise<Trip> {
   [start, end] = validRange(start, end);
   const geo = await geoOf(c);
   const repo = c.movements;
-  const timeline = new HomeTimeline(await homesOf(repo), geo);
+  const timeline = await homeTimeline(c, await homesOf(repo));
   const t = await tripSummary(geo, repo, start, end, timeline, true);
   if (!t) throw new InvalidInput("Nessun viaggio in queste date");
   const expenses = await expensesOf(new Filters(), repo);
@@ -345,12 +360,12 @@ export async function highlights(c: Container, f: Filters) {
   const names = geo.countryNames();
   const cname = (x: string) => names.get(x) ?? x;
   const repo = c.movements;
-  const timeline = new HomeTimeline(await homesOf(repo), geo);
+  const timeline = await homeTimeline(c, await homesOf(repo));
   const visits = await visitsOf(f, repo);
   const segs = await segmentsOf(f, repo);
   const days = await repo.days(f.dateFrom, f.dateTo);
   const firstSeen = await repo.firstSeenCountries();
-  const tripList = timeline.homes.length ? await summaries(geo, repo, f, timeline) : [];
+  const tripList = timeline.homes.length ? await summaries(c, geo, repo, f, timeline) : [];
   const countryDays = new Map<string, Set<string>>();
   const citySecs = new Map<string, { c: string; city: string; s: number }>();
   let farthest: [number, Visit] | null = null;
@@ -389,7 +404,7 @@ export async function highlights(c: Container, f: Filters) {
   const topTrips = desc(tripList, (t) => t.spend).slice(0, 3);
   const cityKeys = new Set([...citySecs.keys(), ...visits.filter((v) => v.city).map((v) => JSON.stringify([v.country, v.city]))]);
   return {
-    home: { city: current.length ? current[0].label : null, country: current.length ? cname(geo.locate(current[0].lat, current[0].lon).country) : null },
+    home: { city: current.length ? current[0].label : null, country: current.length ? cname(timeline.countryOf(current[0])) : null },
     countries: countryDays.size,
     cities: cityKeys.size,
     km: pyRound(totalKm),

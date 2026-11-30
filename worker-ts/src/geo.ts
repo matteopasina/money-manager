@@ -1,6 +1,7 @@
 /** Offline reverse geocoding: point → (country, region, city), from the
  * bundled Natural Earth countries and GeoNames cities15000 (port of backend/geo.py).
  * No network calls: movement coordinates never leave the Worker. */
+import { COUNTRY_NAMES } from "./generated/countryNames";
 import { pyRound } from "./py";
 import type { ResourceLoader } from "./resources";
 
@@ -192,5 +193,38 @@ export class Geo {
     hits.sort((a, b) => Number(!a.name.toLowerCase().startsWith(q)) - Number(!b.name.toLowerCase().startsWith(q)) || b.population - a.population);
     const names = this.countryNames();
     return hits.slice(0, limit).map((c) => ({ name: c.name, region: c.region, country: names.get(c.country) ?? c.country, lat: c.lat, lon: c.lon }));
+  }
+}
+
+
+/** What most movement views need: country names. Bundled (8 KB), so they never
+ * pay for parsing the 2 MB of borders and cities a cold isolate would load. */
+export interface CountryNames {
+  countryNames(): Map<string, string>;
+  countryNamesEn(): Map<string, string>;
+}
+
+const NAMES = new Map(Object.entries(COUNTRY_NAMES).map(([iso, [name]]) => [iso, name]));
+const NAMES_EN = new Map(Object.entries(COUNTRY_NAMES).map(([iso, [, en]]) => [iso, en]));
+
+export class GeoLite implements CountryNames {
+  constructor(private readonly resources: ResourceLoader) {}
+
+  countryNames() {
+    return NAMES;
+  }
+
+  countryNamesEn() {
+    return NAMES_EN;
+  }
+
+  /** The offline dataset is bundled (it is checked, not parsed). */
+  async available(): Promise<boolean> {
+    return (await this.resources.readBytes("cities15000.tsv.gz")) !== null && (await this.resources.readBytes("countries.geojson")) !== null;
+  }
+
+  /** The full dataset, for reverse geocoding, city search and borders. */
+  full(): Promise<Geo> {
+    return Geo.load(this.resources);
   }
 }

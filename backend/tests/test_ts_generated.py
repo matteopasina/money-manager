@@ -13,3 +13,4 @@ def test_ts_seed_is_current():
     assert module.OUT.read_text() == module.render(), "run scripts/export_ts_seed.py"
     assert module.USAGE_OUT.read_text() == module.render_usage(), "run scripts/export_ts_seed.py"
     assert module.TOOLS_OUT.read_text() == module.render_tools(), "run scripts/export_ts_seed.py"
+    assert module.NAMES_OUT.read_text() == module.render_country_names(), "run scripts/export_ts_seed.py"

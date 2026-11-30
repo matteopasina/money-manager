@@ -47,8 +47,8 @@ export const movementRoutes = new Hono<AppEnv>()
     return ctx.json(await trips(ctx.var.c, filters(q.str("from"), q.str("to"), null, null)));
   })
   .get("/trips/:start/:end", async (ctx) => ctx.json(await tripDetail(ctx.var.c, ctx.req.param("start"), ctx.req.param("end"))))
-  .get("/geo/cities", async (ctx) => ctx.json((await geoOf(ctx.var.c)).searchCities(query(ctx).requiredStr("q", 2, 60))))
-  .get("/geo/countries", async (ctx) => ctx.json((await geoOf(ctx.var.c)).countries))
+  .get("/geo/cities", async (ctx) => ctx.json((await (await geoOf(ctx.var.c)).full()).searchCities(query(ctx).requiredStr("q", 2, 60))))
+  .get("/geo/countries", async (ctx) => ctx.json((await (await geoOf(ctx.var.c)).full()).countries))
   .get("/map", async (ctx) => {
     const q = query(ctx);
     const zoom = q.float("zoom", 1.5, { ge: 0, le: 24 });

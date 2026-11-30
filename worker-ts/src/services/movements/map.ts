@@ -2,7 +2,7 @@
  * details, lasso selections, straight-line routes, import status (port of map.py). */
 import type { Container } from "../../context";
 import { InvalidInput } from "../../errors";
-import { Geo } from "../../geo";
+import { type CountryNames, GeoLite } from "../../geo";
 import { fixed, fsum, maxBy, pyFloat, pyRound } from "../../py";
 import type { MovementRepository } from "../../repositories/movements";
 import {
@@ -15,13 +15,13 @@ const ROUTES_MAX_LINES = 3000;
 const PLACES_MAX = 600;
 const HEAT_MAX = 4000;
 
-export const geoOf = (c: Container) => Geo.load(c.resources);
+export const geoOf = async (c: Container) => new GeoLite(c.resources);
 const desc = <T>(items: T[], key: (t: T) => number) => [...items].sort((a, b) => key(b) - key(a));
 const inc = (m: Map<string, number>, k: string, by = 1) => m.set(k, (m.get(k) ?? 0) + by);
 
 /** Curved-arc candidates between city pairs. At world level only long trips
  * (flights and car > 150 km); closer in, any inter-city trip. */
-async function arcs(geo: Geo, level: string, f: Filters, repo: MovementRepository) {
+async function arcs(geo: CountryNames, level: string, f: Filters, repo: MovementRepository) {
   const minKm = level === "country" ? LONG_TRIP_KM : LOCAL_TRIP_KM;
   const pairs = new Map<string, any>();
   for (const s of await segmentsOf(f, repo, "either")) {
@@ -98,7 +98,7 @@ export async function mapView(c: Container, level: string, f: Filters, layers: I
   if (!LEVELS.includes(level)) throw new InvalidInput("Livello non valido");
   const geo = await geoOf(c);
   const repo = c.movements;
-  const out: Record<string, unknown> = { level, geo_available: geo.available() };
+  const out: Record<string, unknown> = { level, geo_available: await geo.available() };
   const groups = await groupsOf(geo, level === "place" ? "city" : level, f, repo, true);
   out.bubbles = desc([...groups.values()].filter((g) => g.visits || g.km.size).map((g) => g.payload()), (b) => b.seconds);
   out.arcs = await arcs(geo, level, f, repo);
@@ -212,7 +212,7 @@ export async function status(c: Container) {
   const ends = [seg[2], vis[2]].filter(Boolean) as string[];
   return {
     segments: seg[0], visits: vis[0], first: starts.length ? starts.sort()[0] : null, last: ends.length ? ends.sort().at(-1) : null,
-    modes, geo_available: (await geoOf(c)).available(), transactions_first: tx[0], transactions_last: tx[1],
+    modes, geo_available: await (await geoOf(c)).available(), transactions_first: tx[0], transactions_last: tx[1],
   };
 }
 

@@ -2,7 +2,7 @@
  * home count as travel (port of homes.py). */
 import type { Container } from "../../context";
 import { InvalidInput } from "../../errors";
-import { type Geo, haversineKm } from "../../geo";
+import { Geo, haversineKm } from "../../geo";
 import type { MovementRepository } from "../../repositories/movements";
 import { validRange } from "./core";
 
@@ -34,8 +34,34 @@ export async function homesOf(repo: MovementRepository): Promise<Home[]> {
   return [new Home(null, h.city || "Casa", h.lat, h.lon!, 30.0, null, null)];
 }
 
+const HOME_COUNTRIES = "_home_countries";
+const coordKey = (h: { lat: number; lon: number }) => `${h.lat},${h.lon}`;
+
+/** The country of each home, reverse-geocoded once and kept in an internal
+ * setting, so a cold isolate does not load the full geodata for it. */
+export async function homeTimeline(c: Container, homes: Home[]): Promise<HomeTimeline> {
+  let stored: Record<string, string> = {};
+  try {
+    stored = JSON.parse(await c.settings.get(HOME_COUNTRIES, "{}"));
+  } catch {
+    stored = {};
+  }
+  const missing = homes.filter((h) => !(coordKey(h) in stored));
+  if (missing.length) {
+    const geo = await Geo.load(c.resources);
+    for (const h of missing) stored[coordKey(h)] = geo.locate(h.lat, h.lon).country;
+    await c.settings.set(HOME_COUNTRIES, JSON.stringify(stored));
+  }
+  return new HomeTimeline(homes, new Map(homes.map((h) => [coordKey(h), stored[coordKey(h)]])));
+}
+
 export class HomeTimeline {
-  constructor(readonly homes: Home[], private readonly geo: Geo) {}
+  constructor(readonly homes: Home[], private readonly countries: Map<string, string>) {}
+
+  /** A home's country code ("" when unknown). */
+  countryOf(h: Home): string {
+    return this.countries.get(coordKey(h)) ?? "";
+  }
 
   active(day: string): Home[] {
     return this.homes.filter((h) => h.active(day));
@@ -53,7 +79,7 @@ export class HomeTimeline {
 
   country(day: string): string {
     const act = this.active(day);
-    return act.length ? this.geo.locate(act[0].lat, act[0].lon).country : "";
+    return act.length ? this.countryOf(act[0]) : "";
   }
 }
 
