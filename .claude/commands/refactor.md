@@ -3,7 +3,7 @@ Refactor the codebase (or the specified area: $ARGUMENTS) for improved quality, 
 ## Process
 
 1. **Audit** — Launch parallel Explore subagents to analyse the target area:
-   - Backend agent: scan `backend/` for SRP violations (functions doing too much), raw SQL outside `database.py`, missing abstractions, dead code, duplicate logic, long parameter lists
+   - Backend agent: scan `backend/` for SRP violations (functions doing too much), raw SQL outside `backend/src/repositories/`, missing abstractions, dead code, duplicate logic, long parameter lists
    - Frontend agent: scan `frontend/src/` for duplicate JSX/component patterns, components with too many responsibilities, prop drilling that should be context/composition, unused state, missing memoisation
    - Each agent reports findings with file paths and line numbers
 
@@ -19,7 +19,7 @@ Refactor the codebase (or the specified area: $ARGUMENTS) for improved quality, 
    - Commit only when the user asks
 
 4. **Verify** — When all refactors are done:
-   - Backend: `source .venv/bin/activate && uvicorn backend.main:app --reload --reload-dir backend` — no startup errors
+   - Backend: `cd backend && npx tsc --noEmit && npm test` — typechecks and tests pass
    - Frontend: `cd frontend && npm run build` — clean build, zero lint errors
    - Summarise what changed and what was intentionally left untouched
 

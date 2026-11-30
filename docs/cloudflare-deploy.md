@@ -1,169 +1,147 @@
-# Deploying Fuoco to Cloudflare (Python Worker + D1)
+# Deploying Fuoco to Cloudflare (Worker + D1)
 
-The same backend runs locally (SQLite, uvicorn) and on Cloudflare (a Python
-Worker on D1). What differs is wired in two places:
+`backend/` is the wrangler project: a TypeScript Worker on D1 that serves the
+built frontend as static assets. The config template is
+`backend/wrangler.example.toml`. Copy it to `backend/wrangler.toml`, which is
+gitignored and holds your database id. The same code runs locally under Node
+(`make local`), so there is nothing Worker-specific to build.
 
-- `backend/cloudflare/`: the Workers adapters for each port.
-- `cloudflare/`: the wrangler project, with `wrangler.example.toml` (copied to a
-  gitignored `wrangler.toml` that holds your database id), the Worker
-  dependencies, the entry point and the D1 migrations.
-
-Nothing here is deployed yet. These steps need your Cloudflare account.
+It runs on the **free plan**. On the live data (2026-11-30), most requests use
+0–30 ms of CPU, and the Spostamenti pages use 2–30 ms once their trips are
+computed. Computing every trip takes about 1 s of CPU, once after the data
+changes; the result is stored in D1 (`_trips_cache`), so new isolates read it.
 
 ## Before you start
 
-- **Workers Paid plan.** The free plan does not fit:
-  - 10 ms CPU per request, while the assistant review and the movement pages
-    take 100–400 ms.
-  - 50 D1 queries per request, while the trips and highlights endpoints issue
-    up to about 140 on a large history.
-- `uv` and Node 20+. `make worker-dev` installs the pinned wrangler into
-  `cloudflare/node_modules`.
-- The frontend build: `cd frontend && npm install && npm run build` writes
-  `backend/static/dist/`. wrangler serves it as static assets.
+- Node 22.13+ and `make install`. That installs wrangler in `backend/node_modules`.
+- The frontend build: `make build` writes `backend/public/`.
 
-## 1. Build and try it locally
+## 1. Try it locally (local D1, synthetic data)
 
 ```bash
-make worker-build                       # copies backend/ → cloudflare/src/backend, writes migrations/0001_init.sql
-cd cloudflare && npm install            # pinned wrangler
+cd backend && cp wrangler.example.toml wrangler.toml
 npx wrangler d1 migrations apply fuoco --local
 ```
 
-Create `cloudflare/.dev.vars` (gitignored). It holds local-only values:
+Create `backend/.dev.vars` (gitignored) with local-only values:
 
 ```
-FERNET_KEY=<a key from: .venv/bin/python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())">
+FERNET_KEY=<32 random bytes, url-safe base64>
 ALLOW_UNAUTHENTICATED=true
 ```
 
-Load synthetic data and run it:
+Then run `npx wrangler dev`.
+
+The same app on Node with a SQLite file is often handier:
 
 ```bash
-DB_PATH=/tmp/fuoco-demo.db .venv/bin/python scripts/seed_demo_db.py
-.venv/bin/python scripts/export_d1.py /tmp/fuoco-demo.db /tmp/fuoco-demo.sql
-cd cloudflare && npx wrangler d1 execute fuoco --local --file /tmp/fuoco-demo.sql
-uv run pywrangler dev --port 8789        # http://localhost:8789
+make demo-db DB=/tmp/fuoco-demo.db
+DB_PATH=/tmp/fuoco-demo.db make local
 ```
 
-To test cron locally, start with `--test-scheduled`, then open
+To test the cron locally, run `npx wrangler dev --test-scheduled`, then open
 `/cdn-cgi/handler/scheduled?cron=*/30+*+*+*+*`.
 
 ## 2. Create the D1 database
 
 ```bash
-cd cloudflare
+cd backend
 npx wrangler login
-npx wrangler d1 create fuoco             # put the database_id in cloudflare/wrangler.toml (gitignored)
+npx wrangler d1 create fuoco             # put the database_id in backend/wrangler.toml
 npx wrangler d1 migrations apply fuoco --remote
 ```
 
-## 3. Move your data (optional)
+## 3. Move data between local and online (optional)
 
-Run this on your own machine. The dump holds everything in `finances.db`,
-location history included.
+The local server's database has the same schema. From local to D1:
 
 ```bash
-.venv/bin/python scripts/export_d1.py finances.db /tmp/fuoco-export.sql
-cd cloudflare && npx wrangler d1 execute fuoco --remote --file /tmp/fuoco-export.sql
+npm run export-sql -- ../finances.db /tmp/fuoco-export.sql    # rows only, parents first (0600)
+npx wrangler d1 execute fuoco --remote --file /tmp/fuoco-export.sql
 rm /tmp/fuoco-export.sql
 ```
 
-Secret settings stay encrypted with your local key. Give the Worker the same
-key, so they remain readable:
+From D1 to a local file (for example, to work offline on a copy):
 
 ```bash
-cd cloudflare && npx wrangler secret put FERNET_KEY < ../finances.db.key
+npx wrangler d1 export fuoco --remote --output /tmp/fuoco-d1.sql
+sqlite3 /tmp/fuoco-copy.db < /tmp/fuoco-d1.sql && rm /tmp/fuoco-d1.sql
+DB_PATH=/tmp/fuoco-copy.db make local
 ```
 
-Starting empty instead? Put any new Fernet key there. Never set
-`ALLOW_UNAUTHENTICATED` in production.
+Each dump holds everything, location history included: keep it out of git
+(`*.sql` is gitignored) and delete it after use.
+
+Secret settings stay encrypted with the local key, so give the Worker the
+same key:
+
+```bash
+npx wrangler secret put FERNET_KEY < ../finances.db.key
+```
+
+Starting empty instead? Put any new key there (32 random bytes, url-safe
+base64). Never set `ALLOW_UNAUTHENTICATED` in production.
 
 ## 4. Protect it with Cloudflare Access (required)
 
 The app has no login of its own. The Worker refuses every `/api` request
 (403) until Access is configured, so deploying first is safe.
 
-1. Zero Trust → Access → Applications → add a **self-hosted** application
-   for the Worker's hostname. Use a custom domain or `fuoco.<you>.workers.dev`,
-   and turn on Access for workers.dev in the Worker's settings.
+1. In Zero Trust → Access → Applications, add a **self-hosted** application
+   for the Worker's hostname. Use a custom domain or
+   `fuoco.<you>.workers.dev`, and turn on Access for workers.dev in the
+   Worker's settings.
 2. Allow only your own email (one-time PIN or your identity provider).
 3. Store your **team domain** (`<team>.cloudflareaccess.com`) and the
    application's **AUD tag** as Worker secrets, so account identifiers stay
-   out of this public repo: `npx wrangler secret put ACCESS_TEAM_DOMAIN` and
-   `npx wrangler secret put ACCESS_AUD`.
+   out of this public repo:
+   ```bash
+   npx wrangler secret put ACCESS_TEAM_DOMAIN
+   npx wrangler secret put ACCESS_AUD
+   ```
 
-The same setup from the CLI, as done for the first deploy on 2026-11-28: run
-`cf zero-trust access applications create` with a `self_hosted` application
-for the workers.dev hostname, the account's "Cloudflare" login method, and one
-allow policy that includes only your email.
+On every API request, behind the Access login at the edge, the Worker checks
+the `Cf-Access-Jwt-Assertion` token: signature, audience, issuer and expiry.
 
-The Worker checks the `Cf-Access-Jwt-Assertion` token on every API request:
-signature, audience, issuer and expiry. That is a second check, behind the
-Access login at the edge.
+**MCP for outside AI clients** is at `POST /api/mcp`, behind the same Access
+application. A client that can't log in through a browser needs an Access
+**service token** and a policy that allows it (Service Auth). The client then
+sends `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers, for
+example with `npx mcp-remote https://<host>/api/mcp --header ...`.
 
 ## 5. Deploy
 
 ```bash
-make worker-build
-cd frontend && npm run build && cd ../cloudflare
-uv run pywrangler deploy
+make deploy          # builds the frontend, then wrangler deploy from backend/
 ```
 
-Check the bundle first with `npx wrangler deploy --dry-run --outdir /tmp/fuoco-bundle`.
-On 2026-11-28 it was about 21 MB, against a 64 MiB limit.
+Before a deploy, `npx wrangler deploy --dry-run --outdir /tmp/fuoco-bundle`
+shows the bundle: about 2.6 MB, 1.2 MB gzipped, most of it the offline
+geodata.
+
+To roll back to an earlier version, run `npx wrangler rollback <version-id>`.
+`npx wrangler deployments list` shows the versions.
 
 ## 6. After the first deploy
 
-- **Enable Banking (Revolut, BBVA).** The app sends
-  `<origin>/connections` as the redirect URL. Add
-  `https://<your hostname>/connections` to the allowed redirect URLs of your
-  Enable Banking application, then link again if needed. Existing sessions
-  belong to the application, not to a URL. The Worker sends no PSU IP header,
-  the same as locally, so syncs count as unattended, as they do today.
+- **Enable Banking (Revolut, BBVA).** The app sends `<origin>/connections` as
+  the redirect URL. Add `https://<your hostname>/connections` to your Enable
+  Banking application's allowed redirect URLs.
 - **Time zone.** `TIMEZONE` in `wrangler.toml` (default `Europe/Rome`) decides
   "today" for budgets, reviews and syncs.
-- **Auto-sync.** Runs from the Cron Trigger every 30 minutes (UTC). It skips
-  integrations synced within `auto_sync_interval_hours`, as the local thread
-  does.
-- **Logs.** Workers Logs (observability) is off on purpose. Request URLs of
-  `/api/movements` carry dates and area keys, and the local server strips them
-  from its access log. If you turn logs on, keep those URLs out.
-
-## Differences from the local server
-
-These were checked in `wrangler dev` on the synthetic DB on 2026-11-28.
-
-| Area | Locally | On Cloudflare |
-|---|---|---|
-| Database | SQLite file, multi-statement transactions | D1. Each statement commits on its own; bulk writes are one atomic `batch()` |
-| Numbers | `60.0` for a REAL that happens to be whole | `60`: D1 returns JavaScript numbers. The same value for the frontend |
-| AI chat and insights | LiteLLM: any provider, keys from the environment too | OpenAI-compatible HTTP: openai, anthropic, gemini, mistral, groq, deepseek, openrouter, xai; key from Settings only; nothing is sent without one |
-| Binance | python-binance | Signed REST calls to the same endpoints |
-| Outbound HTTP | httpx and urllib | Workers `fetch` |
-| Auto-sync | Thread, 30 min | Cron Trigger, 30 min |
-| Secrets | Fernet key file next to the DB | `FERNET_KEY` Worker secret |
-| `run_sql` (chat and MCP) | SQLite read-only connection | Statement check: one SELECT/WITH, no write keyword. D1 has no read-only connection |
-| MCP server | `make mcp` (stdio, local DB) | Not deployed; it stays a local tool |
-
-Verified identical on both:
-- 44 of 45 GET endpoints; insights differs only in its timestamp;
-- every file import (preview, confirm, idempotent re-import);
-- 7 of 9 write flows; the other two differ only in timestamps and whole-number
-  REALs;
-- Timeline import, trip flags, budgets, balances, categories, encrypted
-  secrets;
-- the golden Binance flow over REST.
-
-All 125 golden snapshots also pass through the D1 adapter (`make test-d1`).
+- **Auto-sync.** A Cron Trigger every 30 minutes syncs at most one due
+  integration per run, so each gets a whole invocation's CPU.
+- **Logs.** Workers Logs (observability) is off on purpose: `/api/movements`
+  URLs carry dates and area keys. If you turn logs on, keep those URLs out.
+  `npx wrangler tail` shows live requests with their CPU time.
 
 ## Limits to keep in mind
 
-- **Large imports.** Bulk inserts are packed into multi-row statements, under
-  D1's 100-parameter limit. That is 10 transactions or 6 Timeline segments
-  per statement, and 1000 queries per request. Import a multi-year Google
-  Timeline export locally, then move it with `scripts/export_d1.py`.
+- **D1 statements.** Bulk inserts are packed into multi-row statements under
+  D1's 100-parameter limit: 10 transactions or 6 Timeline segments per
+  statement.
+- **Large Timeline imports** are streamed, but a multi-year export is many
+  statements. Import it on the local server and copy the data, or split the
+  file.
 - **Memory.** 128 MB per isolate. `GET /api/transactions` without filters
-  returns every row, which was fine at 50k rows in tests.
-- **IB Flex.** It polls for the statement with `time.sleep` (2–4 s between
-  tries). That counts toward the request's time, well inside the 30 s default.
+  returns every row.

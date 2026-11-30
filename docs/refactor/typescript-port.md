@@ -1,12 +1,17 @@
 # TypeScript port of the backend (Cloudflare Worker)
 
-**Status: complete.** `worker-ts/` serves every route the Python backend
-serves, and every Python golden snapshot passes against it (134 tests).
+**Status: done, and the Python backend is gone.**
 
-The Python backend stays in the repo:
-- as the reference;
-- for local use (`make dev`);
-- for the MCP server.
+- **2026-11-29:** the TypeScript Worker reached parity. It serves every route
+  the Python backend served, and every Python golden snapshot passes against
+  it. It replaced the Python Worker under the same name, D1 database and
+  secrets.
+- **2026-11-30:** the Python code was removed. The local server, the MCP
+  server and the tests are all TypeScript now:
+  - `backend/` runs on Cloudflare and under Node (`make local`);
+  - MCP is served at `/api/mcp` and over stdio;
+  - the golden snapshots and their fixture live in `backend/test/`;
+  - the Python unit tests were ported alongside them, 302 tests in all.
 
 ## Why
 
@@ -18,7 +23,7 @@ the same SQL on the same D1 database, without a Python runtime.
 ## Performance
 
 Both Workers ran under `wrangler dev` with local D1, on the same synthetic data.
-The data was `scripts/seed_demo_db.py --size large`: 85,000 rows, about twice
+The data was the old Python seeder's large demo: 85,000 rows, about twice
 the size of a real database. The figures are the median of 7 warm requests.
 
 | Endpoint | Python | TypeScript | Speed-up |
@@ -42,46 +47,38 @@ Bundle size:
   offline geodata.
 - The code itself is about 120 KB.
 
-## How parity is checked
+## How parity was checked
 
-`make ts-test` runs `scripts/export_ts_fixture.py` and then the tests in
-`worker-ts/test/` on workerd with D1.
+The Python golden tests were replayed against the TypeScript app, on the same
+demo DB with "today" frozen, with fakes that recorded the same outbound calls
+and model requests. Those snapshots and that fixture are now the backend's
+own tests (`backend/test/snapshots/`, `backend/test/fixtures/demo.json`).
 
-The fixture script builds the golden demo DB with "today" frozen, using the
-same code as the pytest fixture. It also writes the test inputs:
-- the invented import files;
-- the geodata;
-- the list of read endpoints;
-- a Fernet test vector.
-
-The fixture is gitignored.
-
-The tests replay the Python golden tests:
-
-| Test file | Python golden |
+| Test file | Python golden it replaced |
 | --- | --- |
 | `golden.read.test.ts` | `test_golden_api_read` (every GET, the empty DB, investment history) |
 | `golden.write.test.ts` | `test_golden_api_write` (every mutating flow, Timeline import, start-up) |
 | `golden.importers.test.ts` | `test_golden_importers` (all 7 adapters, errors, detection) |
 | `golden.integrations.test.ts` | `test_golden_integrations` (Enable Banking ×2, Binance, IB Flex) |
 | `golden.scheduler.test.ts` | `test_golden_scheduler` (due logic, isolation, run-now per integration, cron limit) |
-| `golden.tools.test.ts` | `test_golden_tools` + `test_golden_privacy` |
+| `golden.tools.test.ts` | `test_golden_tools` + `test_golden_privacy`, plus MCP |
 
-`secrets.test.ts` checks that the Fernet store reads Python's tokens and
-produces identical ones.
+The Python unit tests have TypeScript counterparts:
 
-The fakes behave like the Python fixtures:
-- `fake_web` records the same calls;
-- `fake_llm` records the same kwargs;
-- `fake_binance` and the clock can be moved forward like freezegun.
+| TypeScript test file | Python unit tests it covers |
+| --- | --- |
+| `usage.test.ts` | usage |
+| `categoriser.test.ts` | categoriser |
+| `adapters.test.ts` | Amex, BBVA |
+| `tools.test.ts` | `run_sql`, write tools, spending consistency, stock positions |
+| `finance.test.ts` | cash-flow audit, accounts, analytics |
+| `assistant_budgets.test.ts` | assistant, budgets, chat models |
+| `connections.test.ts` | connections |
+| `movements.test.ts` | movements |
+| `adapters_platform.test.ts` | the Worker adapters |
 
-A diff from a snapshot is a behaviour change, and the code is what gets fixed.
-
-`backend/tests/test_ts_generated.py`, part of `make check`, fails when these
-generated files are stale (regenerate with `scripts/export_ts_seed.py`):
-- the default categories, rules, settings and fuel prices (`src/generated/seed.ts`);
-- the usage catalog (`src/generated/usageCatalog.ts`);
-- the chat tool schemas (`src/generated/toolSchemas.ts`).
+`secrets.test.ts` checks that Fernet tokens made by Python's cryptography
+read back identically.
 
 ## Where the TypeScript differs, on purpose
 
@@ -98,10 +95,15 @@ generated files are stale (regenerate with `scripts/export_ts_seed.py`):
   in memory as one string.
 - **Latest month for the review.** It comes from one SQL `MAX` instead of
   reading every transaction.
-- **Not ported (platform-specific):**
-  - the sync thread (the cron trigger does that job);
-  - uvicorn's access-log filter (the Worker never logs query strings);
-  - the MCP server (stdio, local).
+- **Platform-specific pieces, rebuilt rather than ported:**
+  - the sync thread: the cron trigger online, a 30-minute timer locally;
+  - uvicorn's access-log filter: the TypeScript server never logs query strings;
+  - the MCP server: now part of the app, at `/api/mcp` online and locally, and over stdio.
+- **Upgrading legacy local schemas.** Python's migrations upgraded pre-2026
+  local databases (for example, old `accounts` columns). The TypeScript app
+  applies `migrations/*.sql` (`CREATE TABLE IF NOT EXISTS`), so a database
+  last opened by the Python app works, but a much older one should be opened
+  once by a Python release before 2026-11-30.
 
 ## Python semantics kept on purpose (`src/py.ts`)
 
@@ -116,19 +118,9 @@ These are what make the snapshots match:
 - relativedelta month arithmetic;
 - pydantic's 422 bodies.
 
-## Cutover (replaces the Python Worker; same D1, same secrets)
+## Cutover (done 2026-11-29)
 
-```bash
-cd frontend && npm run build
-cd ../worker-ts && cp wrangler.example.toml wrangler.toml   # set database_id to the one in cloudflare/wrangler.toml
-npx wrangler deploy                                        # Worker name "fuoco": same URL, same secrets
-```
-
-The secrets (`FERNET_KEY`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`) belong to the
-Worker name, so they carry over, and the Cloudflare Access app stays as it is.
-
-To roll back, run `npx wrangler rollback`, or redeploy the Python Worker:
-
-```bash
-make worker-build && cd cloudflare && uv run pywrangler deploy
-```
+`make deploy` replaced the Python Worker under the Worker name `fuoco`. The
+URL, the D1 database, the secrets (`FERNET_KEY`, `ACCESS_TEAM_DOMAIN`,
+`ACCESS_AUD`) and the Access application all stayed the same. The last
+Python version was `f6e56918-dae4-4996-bcb7-4cdbef826a54`.

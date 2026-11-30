@@ -1,0 +1,32 @@
+{
+  "name": "fuoco-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "cd ../frontend && npm run build && cd ../backend && wrangler deploy",
+    "build:local": "esbuild src/local/server.ts src/local/mcp.ts src/local/demo.ts src/local/export.ts --bundle --platform=node --format=esm --target=node22 --outdir=dist --out-extension:.js=.mjs --packages=external --log-level=warning",
+    "local": "npm run build:local && node dist/server.mjs",
+    "mcp": "npm run build:local && node dist/mcp.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "demo-db": "npm run build:local && node dist/demo.mjs",
+    "export-sql": "npm run build:local && node dist/export.mjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.10.1",
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "4.1",
+    "wrangler": "^4.169.1"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

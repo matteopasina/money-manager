@@ -13,11 +13,11 @@ export default defineConfig(({ command, mode }) => ({
   server: {
     proxy: {
       // API_PROXY_TARGET lets a second dev instance point at another backend (e.g. a demo DB).
-      '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:8000',
+      '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:8787',
     },
   },
   build: {
-    outDir: '../backend/static/dist',
+    outDir: '../backend/public',
     emptyOutDir: true,
   },
   test: {

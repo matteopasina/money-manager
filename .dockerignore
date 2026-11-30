@@ -1,38 +1,31 @@
 .git
 .gitignore
-.venv
-venv
-env
+.claude
 *.env
 .env
+.dev.vars
 
-# Database (mounted at runtime)
-finances.db
+# Databases and keys are mounted at runtime, never baked in
+*.db
+*.db-*
+*.key
+*.sqlite*
 
-# Python cache
-__pycache__
-*.py[cod]
-*.pyo
-.mypy_cache
-.pytest_cache
+# Node and build output
+**/node_modules
+backend/dist
+backend/public
+backend/.wrangler
+backend/wrangler.toml
 
-# Node
-frontend/node_modules
-
-# Build artifacts
-backend/static/dist
-frontend/dist
-
-# macOS
+# macOS / IDE
 .DS_Store
-
-# IDE
 .vscode
 .idea
 
 # Docs
+docs
 *.md
-plan.md
 
 # Import files
 *.xlsx

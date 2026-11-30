@@ -20,10 +20,10 @@ No cookies, no third-party scripts, no requests outside `/api/usage/events`.
 ## What is never recorded
 
 Amounts, descriptions, account or category names, anything typed, query
-strings, coordinates. `backend/usage_tools.py` enforces this server-side: every
+strings, coordinates. `backend/src/services/usage.ts` enforces this server-side: every
 field must match a strict pattern (paths without `?`/`.`, lower-case slugs with
 no run of 3+ digits, whitelisted kinds and sources) or the event is dropped.
-`backend/tests/test_usage.py` covers the redaction.
+`backend/test/usage.test.ts` covers the redaction.
 
 `ui_events` is private like `movement_*`: it is blocked in `run_sql` and
 `get_schema`, and no chat or MCP tool reads it.
@@ -40,17 +40,13 @@ no run of 3+ digits, whitelisted kinds and sources) or the event is dropped.
 ## Adding tracking to a new feature
 
 1. Add `data-track="area.verb"` to the primary button/link (not every click).
-2. Add the id with an Italian label to `ACTIONS` in `backend/usage_tools.py`
+2. Add the id with an Italian label to `ACTIONS` in `backend/src/data/usageCatalog.ts`
    (forms: `data-track-form` + `FORMS`; new pages: `PAGES`).
-3. `pytest backend/tests/test_usage.py` fails if a frontend id is missing from
+3. `cd backend && npx vitest run test/usage.test.ts` fails if a frontend id is missing from
    the catalog.
 
 ## Using it in the next review
 
-```bash
-.venv/bin/python scripts/usage_report.py            # → usage-reports/usage-summary-YYYY-MM-DD.md
-.venv/bin/python scripts/usage_report.py --days 180 --stdout
-```
-
-or **Scarica riepilogo** in Impostazioni → Utilizzo (same report, served at
-`GET /api/usage/summary.md`). `usage-reports/` is gitignored.
+Download **Scarica riepilogo** in Impostazioni → Utilizzo (served at
+`GET /api/usage/summary.md?days=90`, up to 180 days). Keep downloaded reports
+in `usage-reports/`, which is gitignored.
